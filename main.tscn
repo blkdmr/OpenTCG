@@ -1,0 +1,263 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://addons/card-framework/card_manager.tscn" id="2_manager"]
+[ext_resource type="PackedScene" path="res://example1/my_card_factory.tscn" id="3_factory"]
+[ext_resource type="PackedScene" path="res://addons/card-framework/hand.tscn" id="4_hand"]
+[ext_resource type="Script" path="res://main/turn_hand.gd" id="5_turn_hand"]
+[ext_resource type="PackedScene" path="res://addons/card-framework/pile.tscn" id="6_pile"]
+[ext_resource type="Texture2D" path="res://example1/assets/images/cards/cardBack_green1.png" id="7_spot"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="CardManager" parent="." instance=ExtResource("2_manager")]
+card_factory_scene = ExtResource("3_factory")
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -2000
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.055, 0.16, 0.13, 1)
+
+[node name="Status" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 40.0
+offset_right = 650.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 24
+text = "Tocca a te"
+
+[node name="Actions" type="VBoxContainer" parent="."]
+offset_left = 70.0
+offset_top = 110.0
+offset_right = 320.0
+offset_bottom = 450.0
+theme_override_constants/separation = 12
+
+[node name="DrawButton" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Pesca 1"
+
+[node name="ShuffleButton" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Mescola la mano"
+
+[node name="DiscardButton" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Scarta 1 casuale"
+
+[node name="Play1Button" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Gioca su Pila 1"
+
+[node name="Play2Button" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Gioca su Pila 2"
+
+[node name="Play3Button" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Gioca su Pila 3"
+
+[node name="Play4Button" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Gioca su Pila 4"
+
+[node name="EndTurnButton" type="Button" parent="Actions"]
+layout_mode = 2
+text = "Termina turno"
+
+[node name="NewGameButton" type="Button" parent="."]
+offset_left = 70.0
+offset_top = 490.0
+offset_right = 320.0
+offset_bottom = 530.0
+text = "Nuova partita"
+
+[node name="Instructions" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 550.0
+offset_right = 370.0
+offset_bottom = 640.0
+text = "Trascina le carte sulle pile\no sugli scarti. I pulsanti Gioca\nscelgono una carta casuale."
+
+[node name="ComputerLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.58
+anchor_right = 0.58
+offset_left = -200.0
+offset_top = 50.0
+offset_right = 200.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 22
+text = "Computer"
+horizontal_alignment = 1
+
+[node name="ComputerHand" parent="." instance=ExtResource("4_hand")]
+layout_mode = 1
+anchor_left = 0.58
+anchor_right = 0.58
+offset_top = 160.0
+offset_bottom = 370.0
+script = ExtResource("5_turn_hand")
+card_face_up = false
+allow_card_movement = false
+
+[node name="Table" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.58
+anchor_top = 0.5
+anchor_right = 0.58
+anchor_bottom = 0.5
+offset_left = -390.0
+offset_top = -65.0
+offset_right = 390.0
+offset_bottom = 145.0
+theme_override_constants/separation = 60
+
+[node name="Pile1" parent="Table" instance=ExtResource("6_pile")]
+custom_minimum_size = Vector2(150, 210)
+layout_mode = 2
+stack_display_gap = 3
+allow_card_movement = false
+sensor_texture = ExtResource("7_spot")
+sensor_visibility = true
+
+[node name="Label" type="Label" parent="Table/Pile1"]
+offset_top = -45.0
+offset_right = 150.0
+offset_bottom = -15.0
+text = "Pila 1"
+horizontal_alignment = 1
+
+[node name="Pile2" parent="Table" instance=ExtResource("6_pile")]
+custom_minimum_size = Vector2(150, 210)
+layout_mode = 2
+stack_display_gap = 3
+allow_card_movement = false
+sensor_texture = ExtResource("7_spot")
+sensor_visibility = true
+
+[node name="Label" type="Label" parent="Table/Pile2"]
+offset_top = -45.0
+offset_right = 150.0
+offset_bottom = -15.0
+text = "Pila 2"
+horizontal_alignment = 1
+
+[node name="Pile3" parent="Table" instance=ExtResource("6_pile")]
+custom_minimum_size = Vector2(150, 210)
+layout_mode = 2
+stack_display_gap = 3
+allow_card_movement = false
+sensor_texture = ExtResource("7_spot")
+sensor_visibility = true
+
+[node name="Label" type="Label" parent="Table/Pile3"]
+offset_top = -45.0
+offset_right = 150.0
+offset_bottom = -15.0
+text = "Pila 3"
+horizontal_alignment = 1
+
+[node name="Pile4" parent="Table" instance=ExtResource("6_pile")]
+custom_minimum_size = Vector2(150, 210)
+layout_mode = 2
+stack_display_gap = 3
+allow_card_movement = false
+sensor_texture = ExtResource("7_spot")
+sensor_visibility = true
+
+[node name="Label" type="Label" parent="Table/Pile4"]
+offset_top = -45.0
+offset_right = 150.0
+offset_bottom = -15.0
+text = "Pila 4"
+horizontal_alignment = 1
+
+[node name="DeckLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 120.0
+offset_top = -345.0
+offset_right = 270.0
+offset_bottom = -315.0
+text = "Mazzo"
+horizontal_alignment = 1
+
+[node name="Deck" parent="." instance=ExtResource("6_pile")]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 120.0
+offset_top = -280.0
+offset_right = 270.0
+offset_bottom = -70.0
+enable_drop_zone = false
+card_face_up = false
+stack_display_gap = 3
+allow_card_movement = false
+
+[node name="PlayerLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.58
+anchor_top = 1.0
+anchor_right = 0.58
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -345.0
+offset_right = 200.0
+offset_bottom = -315.0
+theme_override_font_sizes/font_size = 22
+text = "Tu"
+horizontal_alignment = 1
+
+[node name="PlayerHand" parent="." instance=ExtResource("4_hand")]
+layout_mode = 1
+anchor_left = 0.58
+anchor_top = 1.0
+anchor_right = 0.58
+anchor_bottom = 1.0
+offset_top = -280.0
+offset_bottom = -70.0
+script = ExtResource("5_turn_hand")
+
+[node name="Discard" parent="." instance=ExtResource("6_pile")]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -280.0
+offset_right = -100.0
+offset_bottom = -70.0
+stack_display_gap = 3
+allow_card_movement = false
+sensor_texture = ExtResource("7_spot")
+sensor_visibility = true
+
+[node name="Label" type="Label" parent="Discard"]
+offset_top = -65.0
+offset_right = 150.0
+offset_bottom = -35.0
+text = "Scarti"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Actions/DrawButton" to="." method="_on_draw_pressed"]
+[connection signal="pressed" from="Actions/ShuffleButton" to="." method="_on_shuffle_pressed"]
+[connection signal="pressed" from="Actions/DiscardButton" to="." method="_on_discard_pressed"]
+[connection signal="pressed" from="Actions/EndTurnButton" to="." method="_on_end_turn_pressed"]
+[connection signal="pressed" from="NewGameButton" to="." method="_on_new_game_pressed"]

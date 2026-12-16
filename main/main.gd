@@ -19,9 +19,9 @@ func _ready() -> void:
 	add_child(turn_manager)
 	turn_manager.action_resolved.connect(_on_action_resolved)
 	zones = [[$PlayerDeck, $PlayerHand, $PlayerBoard, $PlayerResources, $PlayerDiscard], [$ComputerDeck, $ComputerHand, $ComputerBoard, $ComputerResources, $ComputerDiscard]]
-	$Difficulty.add_item("Facile")
-	$Difficulty.add_item("Normale")
-	$Difficulty.add_item("Difficile")
+	$Difficulty.add_item("Easy")
+	$Difficulty.add_item("Normal")
+	$Difficulty.add_item("Hard")
 	$Difficulty.select(1)
 	_on_new_game_pressed()
 
@@ -74,17 +74,17 @@ func _render() -> void:
 		card.can_be_interacted_with = state.active_player == 0 and state.winner == -1 and (zone == "board" or (zone == "hand" and data.owner == 0))
 		var stats: Label = card.get_node("Stats")
 		stats.visible = card.show_front
-		stats.text = "%s\nCosto %d" % [data.title, data.cost]
+		stats.text = "%s\nCost %d" % [data.title, data.cost]
 		if data.type == "unit":
 			stats.text += "\n%d/%d%s" % [data.attack, data.health, " ✓" if data.ready else ""]
 		card.modulate = Color(1, 0.85, 0.4) if id == selected else Color.WHITE
 	for player in range(2):
 		var prefix := "Player" if player == 0 else "Computer"
 		var data: Dictionary = state.players[player]
-		get_node(prefix + "Info").text = "%s: %d vita | Energia %d/%d | Mazzo %d | Mano %d" % ["Tu" if player == 0 else "Computer", data.life, data.energy, data.max_energy, data.deck.size(), data.hand.size()]
-	$Status.text = "Turno %d — %s — %s" % [state.turn, "Tu" if state.active_player == 0 else "Computer", {"main": "Principale", "combat": "Combattimento"}.get(state.phase, state.phase)]
+		get_node(prefix + "Info").text = "%s: %d life | Energy %d/%d | Deck %d | Hand %d" % ["You" if player == 0 else "Computer", data.life, data.energy, data.max_energy, data.deck.size(), data.hand.size()]
+	$Status.text = "Turn %d — %s — %s" % [state.turn, "You" if state.active_player == 0 else "Computer", {"main": "Main", "combat": "Combat"}.get(state.phase, state.phase)]
 	if state.winner != -1:
-		$Status.text = "Hai vinto!" if state.winner == 0 else "Ha vinto il computer"
+		$Status.text = "You win!" if state.winner == 0 else "Computer wins"
 	var human: bool = state.active_player == 0 and state.winner == -1
 	$AdvanceButton.disabled = not human
 	$EndTurnButton.disabled = not human
@@ -100,7 +100,7 @@ func select_card(card: Card) -> void:
 		_submit_selected(id)
 	else:
 		selected = id
-		$Hint.text = "Selezionata: %s. Gioca sul tuo campo o scegli un bersaglio nemico." % state.cards[id].title
+		$Hint.text = "Selected: %s. Play it on your side or choose an enemy target." % state.cards[id].title
 		for key in views:
 			views[key].modulate = Color(1, 0.85, 0.4) if key == id else Color.WHITE
 		_update_selection_controls()
@@ -127,11 +127,11 @@ func _submit_selected(target: int) -> void:
 
 func _perform(action: Dictionary) -> void:
 	if turn_manager.submit(0, action):
-		$Hint.text = "Azione eseguita"
+		$Hint.text = "Action resolved."
 		if turn_manager.rules.state.active_player == 1:
 			_run_computer(generation)
 	else:
-		$Hint.text = "Azione non consentita: controlla fase, energia e bersaglio."
+		$Hint.text = "Invalid action: check the phase, energy, and target."
 
 func _run_computer(token: int) -> void:
 	while token == generation and turn_manager.rules.state.active_player == 1 and turn_manager.rules.state.winner == -1:

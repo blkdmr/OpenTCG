@@ -85,7 +85,7 @@ text = "toggle discard"
 
 [node name="CardManager" parent="." unique_id=721658746 instance=ExtResource("1_rurpr")]
 card_factory_scene = ExtResource("3_l4bd6")
-debug_mode = true
+debug_mode = false
 
 [node name="UpperContainer" type="HBoxContainer" parent="." unique_id=1259436558]
 offset_left = 1000.0
@@ -107,7 +107,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(150, 210)
 layout_mode = 2
 sensor_texture = ExtResource("5_kl5wo")
-sensor_visibility = true
+sensor_visibility = false
 
 [node name="Pile2Container" type="VBoxContainer" parent="UpperContainer" unique_id=2004145892]
 layout_mode = 2
@@ -124,7 +124,7 @@ layout_mode = 2
 card_face_up = false
 layout = 3
 sensor_texture = ExtResource("6_u8c1b")
-sensor_visibility = true
+sensor_visibility = false
 
 [node name="Pile3Container" type="VBoxContainer" parent="UpperContainer" unique_id=14678709]
 layout_mode = 2
@@ -142,7 +142,7 @@ stack_display_gap = 40
 layout = 1
 restrict_to_top_card = false
 sensor_texture = ExtResource("8_cv7sm")
-sensor_visibility = true
+sensor_visibility = false
 
 [node name="Pile4Container" type="VBoxContainer" parent="UpperContainer" unique_id=1101626688]
 layout_mode = 2
@@ -159,7 +159,7 @@ layout_mode = 2
 layout = 2
 allow_card_movement = false
 sensor_texture = ExtResource("8_nwj6x")
-sensor_visibility = true
+sensor_visibility = false
 
 [node name="LowerContainer" type="HBoxContainer" parent="." unique_id=596892457]
 offset_left = 300.0

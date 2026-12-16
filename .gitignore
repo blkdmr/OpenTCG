@@ -1,3 +1,10 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Generated itch.io package and website downloads (python3 scripts/package-itch.py)
+release/*.zip
+release/SHA256SUMS.txt
+release/screenshots/
+site/downloads/
+site/assets/screenshots/

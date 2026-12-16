@@ -1,17 +1,17 @@
 # Turn-based duel template
 
-Run `res://main.tscn` (F5). Select Facile, Normale or Difficile, then press **Nuova partita** to apply that choice. The demo uses a reproducible Inspector `match_seed`; change it for a different opening.
+Run `res://main.tscn` (F5). Select Easy, Normal or Hard, then press **New match** to apply that choice. The demo uses a reproducible Inspector `match_seed`; change it for a different opening.
 
 Each player starts with 20 life and five cards from a separate 20-card deck. Both players draw automatically on their first turn, so the first player initially sees six cards. An empty draw loses the match. Hands retain cards between turns; overdraw beyond ten goes to that player's discard.
 
 ## Controls and rules
 
-- Select a resource or creature in your hand and press **Gioca selezionata**, or drag it to your resources or battlefield. You can play one resource each turn. It immediately adds one available and maximum energy, up to ten; energy refills at the start of your turn.
-- Creatures and spells cost energy and can be played in **Principale**. There are four creature spaces per player.
-- Select Dardo, then click an enemy creature or **Avversario (bersaglio)** to deal three damage. **Gioca selezionata** also targets the opponent directly for Dardo.
-- Press **Fase successiva** to enter **Combattimento**. Select a ready creature, then an enemy creature or **Avversario**. Creatures cannot attack on the turn they enter and attack once per turn. Direct attacks require an empty enemy field. Creature combat deals simultaneous damage; damage persists and dead creatures go to their owner's discard.
-- Press **Termina turno** to skip the remaining phases. Begin, draw and end phases resolve automatically. At zero life a player loses.
-- **Nuova partita** works during the computer's turn and cancels pending decisions.
+- Select a resource or creature in your hand and press **Play selected**, or drag it to your resources or battlefield. You can play one resource each turn. It immediately adds one available and maximum energy, up to ten; energy refills at the start of your turn.
+- Creatures and spells cost energy and can be played in **Main**. There are four creature spaces per player.
+- Select Bolt, then click an enemy creature or **Target opponent** to deal three damage. **Play selected** also targets the opponent directly for Bolt.
+- Press **Next phase** to enter **Combat**. Select a ready creature, then an enemy creature or **Target opponent**. Creatures cannot attack on the turn they enter and attack once per turn. Direct attacks require an empty enemy field. Creature combat deals simultaneous damage; damage persists and dead creatures go to their owner's discard.
+- Press **End turn** to skip the remaining phases. Begin, draw and end phases resolve automatically. At zero life a player loses.
+- **New match** works during the computer's turn and cancels pending decisions.
 
 Card faces reuse the existing French-card artwork. The overlay supplies the actual game title, cost, attack/remaining health and a check mark for a ready creature. Artwork rank and suit have no game effect.
 
@@ -35,7 +35,7 @@ Edit `ai/default_profile.tres` for evaluation weights and search limits. The eva
 
 ## Validation
 
-No dependencies are required beyond Godot 4.6+:
+No dependencies are required beyond Godot 4.7+:
 
 ```sh
 godot --headless --path . --editor --import --quit

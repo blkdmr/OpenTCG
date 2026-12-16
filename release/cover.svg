@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="500" viewBox="0 0 630 500">
+  <rect width="630" height="500" fill="#f5f1e7"/>
+  <rect x="16" y="16" width="598" height="468" rx="8" fill="none" stroke="#d5d9c9"/>
+  <text x="40" y="53" fill="#173e32" font-family="DejaVu Sans,sans-serif" font-size="11" letter-spacing="3">GODOT 4.7+ / EDITABLE SOURCE</text>
+  <text x="40" y="129" fill="#173e32" font-family="DejaVu Serif,serif" font-size="52" letter-spacing="-2">Card Game</text>
+  <text x="40" y="190" fill="#b54432" font-family="DejaVu Serif,serif" font-size="52" font-style="italic" letter-spacing="-2">Template.</text>
+  <rect x="40" y="224" width="550" height="212" rx="8" fill="#173e32"/>
+  <g transform="translate(214 251) rotate(-17 56 74)">
+    <rect width="112" height="148" rx="6" fill="#fffcf4" stroke="#d8d1c0"/>
+    <text x="11" y="25" font-family="DejaVu Serif,serif" font-size="21" fill="#173e32">K</text>
+    <path d="M56 42C46 57 29 66 29 80c0 16 18 21 26 7-1 10-4 14-9 19h20c-5-5-8-9-9-19 8 14 26 9 26-7 0-14-17-23-27-38Z" fill="#173e32"/>
+  </g>
+  <g transform="translate(306 251) rotate(15 56 74)">
+    <rect width="112" height="148" rx="6" fill="#fffcf4" stroke="#d8d1c0"/>
+    <text x="11" y="25" font-family="DejaVu Serif,serif" font-size="21" fill="#b54432">A</text>
+    <path d="M56 43 81 79 56 115 31 79Z" fill="#b54432"/>
+  </g>
+  <text x="40" y="465" fill="#173e32" font-family="DejaVu Sans,sans-serif" font-size="11" letter-spacing="1">PLAYABLE DUEL + CARD SANDBOX + FREECELL</text>
+</svg>

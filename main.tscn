@@ -38,45 +38,45 @@ offset_left = 40.0
 offset_top = 930.0
 offset_right = 1840.0
 offset_bottom = 995.0
-text = "Seleziona una carta e premi Gioca, oppure trascinala nella zona indicata.\nIn combattimento seleziona un attaccante, poi una creatura nemica o il pulsante Avversario."
+text = "Select a card and press Play selected, or drag it to the matching zone.\nIn combat, select an attacker, then an enemy creature or Target opponent."
 
 [node name="PlayButton" type="Button" parent="."]
 offset_left = 40.0
 offset_top = 180.0
 offset_right = 300.0
 offset_bottom = 220.0
-text = "Gioca selezionata"
+text = "Play selected"
 
 [node name="AdvanceButton" type="Button" parent="."]
 offset_left = 40.0
 offset_top = 230.0
 offset_right = 300.0
 offset_bottom = 270.0
-text = "Fase successiva"
+text = "Next phase"
 
 [node name="EndTurnButton" type="Button" parent="."]
 offset_left = 40.0
 offset_top = 280.0
 offset_right = 300.0
 offset_bottom = 320.0
-text = "Termina turno"
+text = "End turn"
 
 [node name="EnemyButton" type="Button" parent="."]
 offset_left = 40.0
 offset_top = 330.0
 offset_right = 300.0
 offset_bottom = 370.0
-text = "Avversario (bersaglio)"
+text = "Target opponent"
 
 [node name="NewGameButton" type="Button" parent="."]
 offset_left = 40.0
 offset_top = 440.0
 offset_right = 300.0
 offset_bottom = 480.0
-text = "Nuova partita"
+text = "New match"
 
 [node name="Difficulty" type="OptionButton" parent="."]
-tooltip_text = "Scegli una difficoltà, poi premi Nuova partita."
+tooltip_text = "Choose a difficulty, then press New match."
 offset_left = 40.0
 offset_top = 390.0
 offset_right = 300.0
@@ -85,9 +85,9 @@ offset_bottom = 426.0
 
 [node name="PlayerInfo" type="Label" parent="."]
 offset_left = 650.0
-offset_top = 660.0
+offset_top = 685.0
 offset_right = 1750.0
-offset_bottom = 700.0
+offset_bottom = 725.0
 
 
 [node name="ComputerInfo" type="Label" parent="."]
@@ -102,7 +102,7 @@ offset_left = 1740.0
 offset_top = 705.0
 offset_right = 2000.0
 offset_bottom = 735.0
-text = "Mazzo"
+text = "Deck"
 
 [node name="PlayerDeck" parent="." instance=ExtResource("5")]
 offset_left = 1740.0
@@ -120,7 +120,7 @@ offset_left = 900.0
 offset_top = 735.0
 offset_right = 1160.0
 offset_bottom = 765.0
-text = "Mano"
+text = "Hand"
 
 [node name="PlayerHand" parent="." instance=ExtResource("4")]
 offset_left = 1110.0
@@ -136,16 +136,16 @@ script = ExtResource("10")
 
 [node name="PlayerBoardLabel" type="Label" parent="."]
 offset_left = 650.0
-offset_top = 475.0
+offset_top = 488.0
 offset_right = 910.0
-offset_bottom = 505.0
-text = "Campo"
+offset_bottom = 518.0
+text = "Battlefield"
 
 [node name="PlayerBoard" parent="." instance=ExtResource("5")]
 offset_left = 650.0
-offset_top = 510.0
+offset_top = 525.0
 offset_right = 760.0
-offset_bottom = 664.0
+offset_bottom = 679.0
 allow_card_movement = false
 script = ExtResource("6")
 sensor_size = Vector2(700,154)
@@ -165,7 +165,7 @@ offset_left = 350.0
 offset_top = 705.0
 offset_right = 610.0
 offset_bottom = 735.0
-text = "Risorse"
+text = "Resources"
 
 [node name="PlayerResources" parent="." instance=ExtResource("5")]
 offset_left = 350.0
@@ -191,7 +191,7 @@ offset_left = 1560.0
 offset_top = 705.0
 offset_right = 1820.0
 offset_bottom = 735.0
-text = "Scarti"
+text = "Discard"
 
 [node name="PlayerDiscard" parent="." instance=ExtResource("5")]
 offset_left = 1560.0
@@ -208,7 +208,7 @@ offset_left = 1740.0
 offset_top = 105.0
 offset_right = 2000.0
 offset_bottom = 135.0
-text = "Mazzo"
+text = "Deck"
 
 [node name="ComputerDeck" parent="." instance=ExtResource("5")]
 offset_left = 1740.0
@@ -226,7 +226,7 @@ offset_left = 900.0
 offset_top = 115.0
 offset_right = 1160.0
 offset_bottom = 145.0
-text = "Mano"
+text = "Hand"
 
 [node name="ComputerHand" parent="." instance=ExtResource("4")]
 offset_left = 1110.0
@@ -247,7 +247,7 @@ offset_left = 650.0
 offset_top = 295.0
 offset_right = 910.0
 offset_bottom = 325.0
-text = "Campo"
+text = "Battlefield"
 
 [node name="ComputerBoard" parent="." instance=ExtResource("5")]
 offset_left = 650.0
@@ -273,7 +273,7 @@ offset_left = 350.0
 offset_top = 105.0
 offset_right = 610.0
 offset_bottom = 135.0
-text = "Risorse"
+text = "Resources"
 
 [node name="ComputerResources" parent="." instance=ExtResource("5")]
 offset_left = 350.0
@@ -299,7 +299,7 @@ offset_left = 1560.0
 offset_top = 105.0
 offset_right = 1820.0
 offset_bottom = 135.0
-text = "Scarti"
+text = "Discard"
 
 [node name="ComputerDiscard" parent="." instance=ExtResource("5")]
 offset_left = 1560.0

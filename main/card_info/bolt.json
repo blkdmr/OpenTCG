@@ -1,0 +1,9 @@
+{
+  "name": "bolt",
+  "title": "Dardo",
+  "type": "spell",
+  "cost": 2,
+  "copies": 4,
+  "damage": 3,
+  "front_image": "cardHeartsA.png"
+}

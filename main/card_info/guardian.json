@@ -1,0 +1,10 @@
+{
+  "name": "guardian",
+  "title": "Guardiano",
+  "type": "unit",
+  "cost": 3,
+  "copies": 4,
+  "attack": 2,
+  "health": 5,
+  "front_image": "cardClubsK.png"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "resource",
+  "title": "Risorsa",
+  "type": "resource",
+  "cost": 0,
+  "copies": 8,
+  "front_image": "cardDiamondsA.png"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "soldier",
+  "title": "Soldato",
+  "type": "unit",
+  "cost": 2,
+  "copies": 4,
+  "attack": 3,
+  "health": 2,
+  "front_image": "cardSpadesJ.png"
+}

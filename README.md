@@ -49,7 +49,7 @@
 
 ## Sample Projects
 
-**`main.tscn`** - Default two-player table with a computer-controlled opponent. Each player starts with five cards. Draw, drag cards to the four piles or discard, then end your turn: the computer draws and plays a random card. This is a sandbox without scoring or victory rules.  
+**`main.tscn`** - [Turn-based duel template](main/README.md): resource cards, creatures, spells, independent decks and three AI difficulties.  
 **`example1/`** - Basic demonstration with different container types  
 **`freecell/`** - Complete game with custom rules, statistics, seed generation
 

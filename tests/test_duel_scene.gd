@@ -24,6 +24,10 @@ func _run() -> void:
 	await create_timer(0.8).timeout
 	check(main.views.size() == 40, "40 visual cards")
 	check(main.turn_manager.rules.state.players[0].hand.size() == 6, "first turn draw visible")
+	check(main.get_node("%ComputerAvatar").disabled, "CPU avatar needs a selected legal card")
+	check(main.get_node("%PlayerAvatar").disabled, "own avatar cannot be targeted by friendly damage")
+	for prefix in ["Player", "Computer"]:
+		check(main.get_node("%" + prefix + "Info").text.contains("Life 20\nEnergy 0/0"), "avatar panel shows initial life and energy")
 	for id in main.turn_manager.rules.state.players[1].hand:
 		check(not main.views[id].show_front and not main.views[id].can_be_interacted_with, "enemy hand hidden and protected")
 	var resource: Card
@@ -50,6 +54,7 @@ func _run() -> void:
 		await process_frame
 		check(main.turn_manager.rules.state.players[0].energy == 1, "click selection pays through rules")
 		check(resource.card_container == main.get_node("PlayerResources"), "view follows logical zone")
+		check(main.get_node("%PlayerInfo").text.contains("Energy 1/1"), "avatar panel updates energy after resource play")
 	main._on_end_turn_pressed()
 	check(main.turn_manager.rules.state.active_player == 1, "computer begins")
 	main._on_new_game_pressed()
@@ -89,6 +94,41 @@ func _run() -> void:
 		check(main.opponent.get_script() == [EasyAI, NormalAI, HardAI][difficulty], "menu selects matching AI")
 		main._on_surrender_pressed()
 		main.get_node("%MenuButton").pressed.emit()
+	# Direct attacks use the avatar only when no enemy creature blocks them.
+	main._on_new_game_pressed()
+	var combat_state: MatchState = main.turn_manager.rules.state
+	var fighters: Array[int] = [-1, -1]
+	for id in combat_state.cards:
+		var card: Dictionary = combat_state.cards[id]
+		if card.name == "soldier" and fighters[card.owner] == -1:
+			fighters[card.owner] = id
+	for player in range(2):
+		for zone in ["deck", "hand", "board", "resources", "discard"]:
+			combat_state.players[player][zone].erase(fighters[player])
+		combat_state.players[player].board.append(fighters[player])
+	combat_state.cards[fighters[0]].ready = true
+	combat_state.phase = "combat"
+	main._render()
+	main.select_card(main.views[fighters[0]])
+	check(main.get_node("%ComputerAvatar").disabled, "enemy creature blocks direct avatar attacks")
+	combat_state.players[1].board.erase(fighters[1])
+	combat_state.players[1].discard.append(fighters[1])
+	main._render()
+	var avatar: Button = main.get_node("%ComputerAvatar")
+	check(not avatar.disabled, "empty enemy battlefield enables avatar attack")
+	avatar.grab_focus()
+	check(root.gui_get_focus_owner() == avatar, "legal avatar target supports keyboard focus")
+	var attack := InputEventAction.new()
+	attack.action = "ui_accept"
+	attack.pressed = true
+	root.push_input(attack, true)
+	attack = InputEventAction.new()
+	attack.action = "ui_accept"
+	root.push_input(attack, true)
+	await process_frame
+	check(combat_state.players[1].life == 20 - combat_state.cards[fighters[0]].attack, "avatar activation resolves direct attack")
+	check(main.get_node("%ComputerLife").value == combat_state.players[1].life, "avatar life bar follows damage")
+	check(avatar.disabled and main.selected == -1, "resolved attack clears avatar targeting")
 	# Resolve lethal spells through the real rules for both possible winners.
 	for winner in range(2):
 		main._on_new_game_pressed()
@@ -105,7 +145,23 @@ func _run() -> void:
 		state.players[winner].hand.append(bolt)
 		state.players[winner].energy = 10
 		state.players[1 - winner].life = 1
-		main.turn_manager.submit(winner, {"type": "play", "card": bolt, "target": -1})
+		if winner == 0:
+			state.players[0].energy = 0
+			main._render()
+			main.select_card(main.views[bolt])
+			check(avatar.disabled, "unaffordable spell cannot target avatar")
+			state.players[0].energy = 10
+			main._render()
+			check(not avatar.disabled, "affordable spell enables avatar target")
+			if DisplayServer.get_name() == "headless":
+				avatar.pressed.emit()
+			else:
+				var target: Vector2 = avatar.get_global_rect().get_center()
+				await motion(target)
+				await button(target, true)
+				await button(target, false)
+		else:
+			main.turn_manager.submit(winner, {"type": "play", "card": bolt, "target": -1})
 		await process_frame
 		check(main.get_node("%ResultScreen").visible, "lethal action shows result")
 		check(main.get_node("%ResultTitle").text == ("Victory!" if winner == 0 else "Defeat"), "result matches winner")

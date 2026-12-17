@@ -1,15 +1,52 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 [ext_resource type="PackedScene" path="res://core/card.tscn" id="1"]
 [ext_resource type="Script" path="res://game/cards/battle_card.gd" id="2"]
+[sub_resource type="StyleBoxFlat" id="card_back"]
+bg_color = Color(0.15, 0.075, 0.20, 1)
+border_color = Color(0.65, 0.45, 0.76, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+shadow_color = Color(0.025, 0.01, 0.04, 0.45)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="stats"]
+bg_color = Color(0.12, 0.06, 0.17, 0.96)
+border_color = Color(0.62, 0.40, 0.74, 1)
+border_width_top = 2
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
 [node name="BattleCard" instance=ExtResource("1")]
 script = ExtResource("2")
+[node name="TextureRect" parent="BackFace" index="0"]
+texture_filter = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Frame" type="Panel" parent="BackFace/TextureRect"]
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card_back")
+
 [node name="Stats" type="Label" parent="."]
-offset_top = 75.0
-offset_right = 110.0
+offset_left = 3.0
+offset_top = 86.0
+offset_right = 107.0
 offset_bottom = 150.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0,0,0,1)
-theme_override_colors/font_outline_color = Color(1,1,1,1)
-theme_override_constants/outline_size = 5
+theme_override_colors/font_color = Color(0.96, 0.91, 0.98, 1)
+theme_override_styles/normal = SubResource("stats")
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1

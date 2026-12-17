@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Original geometric avatar, distributed under the project's MIT license. -->
+  <path d="M32 4 56 14v18c0 14-14 24-24 28C22 56 8 46 8 32V14Z" fill="#301a3f" stroke="#c3a0dc" stroke-width="3"/>
+  <circle cx="32" cy="24" r="9" fill="#c3a0dc"/>
+  <path d="M17 46c0-15 30-15 30 0-9 7-21 7-30 0Z" fill="#c3a0dc"/>
+</svg>

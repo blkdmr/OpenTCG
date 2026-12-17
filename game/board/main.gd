@@ -91,7 +91,7 @@ func _on_match_finished(winner: int) -> void:
 	generation += 1
 	var state := turn_manager.rules.state
 	%ResultTitle.text = "Victory!" if winner == 0 else "Defeat"
-	%ResultTitle.modulate = Color(0.93, 0.8, 0.48) if winner == 0 else Color(0.95, 0.57, 0.54)
+	%ResultTitle.modulate = Color(0.84, 0.69, 0.94) if winner == 0 else Color(0.95, 0.57, 0.54)
 	%ResultMessage.text = "You have conquered the table." if winner == 0 else "Your opponent has won this round."
 	if surrendered:
 		%ResultMessage.text = "You surrendered. You can try again whenever you like."
@@ -132,11 +132,12 @@ func _render() -> void:
 		stats.text = "%s\nCost %d" % [data.title, data.cost]
 		if data.type == "unit":
 			stats.text += "\n%d/%d%s" % [data.attack, data.health, " ✓" if data.ready else ""]
-		card.modulate = Color(1, 0.85, 0.4) if id == selected else Color.WHITE
+		card.modulate = Color(0.88, 0.72, 1.0) if id == selected else Color.WHITE
 	for player in range(2):
 		var prefix := "Player" if player == 0 else "Computer"
 		var data: Dictionary = state.players[player]
-		get_node("%" + prefix + "Info").text = "%s   ·   Life %d   ·   Energy %d/%d   ·   Deck %d   ·   Hand %d" % ["YOU" if player == 0 else "OPPONENT", maxi(0, data.life), data.energy, data.max_energy, data.deck.size(), data.hand.size()]
+		get_node("%" + prefix + "Info").text = "%s\nLife %d\nEnergy %d/%d" % ["YOU" if player == 0 else "CPU", maxi(0, data.life), data.energy, data.max_energy]
+		get_node("%" + prefix + "Cards").text = "Deck %d   ·   Hand %d" % [data.deck.size(), data.hand.size()]
 		var life_bar: ProgressBar = get_node("%" + prefix + "Life")
 		life_bar.max_value = state.settings.life
 		life_bar.value = data.life
@@ -156,7 +157,7 @@ func _render() -> void:
 		elif state.phase == "main":
 			%Hint.text = "Play a resource to gain energy, then summon units or cast spells. When ready, advance to combat."
 		else:
-			%Hint.text = "Select a ready unit (✓), then an enemy target. You can attack your opponent when their battlefield is empty."
+			%Hint.text = "Select a ready unit (✓), then an enemy target. Click the CPU avatar to attack directly when their battlefield is empty."
 	_update_selection_controls()
 	if human and get_viewport().gui_get_focus_owner() == null:
 		%AdvanceButton.grab_focus()
@@ -170,14 +171,14 @@ func select_card(card: Card) -> void:
 		_submit_selected(id)
 	else:
 		selected = id
-		%Hint.text = "Selected: %s. Play it on your side or choose an enemy target." % state.cards[id].title
+		%Hint.text = "Selected: %s. Play it on your side or target an enemy unit or the CPU avatar." % state.cards[id].title
 		for key in views:
-			views[key].modulate = Color(1, 0.85, 0.4) if key == id else Color.WHITE
+			views[key].modulate = Color(0.88, 0.72, 1.0) if key == id else Color.WHITE
 		_update_selection_controls()
 
 func _update_selection_controls() -> void:
 	%PlayButton.disabled = true
-	%EnemyButton.disabled = true
+	%ComputerAvatar.disabled = true
 	var rules := turn_manager.rules
 	if selected == -1 or rules.state.active_player != 0 or rules.state.winner != -1:
 		return
@@ -185,7 +186,7 @@ func _update_selection_controls() -> void:
 	var play := {"type": "play", "card": selected, "target": -1}
 	var attack := {"type": "attack", "card": selected, "target": -1}
 	%PlayButton.disabled = not legal.has(play)
-	%EnemyButton.disabled = not (legal.has(attack) or (rules.state.cards[selected].type == "spell" and legal.has(play)))
+	%ComputerAvatar.disabled = not (legal.has(attack) or (rules.state.cards[selected].type == "spell" and legal.has(play)))
 
 func _selected_action(target: int) -> Dictionary:
 	var state := turn_manager.rules.state
@@ -247,5 +248,5 @@ func _on_advance_pressed() -> void:
 func _on_end_turn_pressed() -> void:
 	_perform({"type": "end"})
 
-func _on_enemy_pressed() -> void:
+func _on_computer_avatar_pressed() -> void:
 	_submit_selected(-1)

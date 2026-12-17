@@ -8,8 +8,9 @@ Each player starts with 20 life and five cards from a separate 20-card deck. Bot
 
 - Select a resource or creature in your hand and press **Play selected**, or drag it to your resources or battlefield. You can play one resource each turn. It immediately adds one available and maximum energy, up to ten; energy refills at the start of your turn.
 - Creatures and spells cost energy and can be played in **Main phase**. There are four creature spaces per player.
-- Select Bolt, then click an enemy creature or **Target opponent** to deal three damage. **Play selected** also targets the opponent directly for Bolt.
-- Press **Combat** to enter combat. Select a ready creature, then an enemy creature or **Target opponent**. Creatures cannot attack on the turn they enter and attack once per turn. Direct attacks require an empty enemy field. Creature combat deals simultaneous damage; damage persists and dead creatures go to their owner's discard.
+- Each player has an avatar panel beside their battlefield showing life, available/maximum energy, deck and hand counts. The CPU avatar lights up when it is a legal target for your selected card.
+- Select Bolt, then click an enemy creature or the **CPU avatar** to deal three damage. **Play selected** also targets the opponent directly for Bolt.
+- Press **Combat** to enter combat. Select a ready creature, then an enemy creature or the **CPU avatar**. Creatures cannot attack on the turn they enter and attack once per turn. Direct attacks require an empty enemy field. Creature combat deals simultaneous damage; damage persists and dead creatures go to their owner's discard.
 - Press **End turn** to skip the remaining phases. Begin, draw and end phases resolve automatically. At zero life a player loses.
 - **Surrender** concedes the match, including during the computer's turn, and cancels pending decisions. The victory/defeat screen offers **Play again** with the same difficulty or **Return to menu** to choose another. Menus support keyboard navigation with Tab/arrows and Enter/Space.
 

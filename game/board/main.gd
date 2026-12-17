@@ -11,6 +11,8 @@ var selected: int = -1
 var generation: int = 0
 var views: Dictionary = {}
 var zones: Array = []
+var match_active: bool = false
+var surrendered: bool = false
 
 @onready var card_manager: CardManager = $CardManager
 
@@ -18,14 +20,23 @@ func _ready() -> void:
 	turn_manager = TurnManager.new()
 	add_child(turn_manager)
 	turn_manager.action_resolved.connect(_on_action_resolved)
+	turn_manager.match_finished.connect(_on_match_finished)
 	zones = [[$PlayerDeck, $PlayerHand, $PlayerBoard, $PlayerResources, $PlayerDiscard], [$ComputerDeck, $ComputerHand, $ComputerBoard, $ComputerResources, $ComputerDiscard]]
-	$Difficulty.add_item("Easy")
-	$Difficulty.add_item("Normal")
-	$Difficulty.add_item("Hard")
-	$Difficulty.select(1)
-	_on_new_game_pressed()
+	%Difficulty.add_item("Easy")
+	%Difficulty.add_item("Normal")
+	%Difficulty.add_item("Hard")
+	%Difficulty.select(1)
+	_on_difficulty_selected(1)
+	_show_menu()
 
 func _on_new_game_pressed() -> void:
+	%MainMenu.hide()
+	%ResultScreen.hide()
+	%HUD.show()
+	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
+	match_active = true
+	surrendered = false
+	%MatchDifficulty.text = "Difficulty: " + %Difficulty.get_item_text(%Difficulty.selected)
 	generation += 1
 	selected = -1
 	views.clear()
@@ -36,7 +47,7 @@ func _on_new_game_pressed() -> void:
 	for name in card_manager.card_factory.preloaded_cards:
 		definitions[name] = card_manager.card_factory.preloaded_cards[name].info
 	turn_manager.rules.start(definitions, match_seed, config)
-	opponent = [EasyAI.new(), NormalAI.new(), HardAI.new()][$Difficulty.selected]
+	opponent = [EasyAI.new(), NormalAI.new(), HardAI.new()][%Difficulty.selected]
 	if ai_profile != null:
 		opponent.profile = ai_profile
 	opponent.rng.seed = match_seed + 1
@@ -47,11 +58,55 @@ func _on_new_game_pressed() -> void:
 		views[id] = card
 	_render()
 
+func _show_menu() -> void:
+	generation += 1
+	match_active = false
+	selected = -1
+	views.clear()
+	for side in zones:
+		for container in side:
+			container.clear_cards()
+	%HUD.hide()
+	%ResultScreen.hide()
+	%MainMenu.show()
+	%NewGameButton.grab_focus()
+
+func _on_difficulty_selected(index: int) -> void:
+	%DifficultyDescription.text = [
+		"Learn the basics against an opponent with unpredictable moves.",
+		"A balanced challenge: your opponent evaluates each move.",
+		"Test your strategy against an opponent that plans several moves ahead.",
+	][index]
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()
+
+func _on_surrender_pressed() -> void:
+	if not match_active or turn_manager.rules.state.winner != -1:
+		return
+	surrendered = true
+	turn_manager.surrender(0)
+
+func _on_match_finished(winner: int) -> void:
+	generation += 1
+	var state := turn_manager.rules.state
+	%ResultTitle.text = "Victory!" if winner == 0 else "Defeat"
+	%ResultTitle.modulate = Color(0.93, 0.8, 0.48) if winner == 0 else Color(0.95, 0.57, 0.54)
+	%ResultMessage.text = "You have conquered the table." if winner == 0 else "Your opponent has won this round."
+	if surrendered:
+		%ResultMessage.text = "You surrendered. You can try again whenever you like."
+	%ResultSummary.text = "Difficulty: %s · Turn %d\nLife remaining: you %d · opponent %d" % [%Difficulty.get_item_text(%Difficulty.selected), state.turn, maxi(0, state.players[0].life), maxi(0, state.players[1].life)]
+	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	%ResultScreen.show()
+	%RestartButton.grab_focus()
+
 func _on_action_resolved(_events: Array) -> void:
 	selected = -1
 	_render.call_deferred()
 
 func _render() -> void:
+	if not match_active:
+		return
 	var state := turn_manager.rules.state
 	zones[0][1].allow_card_movement = state.active_player == 0 and state.winner == -1
 	var zone_names := ["deck", "hand", "board", "resources", "discard"]
@@ -81,41 +136,56 @@ func _render() -> void:
 	for player in range(2):
 		var prefix := "Player" if player == 0 else "Computer"
 		var data: Dictionary = state.players[player]
-		get_node(prefix + "Info").text = "%s: %d life | Energy %d/%d | Deck %d | Hand %d" % ["You" if player == 0 else "Computer", data.life, data.energy, data.max_energy, data.deck.size(), data.hand.size()]
-	$Status.text = "Turn %d — %s — %s" % [state.turn, "You" if state.active_player == 0 else "Computer", {"main": "Main", "combat": "Combat"}.get(state.phase, state.phase)]
+		get_node("%" + prefix + "Info").text = "%s   ·   Life %d   ·   Energy %d/%d   ·   Deck %d   ·   Hand %d" % ["YOU" if player == 0 else "OPPONENT", maxi(0, data.life), data.energy, data.max_energy, data.deck.size(), data.hand.size()]
+		var life_bar: ProgressBar = get_node("%" + prefix + "Life")
+		life_bar.max_value = state.settings.life
+		life_bar.value = data.life
+	%Status.text = "Turn %d\n%s\n%s" % [state.turn, "Your turn" if state.active_player == 0 else "Opponent is thinking…", "Main phase" if state.phase == "main" else "Combat"]
 	if state.winner != -1:
-		$Status.text = "You win!" if state.winner == 0 else "Computer wins"
+		%Status.text = "Victory!" if state.winner == 0 else "Defeat"
 	var human: bool = state.active_player == 0 and state.winner == -1
-	$AdvanceButton.disabled = not human
-	$EndTurnButton.disabled = not human
+	%AdvanceButton.disabled = not human
+	%EndTurnButton.disabled = not human
+	%AdvanceButton.text = "Combat" if state.phase == "main" else "End combat"
+	%SurrenderButton.disabled = state.winner != -1
+	if selected == -1:
+		if state.winner != -1:
+			%Hint.text = "Match finished. Play again or return to the menu."
+		elif not human:
+			%Hint.text = "Your opponent is playing. Your actions will be available on your next turn."
+		elif state.phase == "main":
+			%Hint.text = "Play a resource to gain energy, then summon units or cast spells. When ready, advance to combat."
+		else:
+			%Hint.text = "Select a ready unit (✓), then an enemy target. You can attack your opponent when their battlefield is empty."
 	_update_selection_controls()
-	$Difficulty.disabled = state.winner == -1 and state.turn > 1
+	if human and get_viewport().gui_get_focus_owner() == null:
+		%AdvanceButton.grab_focus()
 
 func select_card(card: Card) -> void:
 	var id: int = card.get_meta("id")
 	var state := turn_manager.rules.state
-	if state.active_player != 0 or state.winner != -1:
+	if not match_active or state.active_player != 0 or state.winner != -1:
 		return
 	if state.cards[id].owner == 1:
 		_submit_selected(id)
 	else:
 		selected = id
-		$Hint.text = "Selected: %s. Play it on your side or choose an enemy target." % state.cards[id].title
+		%Hint.text = "Selected: %s. Play it on your side or choose an enemy target." % state.cards[id].title
 		for key in views:
 			views[key].modulate = Color(1, 0.85, 0.4) if key == id else Color.WHITE
 		_update_selection_controls()
 
 func _update_selection_controls() -> void:
-	$PlayButton.disabled = true
-	$EnemyButton.disabled = true
+	%PlayButton.disabled = true
+	%EnemyButton.disabled = true
 	var rules := turn_manager.rules
-	if selected == -1 or rules.state.active_player != 0:
+	if selected == -1 or rules.state.active_player != 0 or rules.state.winner != -1:
 		return
 	var legal := rules.get_legal_actions()
 	var play := {"type": "play", "card": selected, "target": -1}
 	var attack := {"type": "attack", "card": selected, "target": -1}
-	$PlayButton.disabled = not legal.has(play)
-	$EnemyButton.disabled = not (legal.has(attack) or (rules.state.cards[selected].type == "spell" and legal.has(play)))
+	%PlayButton.disabled = not legal.has(play)
+	%EnemyButton.disabled = not (legal.has(attack) or (rules.state.cards[selected].type == "spell" and legal.has(play)))
 
 func _selected_action(target: int) -> Dictionary:
 	var state := turn_manager.rules.state
@@ -126,12 +196,14 @@ func _submit_selected(target: int) -> void:
 		_perform(_selected_action(target))
 
 func _perform(action: Dictionary) -> void:
+	if not match_active:
+		return
 	if turn_manager.submit(0, action):
-		$Hint.text = "Action resolved."
+		%Hint.text = "Action resolved."
 		if turn_manager.rules.state.active_player == 1:
 			_run_computer(generation)
 	else:
-		$Hint.text = "Invalid action: check the phase, energy, and target."
+		%Hint.text = "Invalid action: check the phase, energy, and target."
 
 func _run_computer(token: int) -> void:
 	while token == generation and turn_manager.rules.state.active_player == 1 and turn_manager.rules.state.winner == -1:
@@ -143,7 +215,7 @@ func _run_computer(token: int) -> void:
 		turn_manager.submit(1, action)
 
 func can_drop(card: Card, container: CardContainer) -> bool:
-	if turn_manager.rules.state.active_player != 0 or card.get_meta("player") != 0:
+	if not match_active or turn_manager.rules.state.active_player != 0 or card.get_meta("player") != 0:
 		return false
 	var action := _drop_action(card, container)
 	return turn_manager.rules.get_legal_actions().has(action)

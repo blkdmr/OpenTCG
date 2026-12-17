@@ -2,6 +2,10 @@
 
 For any game-development task, load the `router` skill first and follow the skill it points to.
 
+## Language
+
+- Always write all file content in English, including UI text, documentation, code, identifiers, comments, test messages and configuration descriptions. This project is intended for public, international use.
+
 ## Project Overview
 
 **Card Game Template** is an editable Godot project for 2D card games, built on Card Framework 1.4.0. Users customize the supplied game, data and artwork directly.
@@ -68,11 +72,11 @@ class_name MyContainer
 extends CardContainer
 
 func check_card_can_be_dropped(cards: Array) -> bool:
-    return true  # game-specific rules
+	return true  # game-specific rules
 
 func on_card_move_done(card: Card) -> void:
-    # post-movement hook (scoring, win check, etc.)
-    pass
+	# post-movement hook (scoring, win check, etc.)
+	pass
 ```
 
 ### Custom Card
@@ -84,8 +88,8 @@ extends Card
 @export var cost: int
 
 func _ready():
-    super._ready()
-    # initialize from card_info
+	super._ready()
+	# initialize from card_info
 ```
 
 ## Key Configuration
@@ -106,10 +110,10 @@ func _ready():
 ### JSON Card Schema
 ```json
 {
-    "name": "club_2",
-    "front_image": "cardClubs2.png",
-    "suit": "club",
-    "value": "2"
+	"name": "club_2",
+	"front_image": "cardClubs2.png",
+	"suit": "club",
+	"value": "2"
 }
 ```
 

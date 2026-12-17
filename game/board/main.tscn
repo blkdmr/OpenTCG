@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 [ext_resource type="Script" path="res://game/board/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://core/card_manager.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/cards/card_factory.tscn" id="3"]
@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/match_config.tres" id="8"]
 [ext_resource type="Resource" path="res://data/ai_profile.tres" id="9"]
 [ext_resource type="Script" path="res://game/board/turn_hand.gd" id="10"]
+[ext_resource type="Theme" path="res://game/ui/duel_theme.tres" id="11"]
+[ext_resource type="Texture2D" path="res://assets/logo.svg" id="12"]
 [node name="Main" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -24,83 +26,12 @@ z_index = -2000
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.055,0.16,0.13,1)
-
-[node name="Status" type="Label" parent="."]
-offset_left = 40.0
-offset_top = 20.0
-offset_right = 840.0
-offset_bottom = 60.0
-theme_override_font_sizes/font_size = 24
-
-[node name="Hint" type="Label" parent="."]
-offset_left = 40.0
-offset_top = 930.0
-offset_right = 1840.0
-offset_bottom = 995.0
-text = "Select a card and press Play selected, or drag it to the matching zone.\nIn combat, select an attacker, then an enemy creature or Target opponent."
-
-[node name="PlayButton" type="Button" parent="."]
-offset_left = 40.0
-offset_top = 180.0
-offset_right = 300.0
-offset_bottom = 220.0
-text = "Play selected"
-
-[node name="AdvanceButton" type="Button" parent="."]
-offset_left = 40.0
-offset_top = 230.0
-offset_right = 300.0
-offset_bottom = 270.0
-text = "Next phase"
-
-[node name="EndTurnButton" type="Button" parent="."]
-offset_left = 40.0
-offset_top = 280.0
-offset_right = 300.0
-offset_bottom = 320.0
-text = "End turn"
-
-[node name="EnemyButton" type="Button" parent="."]
-offset_left = 40.0
-offset_top = 330.0
-offset_right = 300.0
-offset_bottom = 370.0
-text = "Target opponent"
-
-[node name="NewGameButton" type="Button" parent="."]
-offset_left = 40.0
-offset_top = 440.0
-offset_right = 300.0
-offset_bottom = 480.0
-text = "New match"
-
-[node name="Difficulty" type="OptionButton" parent="."]
-tooltip_text = "Choose a difficulty, then press New match."
-offset_left = 40.0
-offset_top = 390.0
-offset_right = 300.0
-offset_bottom = 426.0
-
-
-[node name="PlayerInfo" type="Label" parent="."]
-offset_left = 650.0
-offset_top = 685.0
-offset_right = 1750.0
-offset_bottom = 725.0
-
-
-[node name="ComputerInfo" type="Label" parent="."]
-offset_left = 650.0
-offset_top = 60.0
-offset_right = 1750.0
-offset_bottom = 100.0
-
+color = Color(0.035,0.115,0.105,1)
 
 [node name="PlayerDeckLabel" type="Label" parent="."]
 offset_left = 1740.0
 offset_top = 705.0
-offset_right = 2000.0
+offset_right = 1880.0
 offset_bottom = 735.0
 text = "Deck"
 
@@ -206,7 +137,7 @@ layout = 0
 [node name="ComputerDeckLabel" type="Label" parent="."]
 offset_left = 1740.0
 offset_top = 105.0
-offset_right = 2000.0
+offset_right = 1880.0
 offset_bottom = 135.0
 text = "Deck"
 
@@ -311,12 +242,433 @@ enable_drop_zone = false
 stack_display_gap = 3
 layout = 0
 
-[connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
 
-[connection signal="pressed" from="AdvanceButton" to="." method="_on_advance_pressed"]
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
 
-[connection signal="pressed" from="EndTurnButton" to="." method="_on_end_turn_pressed"]
 
-[connection signal="pressed" from="EnemyButton" to="." method="_on_enemy_pressed"]
+[node name="HUD" type="Control" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+visible = false
+theme = ExtResource("11")
 
-[connection signal="pressed" from="NewGameButton" to="." method="_on_new_game_pressed"]
+
+[node name="Actions" type="PanelContainer" parent="UI/HUD"]
+offset_left = 32.0
+offset_top = 36.0
+offset_right = 312.0
+offset_bottom = 916.0
+
+
+[node name="Column" type="VBoxContainer" parent="UI/HUD/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+
+[node name="Brand" type="Label" parent="UI/HUD/Actions/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "CARD DUEL"
+theme_override_colors/font_color = Color(0.93, 0.8, 0.48, 1)
+theme_override_font_sizes/font_size = 28
+
+
+[node name="MatchDifficulty" type="Label" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 18
+
+
+[node name="TopSeparator" type="HSeparator" parent="UI/HUD/Actions/Column"]
+layout_mode = 2
+
+
+[node name="Status" type="Label" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+custom_minimum_size = Vector2(0, 98)
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 2
+
+
+[node name="ActionTitle" type="Label" parent="UI/HUD/Actions/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "YOUR ACTIONS"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6, 0.74, 0.72, 1)
+
+
+[node name="PlayButton" type="Button" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+text = "Play selected"
+
+
+[node name="EnemyButton" type="Button" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+text = "Target opponent"
+
+
+[node name="AdvanceButton" type="Button" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"PrimaryButton"
+text = "Combat"
+
+
+[node name="EndTurnButton" type="Button" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+text = "End turn"
+
+
+[node name="Help" type="Label" parent="UI/HUD/Actions/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "Drag or select a card to play it.\n\nIn combat, choose a ready unit and a target."
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6, 0.74, 0.72, 1)
+
+
+[node name="Spacer" type="Control" parent="UI/HUD/Actions/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+
+[node name="SurrenderButton" type="Button" parent="UI/HUD/Actions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"DangerButton"
+text = "Surrender"
+
+
+[node name="ComputerStats" type="PanelContainer" parent="UI/HUD"]
+theme_type_variation = &"StatPanel"
+offset_left = 650.0
+offset_top = 32.0
+offset_right = 1510.0
+offset_bottom = 84.0
+mouse_filter = 2
+
+
+[node name="ComputerInfo" type="Label" parent="UI/HUD/ComputerStats"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 20
+
+
+[node name="ComputerLife" type="ProgressBar" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 650.0
+offset_top = 86.0
+offset_right = 1510.0
+offset_bottom = 94.0
+mouse_filter = 2
+show_percentage = false
+
+
+[node name="PlayerStats" type="PanelContainer" parent="UI/HUD"]
+theme_type_variation = &"StatPanel"
+offset_left = 650.0
+offset_top = 680.0
+offset_right = 1510.0
+offset_bottom = 732.0
+mouse_filter = 2
+
+
+[node name="PlayerInfo" type="Label" parent="UI/HUD/PlayerStats"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 20
+
+
+[node name="PlayerLife" type="ProgressBar" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 650.0
+offset_top = 734.0
+offset_right = 1510.0
+offset_bottom = 742.0
+mouse_filter = 2
+show_percentage = false
+
+
+[node name="HintPanel" type="PanelContainer" parent="UI/HUD"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -88.0
+offset_right = -32.0
+offset_bottom = -16.0
+mouse_filter = 2
+
+
+[node name="Hint" type="Label" parent="UI/HUD/HintPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 20
+
+
+[node name="MainMenu" type="Control" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("11")
+
+
+[node name="Backdrop" type="ColorRect" parent="UI/MainMenu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.065, 0.075, 1)
+
+
+[node name="Center" type="CenterContainer" parent="UI/MainMenu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+
+[node name="Panel" type="PanelContainer" parent="UI/MainMenu/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(650, 0)
+
+
+[node name="Column" type="VBoxContainer" parent="UI/MainMenu/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+
+[node name="Logo" type="TextureRect" parent="UI/MainMenu/Center/Panel/Column"]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+
+
+[node name="Eyebrow" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "THE TABLE AWAITS"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.93, 0.8, 0.48, 1)
+
+
+[node name="Title" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "CARD DUEL"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 60
+
+
+[node name="Subtitle" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "A card duel. One move at a time."
+horizontal_alignment = 1
+
+
+[node name="Separator" type="HSeparator" parent="UI/MainMenu/Center/Panel/Column"]
+layout_mode = 2
+
+
+[node name="DifficultyTitle" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "CHOOSE YOUR DIFFICULTY"
+theme_override_font_sizes/font_size = 18
+
+
+[node name="Difficulty" type="OptionButton" parent="UI/MainMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+
+
+[node name="DifficultyDescription" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+custom_minimum_size = Vector2(0, 66)
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.74, 0.72, 1)
+
+
+[node name="NewGameButton" type="Button" parent="UI/MainMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"PrimaryButton"
+text = "Start match"
+
+
+[node name="QuitButton" type="Button" parent="UI/MainMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+text = "Quit game"
+
+
+[node name="RulesHint" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "Reduce your opponent’s life to zero to win.\nPlay resources, summon units and choose when to attack."
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+
+
+[node name="ResultScreen" type="Control" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+theme = ExtResource("11")
+
+
+[node name="Backdrop" type="ColorRect" parent="UI/ResultScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.04, 0.05, 0.92)
+
+
+[node name="Center" type="CenterContainer" parent="UI/ResultScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+
+[node name="Panel" type="PanelContainer" parent="UI/ResultScreen/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(650, 0)
+
+
+[node name="Column" type="VBoxContainer" parent="UI/ResultScreen/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+
+[node name="Eyebrow" type="Label" parent="UI/ResultScreen/Center/Panel/Column"]
+layout_mode = 2
+mouse_filter = 2
+text = "MATCH COMPLETE"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.93, 0.8, 0.48, 1)
+
+
+[node name="ResultTitle" type="Label" parent="UI/ResultScreen/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 56
+
+
+[node name="ResultMessage" type="Label" parent="UI/ResultScreen/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+
+
+[node name="Separator" type="HSeparator" parent="UI/ResultScreen/Center/Panel/Column"]
+layout_mode = 2
+
+
+[node name="ResultSummary" type="Label" parent="UI/ResultScreen/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.6, 0.74, 0.72, 1)
+
+
+[node name="RestartButton" type="Button" parent="UI/ResultScreen/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"PrimaryButton"
+text = "Play again"
+
+
+[node name="MenuButton" type="Button" parent="UI/ResultScreen/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+text = "Return to menu"
+
+
+[connection signal="pressed" from="UI/HUD/Actions/Column/PlayButton" to="." method="_on_play_pressed"]
+
+[connection signal="pressed" from="UI/HUD/Actions/Column/AdvanceButton" to="." method="_on_advance_pressed"]
+
+[connection signal="pressed" from="UI/HUD/Actions/Column/EndTurnButton" to="." method="_on_end_turn_pressed"]
+
+[connection signal="pressed" from="UI/HUD/Actions/Column/EnemyButton" to="." method="_on_enemy_pressed"]
+
+[connection signal="pressed" from="UI/HUD/Actions/Column/SurrenderButton" to="." method="_on_surrender_pressed"]
+
+[connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/NewGameButton" to="." method="_on_new_game_pressed"]
+
+[connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/QuitButton" to="." method="_on_quit_pressed"]
+
+[connection signal="item_selected" from="UI/MainMenu/Center/Panel/Column/Difficulty" to="." method="_on_difficulty_selected"]
+
+[connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/RestartButton" to="." method="_on_new_game_pressed"]
+
+[connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/MenuButton" to="." method="_show_menu"]

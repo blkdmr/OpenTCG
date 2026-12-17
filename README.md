@@ -11,7 +11,7 @@ An editable **Godot 4.7+** starting point for 2D card games. Import the project,
 1. Clone this repository or extract `card-game-template-source.zip`.
 2. Import `project.godot` in **Godot 4.7+**, standard GDScript edition.
 3. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
-4. Play a resource, summon a creature, advance to combat, or end the turn to see the computer play. Choose Easy, Normal or Hard and press **New match** to change the AI.
+4. Choose **Easy**, **Normal** or **Hard** in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. **Surrender** ends the match; the result screen lets you play again or return to the menu.
 5. Edit a definition in `data/cards/` and run again to see the change.
 
 This is a source template with one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.
@@ -54,6 +54,7 @@ res://
 | Card artwork | `assets/cards/`, plus each JSON `front_image` |
 | Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
 | Table layout and controls | `game/board/main.tscn` and `main.gd` alongside it |
+| Menu and HUD colors, panels and buttons | `game/ui/duel_theme.tres` |
 | Rules, legal actions and resolution | `game/match/match_rules.gd` |
 | Game state and turn flow | `game/match/match_state.gd` and `turn_manager.gd` |
 | Opponent decisions | `game/ai/` |
@@ -69,9 +70,10 @@ The included playing-card ranks and suits are placeholder art. Card overlays sho
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/test_duel.gd
 godot --headless --path . --script res://tests/test_duel_scene.gd
+godot --headless --path . --script res://tests/test_ui_layout.gd
 ```
 
-Run the main scene in the editor as well, check drag and drop and confirm that editor previews report no errors. The rules suite checks 250 automatic games; the scene suite checks JSON loading, card views, valid and invalid drops, AI turns and restart cancellation.
+Run the main scene in the editor as well, check drag and drop and confirm that editor previews report no errors. The rules suite checks 250 automatic games; the scene suite checks JSON loading, card views, valid and invalid drops, AI turns, surrender, results and restart cancellation. The UI suite checks screen bounds and keyboard focus at several window sizes.
 
 ## Package the template
 

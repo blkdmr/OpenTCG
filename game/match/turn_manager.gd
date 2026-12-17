@@ -7,6 +7,14 @@ signal match_finished(winner: int)
 
 var rules := MatchRules.new()
 
+## Ends the match by concession, including during the opponent's turn.
+func surrender(player_id: int) -> void:
+	if rules.state.winner != -1:
+		return
+	rules.state.winner = 1 - player_id
+	action_resolved.emit([{"type": "finished", "winner": rules.state.winner}])
+	match_finished.emit(rules.state.winner)
+
 ## Submits human and AI actions through the same validator.
 func submit(player_id: int, action: Dictionary) -> bool:
 	var events := rules.apply_action(player_id, action)

@@ -14,6 +14,12 @@ func _run() -> void:
 	change_scene_to_file("res://game/board/main.tscn")
 	await scene_changed
 	var main = current_scene
+	await process_frame
+	check(main.get_node("%MainMenu").visible and main.views.is_empty(), "menu opens before dealing")
+	check(not main.get_node("%HUD").visible, "HUD hidden in menu")
+	check(root.gui_get_focus_owner() == main.get_node("%NewGameButton"), "menu has initial keyboard focus")
+	main.get_node("%NewGameButton").pressed.emit()
+	check(not main.get_node("%MainMenu").visible and main.get_node("%HUD").visible, "start opens table")
 	main.computer_delay = 0.02
 	await create_timer(0.8).timeout
 	check(main.views.size() == 40, "40 visual cards")
@@ -53,7 +59,60 @@ func _run() -> void:
 	main._on_end_turn_pressed()
 	await create_timer(2.0).timeout
 	check(main.turn_manager.rules.state.active_player == 0, "computer finishes its turn")
-	check(main.get_node("AdvanceButton").disabled == false, "human controls restored")
+	check(main.get_node("%AdvanceButton").disabled == false, "human controls restored")
+	check(root.gui_get_focus_owner() != null, "keyboard focus restored after AI turn")
+	main.computer_delay = 0.2
+	main._on_end_turn_pressed()
+	main.get_node("%SurrenderButton").pressed.emit()
+	await process_frame
+	check(main.turn_manager.rules.state.winner == 1, "surrender works during AI turn")
+	check(main.get_node("%ResultScreen").visible and main.get_node("%ResultTitle").text == "Defeat", "surrender shows defeat screen")
+	check(main.get_node("%ResultMessage").text.begins_with("You surrendered"), "concession explained")
+	check(root.gui_get_focus_owner() == main.get_node("%RestartButton"), "result has keyboard focus")
+	check(main.get_node("%AdvanceButton").disabled and main.get_node("%SurrenderButton").disabled, "finished match controls disabled")
+	var finished := var_to_str(main.turn_manager.rules.state.players)
+	await create_timer(0.3).timeout
+	check(finished == var_to_str(main.turn_manager.rules.state.players), "surrender cancels pending AI")
+	main.get_node("%RestartButton").pressed.emit()
+	await process_frame
+	check(main.turn_manager.rules.state.winner == -1 and main.views.size() == 40, "replay creates fresh match")
+	check(not main.get_node("%ResultScreen").visible and main.get_node("%HUD").visible, "replay closes result overlay")
+	main._on_surrender_pressed()
+	main.get_node("%MenuButton").pressed.emit()
+	await process_frame
+	check(main.get_node("%MainMenu").visible and main.views.is_empty(), "return to menu clears table")
+	check(root.gui_get_focus_owner() == main.get_node("%NewGameButton"), "menu focus restored")
+	for difficulty in range(3):
+		main.get_node("%Difficulty").select(difficulty)
+		main.get_node("%Difficulty").item_selected.emit(difficulty)
+		main.get_node("%NewGameButton").pressed.emit()
+		check(main.opponent.get_script() == [EasyAI, NormalAI, HardAI][difficulty], "menu selects matching AI")
+		main._on_surrender_pressed()
+		main.get_node("%MenuButton").pressed.emit()
+	# Resolve lethal spells through the real rules for both possible winners.
+	for winner in range(2):
+		main._on_new_game_pressed()
+		if winner == 1:
+			main._on_end_turn_pressed()
+		var state: MatchState = main.turn_manager.rules.state
+		var bolt: int = -1
+		for id in state.cards:
+			if state.cards[id].owner == winner and state.cards[id].type == "spell":
+				bolt = id
+				break
+		for zone in ["deck", "hand", "board", "resources", "discard"]:
+			state.players[winner][zone].erase(bolt)
+		state.players[winner].hand.append(bolt)
+		state.players[winner].energy = 10
+		state.players[1 - winner].life = 1
+		main.turn_manager.submit(winner, {"type": "play", "card": bolt, "target": -1})
+		await process_frame
+		check(main.get_node("%ResultScreen").visible, "lethal action shows result")
+		check(main.get_node("%ResultTitle").text == ("Victory!" if winner == 0 else "Defeat"), "result matches winner")
+		check(main.turn_manager.rules.get_legal_actions().is_empty(), "finished match blocks further actions")
+	main.get_node("%RestartButton").pressed.emit()
+	main.computer_delay = 0.02
+	await create_timer(0.8).timeout
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("/tmp/duel.png")

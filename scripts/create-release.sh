@@ -1,5 +1,5 @@
 #!/bin/bash
-# Release creation script for Card Framework
+# Release creation script for Card Game Template
 # Usage: ./scripts/create-release.sh <version>
 # Example: ./scripts/create-release.sh 1.3.1
 
@@ -46,7 +46,7 @@ fi
 mkdir -p releases
 
 # Output filename
-OUTPUT_FILE="releases/card-framework-v${VERSION}-full.zip"
+OUTPUT_FILE="releases/card-game-template-v${VERSION}-full.zip"
 
 echo ""
 echo "Step 1: Creating full project archive..."
@@ -55,11 +55,15 @@ echo "Step 1: Creating full project archive..."
 zip -r "$OUTPUT_FILE" . \
     -x ".git/*" \
     -x ".godot/*" \
-    -x "*.import" \
     -x ".taskmaster/*" \
     -x ".vscode/*" \
     -x ".env" \
     -x "releases/*" \
+    -x "release/*.zip" \
+    -x "release/SHA256SUMS.txt" \
+    -x "release/screenshots/*" \
+    -x "site/downloads/*" \
+    -x "site/assets/screenshots/*" \
     -x ".claude/*"
 
 echo "✓ Created: $OUTPUT_FILE"
@@ -73,24 +77,24 @@ echo "Step 2: Verifying archive contents..."
 
 # List archive contents to verify
 echo "  Checking key directories..."
-if unzip -l "$OUTPUT_FILE" | grep -q "addons/card-framework/"; then
-    echo "  ✓ addons/card-framework/ found"
+if unzip -l "$OUTPUT_FILE" | grep -q "core/"; then
+    echo "  ✓ core/ found"
 else
-    echo "  ✗ addons/card-framework/ missing!"
+    echo "  ✗ core/ missing!"
     exit 1
 fi
 
-if unzip -l "$OUTPUT_FILE" | grep -q "example1/"; then
-    echo "  ✓ example1/ found"
+if unzip -l "$OUTPUT_FILE" | grep -q "game/"; then
+    echo "  ✓ game/ found"
 else
-    echo "  ✗ example1/ missing!"
+    echo "  ✗ game/ missing!"
     exit 1
 fi
 
-if unzip -l "$OUTPUT_FILE" | grep -q "freecell/"; then
-    echo "  ✓ freecell/ found"
+if unzip -l "$OUTPUT_FILE" | grep -q "data/"; then
+    echo "  ✓ data/ found"
 else
-    echo "  ✗ freecell/ missing!"
+    echo "  ✗ data/ missing!"
     exit 1
 fi
 
@@ -98,6 +102,13 @@ if unzip -l "$OUTPUT_FILE" | grep -q "docs/"; then
     echo "  ✓ docs/ found"
 else
     echo "  ✗ docs/ missing!"
+    exit 1
+fi
+
+if unzip -l "$OUTPUT_FILE" | grep -q "assets/"; then
+    echo "  ✓ assets/ found"
+else
+    echo "  ✗ assets/ missing!"
     exit 1
 fi
 
@@ -116,9 +127,9 @@ echo "   git tag -a v${VERSION} -m \"Release v${VERSION}\""
 echo "   git push origin v${VERSION}"
 echo ""
 echo "3. Create GitHub Release:"
-echo "   - Go to: https://github.com/chun92/card-framework/releases/new"
+echo "   - Go to: https://github.com/blkdmr/card-game-template/releases/new"
 echo "   - Tag: v${VERSION}"
-echo "   - Title: Card Framework v${VERSION}"
+echo "   - Title: Card Game Template v${VERSION}"
 echo "   - Upload: $OUTPUT_FILE"
 echo ""
 echo "4. Add release notes describing:"

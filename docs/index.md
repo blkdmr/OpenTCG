@@ -1,27 +1,11 @@
-# Card Framework Documentation
+# Card Game Template documentation
 
-## 📚 Documentation Index
+- [Project overview and directory map](../README.md)
+- [Customize the template](GETTING_STARTED.md)
+- [Playable example: controls, rules and AI](../game/README.md)
+- [Shared component API](API.md)
+- [Shared component overview](../core/README.md)
+- [Packaging](../scripts/README.md)
+- [Upstream Card Framework changelog](CHANGELOG.md)
 
-### Getting Started
-- [Quick Start Guide](../README.md) - Essential setup and installation
-- [Detailed Getting Started](GETTING_STARTED.md) - Complete step-by-step guide
-- [Example1 Tutorial](../example1/README.md) - Beginner-friendly framework introduction
-- [FreeCell Implementation](../freecell/README.md) - Advanced production-ready reference
-
-### API Reference
-- [Complete API Documentation](API.md) - Full class reference
-- [CardManager](API.md#cardmanager) - Root orchestrator
-- [Card](API.md#card) - Individual card nodes
-- [CardContainer](API.md#cardcontainer) - Container base class
-- [Pile & Hand](API.md#pile) - Specialized containers
-
-### Release Information
-- [Changelog](CHANGELOG.md) - Version history and updates
-
-### Contributing
-- [Contributing Guidelines](../README.md#contributing) - How to contribute
-- [GitHub Repository](https://github.com/chun92/card-framework) - Source code and issues
-
----
-
-**Version**: 1.4.0 | **Godot**: 4.6+ | **License**: Open Source
+The template requires Godot 4.7+ and uses the MIT license. The upstream changelog records the original framework's releases; its addon and example paths are historical.

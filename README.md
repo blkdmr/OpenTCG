@@ -1,66 +1,69 @@
 # Card Game Template
 
-An editable **Godot 4.7+** starting point for 2D card games. Build on a playable turn-based duel, explore reusable card interactions, or study a complete FreeCell implementation. Written in GDScript, with no third-party plugins required.
+An editable **Godot 4.7+** starting point for 2D card games. Import the project, run the included duel, then replace its cards, rules and presentation with your own. GDScript only, with no third-party dependencies.
 
-[Website](https://blkdmr.github.io/card-game-template/) · [Duel guide](main/README.md) · [Framework API](docs/API.md) · [MIT license](LICENSE.md)
+[Getting started](docs/GETTING_STARTED.md) · [Example rules and controls](game/README.md) · [Core API](docs/API.md) · [MIT license](LICENSE.md)
 
-![The included turn-based card duel](addons/card-framework/screenshots/duel.png)
+![The included turn-based card duel](docs/screenshots/duel.png)
 
-## Start playing
+## Start here
 
-1. Extract `card-game-template-source.zip` from the itch.io download, or clone this repository.
-2. In the Godot Project Manager, choose **Import** and select `project.godot`.
-3. Open it with **Godot 4.7 or newer**, standard GDScript edition. Wait for asset import to finish.
-4. Press **F5** to play the duel. Choose **Easy**, **Normal**, or **Hard**, then press **New match** to apply the difficulty.
-5. Play one resource per turn to gain energy. Play creatures or spells in the main phase, then advance to combat to attack. See the [controls and rules](main/README.md#controls-and-rules).
+1. Clone this repository or extract `card-game-template-source.zip`.
+2. Import `project.godot` in **Godot 4.7+**, standard GDScript edition.
+3. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
+4. Play a resource, summon a creature, advance to combat, or end the turn to see the computer play. Choose Easy, Normal or Hard and press **New match** to change the AI.
+5. Edit a definition in `data/cards/` and run again to see the change.
 
-The release is a **source template**, with playable examples inside Godot. It does not include standalone executables or a browser game export.
+This is a source template with one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.
 
-## What is included
+## Project structure
 
-| Example | Open this scene | Explore |
-| --- | --- | --- |
-| Turn-based duel | `main.tscn` | Separate decks, energy, creatures, spells, combat, and three AI strategies |
-| Interaction sandbox | `example1/example1.tscn` | Drag and drop, fanned hands, piles, drawing, shuffling, discarding, and undo |
-| FreeCell | `freecell/scenes/menu/menu.tscn` | A full solitaire ruleset, seeded deals, scoring, statistics, and undo |
+```text
+res://
+├── core/                 # Shared card components, independent of the duel rules
+├── game/                 # Your game: edit these scenes and scripts directly
+│   ├── board/            # Main scene, UI controller and game-specific zones
+│   ├── cards/            # Card view and configured JSON factory
+│   ├── match/            # State, rules, turn flow and match configuration type
+│   └── ai/               # Opponent strategies and AI configuration type
+├── data/
+│   ├── cards/            # JSON card definitions and deck copies
+│   ├── match_config.tres # Life, hand size, board capacity and energy limit
+│   └── ai_profile.tres   # AI weights and search limits
+├── assets/
+│   ├── cards/            # One shared set of placeholder fronts and backs
+│   └── spots/            # Optional card-slot artwork
+├── tests/                # Rules and scene integration checks
+├── docs/                 # Setup, API, upstream history and screenshots
+├── scripts/              # Packaging tools
+├── release/              # Store copy and generated source archive
+└── site/                 # Static website source
+```
 
-![Card interaction sandbox](addons/card-framework/screenshots/example1.png)
-![FreeCell example](addons/card-framework/screenshots/freecell.png)
+`core/` contains the Card Framework components used by the template: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. All code is part of this project; there is no addon installation step.
+
+`game/` contains the example game that you are expected to change. Its rules and state have no scene references. `TurnManager` accepts actions from both the UI and the AI, and the board displays the resulting state. The core components have no dependency on `game/`, `data/` or the supplied artwork.
 
 ## Make it your own
 
-- **Card definitions:** edit `main/card_info/*.json` for titles, costs, stats, and deck copies. Preserve the framework's `name` and `front_image` fields.
-- **Match settings:** edit `main/default_config.tres` for life, opening hand, hand limit, creature capacity, and energy cap.
-- **AI tuning:** edit `main/ai/default_profile.tres` for evaluation weights and search limits.
-- **Card presentation:** customize `main/battle_card.tscn` and `main/card_factory.tscn` to use your artwork.
-- **Game rules:** extend `main/match_rules.gd`. The included duel supports resources, creatures, and direct-damage spells. Other effects require corresponding rules and legal-action updates.
+| Change | Edit |
+| --- | --- |
+| Card names, costs, stats, effects and deck copies | `data/cards/*.json` |
+| Life, opening hand, hand limit, creature capacity and energy cap | `data/match_config.tres` |
+| AI weights and search limits | `data/ai_profile.tres` |
+| Card artwork | `assets/cards/`, plus each JSON `front_image` |
+| Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
+| Table layout and controls | `game/board/main.tscn` and `main.gd` alongside it |
+| Rules, legal actions and resolution | `game/match/match_rules.gd` |
+| Game state and turn flow | `game/match/match_state.gd` and `turn_manager.gd` |
+| Opponent decisions | `game/ai/` |
+| Shared interactions and layout | `core/` |
 
-The included playing-card ranks and suits are placeholder art for the duel. Its overlays show the actual card names and stats. Multiplayer, campaign progression, and additional effect systems are not included.
+Start with [the customization walkthrough](docs/GETTING_STARTED.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
 
-## Reuse the card framework
+The included playing-card ranks and suits are placeholder art. Card overlays show the duel's actual names and stats. Multiplayer, campaign progression and a generic card-effect system are not included.
 
-The project builds on **Card Framework 1.4.0**. Its core components are `CardManager`, `Card`, `CardContainer`, `Pile`, `Hand`, and `JsonCardFactory`. It includes JSON-driven card loading, editor previews, animated movement, drop validation, and movement history.
-
-To use the addon in another project, copy `addons/card-framework/` into `res://addons/card-framework/`. Subclass the existing types for your own containers, card presentation, or factories. See the [getting started guide](docs/GETTING_STARTED.md) and [API reference](docs/API.md).
-
-## Prepare a release
-
-From the repository root, using Python 3 (standard library only):
-
-```sh
-python3 scripts/package-itch.py
-```
-
-This creates `release/card-game-template-source.zip`, a checksum, store screenshots in `release/screenshots/`, and the website's assets and source download. The archive excludes Git metadata, Godot caches, temporary files, and generated release/website output. Resource import settings are preserved so scene UIDs resolve after extraction. The small website source and packaging script are included so the release can be rebuilt.
-
-- [itch.io release kit and upload instructions](release/README.md)
-- [English itch.io page copy](release/itch-page.md)
-- [GitHub Pages setup and local preview](site/README.md)
-- [Framework changelog](docs/CHANGELOG.md)
-
-## Validation
-
-With Godot on your PATH:
+## Validate changes
 
 ```sh
 godot --headless --path . --editor --import --quit
@@ -68,15 +71,25 @@ godot --headless --path . --script res://tests/test_duel.gd
 godot --headless --path . --script res://tests/test_duel_scene.gd
 ```
 
-Also run the sandbox and FreeCell scenes from the editor when changing shared framework code. Validate a release from an extracted ZIP, so local caches cannot hide missing files.
+Run the main scene in the editor as well, check drag and drop and confirm that editor previews report no errors. The rules suite checks 250 automatic games; the scene suite checks JSON loading, card views, valid and invalid drops, AI turns and restart cancellation.
+
+## Package the template
+
+```sh
+python3 scripts/package-itch.py
+```
+
+This creates `release/card-game-template-source.zip`, its checksum, and the website's screenshots and download. The archive includes `core/`, `game/`, `data/` and `assets/`, preserving Godot UIDs and import settings. It excludes caches and generated output. Test from a fresh extraction before distributing it.
+
+See [packaging](scripts/README.md), [itch.io release instructions](release/README.md) and [website setup](site/README.md).
 
 ## Contributing
 
-Keep changes focused, preserve the JSON schema, and run the relevant scenes and checks. Pull requests should describe the resulting behavior and how it was validated.
+Keep changes focused, preserve the JSON `name` and `front_image` fields, and run the relevant checks. Describe the resulting behavior and validation in pull requests.
 
 ## License and credits
 
-- **Code:** [MIT](LICENSE.md). Keep the original copyright and license notices when redistributing, including in commercial projects.
-- **Foundation:** [Card Framework](https://github.com/chun92/card-framework), by Hyunjoon Park and contributors. The addon includes its original [license](addons/card-framework/LICENSE).
-- **Included card artwork:** [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
+- **Code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
+- **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved. [Upstream changelog](docs/CHANGELOG.md).
+- **Card artwork:** [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
 - **Earlier inspiration:** [Simple Card Pile UI](https://github.com/insideout-andrew/simple-card-pile-ui) and [Rosetta Code FreeCell deals](https://rosettacode.org/wiki/Deal_cards_for_FreeCell).

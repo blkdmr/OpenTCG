@@ -1,16 +1,15 @@
-# Local release validation
+# Local template validation
 
-Validated with **Godot 4.7.2 stable on Linux**.
+Validated after the directory reorganization on **2026-12-17**, with **Godot 4.7.2 stable on Linux**.
 
-- Editor import and resource-reference check: no script errors; reference check reported zero errors and zero warnings.
-- Existing duel rules suite: **40,917 checks, zero failures**, including 250 automatic games.
-- Existing duel scene suite: zero failures. A rendered run also exercised mouse dragging and selection.
-- Fresh ZIP extraction: editor import succeeded; the duel scene checks, interaction sandbox, and FreeCell menu all exited successfully.
-- JSON card data loaded in the original project and the freshly extracted project.
-- New screenshots: actual runtime captures at **1536 × 820**. Duel actions used the normal legal-action system; the FreeCell deal uses seed **123456**.
-- Static website rendered in Firefox at desktop and mobile widths. All local styles, images, and the source download returned HTTP 200. The served ZIP matched the release ZIP byte for byte.
-- Cover: **630 × 500 PNG**, with SVG source.
+- Resource-reference checker: zero errors and zero warnings.
+- Editor import: no script or resource errors.
+- Rules suite: **40,917 checks, zero failures**, including 250 automatic games.
+- Scene suite: zero failures; JSON definitions and artwork loaded, card views followed actions, and AI turns and restart cancellation passed.
+- Fresh source ZIP extraction: editor import, the full rules suite and the rendered scene suite passed without the repository's Godot cache. The rendered run exercised mouse dragging and selection.
+- Export preset: the template PCK built successfully, included all four JSON definitions, and started with all card textures loaded.
+- Asset audit: 68 duplicate card images consolidated into `assets/cards/`; the remaining 75 asset PNGs have distinct contents. Unique optional slot artwork was preserved in `assets/spots/`.
+- Moved source audit: game logic, resource identities and script UIDs preserved; only resource paths changed, alongside the user's existing factory scene edits.
+- Documentation links and local website links: checked. The website and store copy describe the single editable starting game and the new directories.
 
-The scripted session that entered a full FreeCell game emitted ObjectDB/resource cleanup warnings on exit. No gameplay script error appeared in that run; the standalone menu smoke check exited cleanly. This preparation does not change FreeCell's existing resource lifetime code.
-
-Only Linux/Godot and local website rendering were checked. No Windows/macOS executables or Web game export are supplied. GitHub Pages deployment and the itch.io upload remain to be performed in the owner's accounts.
+No Windows/macOS executable or Web game export was tested. The PowerShell packaging script was updated for the new directories but was not executed on Linux. Website visual layout and public deployment were not revalidated as part of this reorganization. Packaging does not publish to GitHub Pages or itch.io.

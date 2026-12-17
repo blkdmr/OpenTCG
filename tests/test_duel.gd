@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for name in ["resource", "soldier", "guardian", "bolt"]:
-		definitions[name] = JSON.parse_string(FileAccess.get_file_as_string("res://main/card_info/%s.json" % name))
+		definitions[name] = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/%s.json" % name))
 	for test in ["test_rules", "test_ai", "test_shuffle", "test_random_games"]:
 		if call(test) != true:
 			failed += 1

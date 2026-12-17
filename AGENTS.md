@@ -1,14 +1,14 @@
-# Card Framework - Claude Code Project Guide
+# Card Game Template - Project Guide
 
 For any game-development task, load the `router` skill first and follow the skill it points to.
 
 ## Project Overview
 
-**Card Framework** is a Godot 4.x addon for building 2D card games (Solitaire, TCGs, deck-builders, etc.). Lightweight, extensible, with drag-and-drop, JSON-driven card data, and editor previews.
+**Card Game Template** is an editable Godot project for 2D card games, built on Card Framework 1.4.0. Users customize the supplied game, data and artwork directly.
 
-- **Engine**: Godot 4.6+
+- **Engine**: Godot 4.7+
 - **License**: MIT
-- **Status**: Production-ready, current version tracked in `README.md`
+- **Entry scene**: `game/board/main.tscn`
 
 For user-facing setup, install steps, and feature highlights, see `README.md`. This file is the contributor/Claude context guide.
 
@@ -30,11 +30,15 @@ CardManager (root orchestrator, move history)
 - **Strategy** — drag-and-drop pluggability via `DraggableObject`
 
 ### Repo Layout
-- `addons/card-framework/` — framework source (the addon itself)
-- `example1/` — minimal demo
-- `freecell/` — full FreeCell implementation
+- `core/` — shared card components, independent of game rules
+- `game/board/` — main scene, UI and game-specific zones
+- `game/cards/` — card view and configured JSON factory
+- `game/match/` — editable state, rules and turn flow
+- `game/ai/` — opponent strategies and AI profile type
+- `data/` — JSON card definitions and match/AI resources
+- `assets/` — one shared artwork collection and project icons
 - `docs/` — `GETTING_STARTED.md`, `API.md`, `CHANGELOG.md`, `index.md`
-- `scripts/` — release automation (`create-release.ps1` / `.sh`)
+- `scripts/` — source packaging (`package-itch.py`) and versioned release scripts
 
 ## Code Standards
 
@@ -52,7 +56,7 @@ CardManager (root orchestrator, move history)
 - `Curve` / `Resource` types for tunable configuration
 
 ### Framework Rules
-- Extend, don't modify: subclass `CardContainer`, `Card`, or `CardFactory` rather than editing core
+- Put game-specific behavior in `game/`; subclass `CardContainer`, `Card`, or `CardFactory` where appropriate. Edit `core/` for shared behavior changes.
 - Maintain JSON schema compatibility when extending card data
 - `CardManager` stays the central orchestrator — containers and factories register through it
 
@@ -127,17 +131,15 @@ func _ready():
 
 ## Validation Before Marking Work Done
 
-- Run both `example1/example1.tscn` and `freecell/scenes/menu/menu.tscn`
+- Run `game/board/main.tscn`, `tests/test_duel.gd` and `tests/test_duel_scene.gd`
 - Check the Godot editor for `@tool` errors (preview must not crash the editor)
 - Confirm JSON-driven cards still load from `card_info_dir`
 
 ## Release Process
 
-Full procedure in `scripts/README.md`. Quick reference:
+Full procedure in `scripts/README.md`.
 
-1. Bump version in `README.md`, `addons/card-framework/README.md`, and add a `docs/CHANGELOG.md` entry
-2. Build archive: `./scripts/create-release.sh X.Y.Z` (or `.\scripts\create-release.ps1 X.Y.Z`) → outputs `releases/card-framework-vX.Y.Z-full.zip`
-3. Smoke test the archive in Godot (both example scenes)
-4. Tag and push: `git tag -a vX.Y.Z -m "Release vX.Y.Z" && git push origin vX.Y.Z`
-5. Create GitHub Release, upload the `-full.zip`
-6. Update the Asset Library entry if it's a new major/minor
+1. Run `python3 scripts/package-itch.py` to build `release/card-game-template-source.zip`.
+2. Extract into a fresh directory, import in Godot and run the main scene and both tests.
+3. Keep the original root and `core/LICENSE` notices and artwork credits.
+4. Follow `release/README.md` for distribution; packaging does not publish anything.

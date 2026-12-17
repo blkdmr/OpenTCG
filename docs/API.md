@@ -1,6 +1,6 @@
 # Card Framework API Reference
 
-Complete API reference for the Godot 4.x Card Framework addon. This framework provides a modular system for creating 2D card games with drag-and-drop functionality, flexible container management, and extensible card factories.
+API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example rules live in `game/`. See [Getting Started](GETTING_STARTED.md) to customize the template.
 
 ## Table of Contents
 
@@ -1013,4 +1013,4 @@ func preload_card_data():
     pass
 ```
 
-This API reference provides complete documentation for all public methods and properties in the Card Framework. For implementation examples, see the included example projects and the FreeCell game demonstration.
+For a working implementation, see the editable game in `game/` and its [rules and controls](../game/README.md).

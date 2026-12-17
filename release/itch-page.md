@@ -2,7 +2,7 @@
 
 **A starting hand for your next card game.**
 
-An editable Godot starter project for building 2D card games. Start from a playable turn-based duel, try the interaction sandbox, or explore a complete FreeCell implementation. Keep the shared card framework and make the rest your own.
+An editable Godot starter project for building 2D card games. Start from a playable turn-based duel, then edit its cards, rules and presentation. Shared card components, game code, data and artwork each have a clear home.
 
 ## What's inside
 
@@ -11,7 +11,7 @@ An editable Godot starter project for building 2D card games. Start from a playa
 - **Reusable card interactions:** drag and drop, animated movement, fanned hands, stacked piles, shuffling, and movement history.
 - **JSON-driven cards:** change names, artwork, costs, stats, and deck composition.
 - **Editable match settings:** life, hand limits, creature capacity, and energy cap.
-- **Two additional examples:** a card interaction sandbox and a complete FreeCell game with seeded deals, undo, scoring, and statistics.
+- **Organized for editing:** shared components in `core/`, your game in `game/`, definitions and settings in `data/`, and a single artwork collection in `assets/`.
 - **Source and documentation:** GDScript, Godot scenes and resources, rules tests, setup guides, and an API reference.
 
 ## Get started
@@ -22,11 +22,11 @@ An editable Godot starter project for building 2D card games. Start from a playa
 4. Choose **Easy**, **Normal**, or **Hard**, then press **New match**.
 5. Play resources to gain energy, summon creatures or cast spells, and advance to combat.
 
-To customize the duel, begin with `main/card_info/`, `main/default_config.tres`, and `main/README.md`.
+To customize the duel, begin with `data/cards/`, `data/match_config.tres`, and `docs/GETTING_STARTED.md`.
 
 ## Know what you're getting
 
-This download is an **editable source template**, with playable examples inside Godot. No standalone executable or browser export is included. No third-party plugins are required.
+This download is an **editable source template**, with a playable example inside Godot. No standalone executable or browser export is included. No third-party plugins are required.
 
 The supplied playing-card artwork is placeholder presentation for the duel: card overlays show the actual title and stats. Build your own rules, balancing, artwork, and final UI. The included rules support resources, creatures, and direct-damage spells. Multiplayer, campaign systems, and additional card effects are not included.
 

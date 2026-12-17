@@ -11,14 +11,14 @@ release = ROOT / "release"
 release.mkdir(exist_ok=True)
 archive = release / "card-game-template-source.zip"
 files = [ROOT / name for name in (
-    "project.godot", "main.tscn", "icon.svg", "icon.svg.import", "export_presets.cfg",
+    "project.godot", "export_presets.cfg",
     "README.md", "LICENSE.md", ".gitignore", ".gitattributes",
-    "scripts/package-itch.py", ".github/workflows/pages.yml",
+    ".github/workflows/pages.yml",
     "release/.gdignore", "release/README.md", "release/itch-page.md", "release/VALIDATION.md",
     "release/cover.svg", "release/cover.png",
     "site/.gdignore", "site/README.md", "site/index.html", "site/style.css", "site/favicon.svg",
 )]
-for directory in ("addons", "main", "example1", "freecell", "docs", "tests"):
+for directory in ("core", "game", "data", "assets", "docs", "tests", "scripts"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
@@ -27,7 +27,7 @@ with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
             continue
         output.write(path, Path("card-game-template") / path.relative_to(ROOT))
 
-screenshots = ROOT / "addons/card-framework/screenshots"
+screenshots = ROOT / "docs/screenshots"
 shutil.copytree(screenshots, release / "screenshots", dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns(".*", "*.import"))
 shutil.copytree(screenshots, ROOT / "site/assets/screenshots", dirs_exist_ok=True,

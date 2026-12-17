@@ -15,12 +15,10 @@ Generated files:
 - `card-game-template-source.zip` — upload this file as the source template. Extract it and import `card-game-template/project.godot` in Godot 4.7+.
 - `SHA256SUMS.txt` — SHA-256 checksum for the source ZIP.
 - `screenshots/duel.png` — English duel in progress.
-- `screenshots/example1.png` — interaction sandbox.
-- `screenshots/freecell.png` — a seeded FreeCell deal.
 
-`itch-page.md` contains English store copy. `cover.png` is a 630 × 500 store cover, with editable vector source in `cover.svg`. Screenshots are actual runtime captures. They are also stored in `addons/card-framework/screenshots/` in the repository.
+`itch-page.md` contains English store copy. `cover.png` is a 630 × 500 store cover, with editable vector source in `cover.svg`. Screenshots are actual runtime captures. They are also stored in `docs/screenshots/` in the repository.
 
-The source ZIP includes the framework, all three demos, card assets, JSON definitions, tests, documentation, licenses, and the website and packaging sources. Generated downloads and screenshots in this folder are ignored by Git; rerun the packaging command after source changes.
+The source ZIP includes shared components in `core/`, the editable game in `game/`, definitions and settings in `data/`, artwork in `assets/`, tests, documentation, licenses, and the website and packaging sources. Generated downloads and screenshots in this folder are ignored by Git; rerun the packaging command after source changes.
 
 ## Create the itch.io page
 
@@ -31,7 +29,7 @@ The source ZIP includes the framework, all three demos, card assets, JSON defini
 5. Add the PNGs from `screenshots/` to the gallery. Use `cover.png` as the cover image and choose pricing before publishing.
 6. Link the repository and, once deployed, `https://blkdmr.github.io/card-game-template/`.
 7. Complete the page's AI disclosure accurately for the material you publish. This preparation used AI assistance for code and English copy; screenshots show the running project and the included card art is credited to Kenney.
-8. Preview the page, download its ZIP, extract it, and run the duel and both examples in Godot. Publish when the listing is ready.
+8. Preview the page, download its ZIP, extract it, and run the main scene and both test runners in Godot. Publish when the listing is ready.
 
 No itch.io page, account connection, upload, or public publication is performed by the packaging script.
 
@@ -42,7 +40,7 @@ See [VALIDATION.md](VALIDATION.md) for the local test results and remaining plat
 - Import the extracted project without the repository's `.godot` cache.
 - Press F5; play a resource, end the turn, and confirm the computer responds.
 - Try all three AI difficulties on a new match.
-- Run `example1/example1.tscn` and `freecell/scenes/menu/menu.tscn`.
+- Run `tests/test_duel.gd` and `tests/test_duel_scene.gd`.
 - Confirm cards load from JSON and the editor reports no script errors.
 - Keep both MIT license files and the artwork credits with the download.
 

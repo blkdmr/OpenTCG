@@ -1,4 +1,4 @@
-# Release creation script for Card Framework (PowerShell)
+# Release creation script for Card Game Template (PowerShell)
 # Usage: .\scripts\create-release.ps1 <version>
 # Example: .\scripts\create-release.ps1 1.3.1
 
@@ -40,7 +40,7 @@ if (!(Test-Path "releases")) {
     New-Item -ItemType Directory -Path "releases" | Out-Null
 }
 
-$outputFile = "releases\card-framework-v$Version-full.zip"
+$outputFile = "releases\card-game-template-v$Version-full.zip"
 
 Write-Host ""
 Write-Host "Step 1: Creating full project archive..." -ForegroundColor Yellow
@@ -54,20 +54,24 @@ if (Test-Path $outputFile) {
 $exclude = @(
     '.git',
     '.godot',
-    '*.import',
     '.taskmaster',
     '.vscode',
     '.env',
     'releases',
+    'release/*.zip',
+    'release/SHA256SUMS.txt',
+    'release/screenshots',
+    'site/downloads',
+    'site/assets/screenshots',
     '.claude'
 )
 
 # Get all files except excluded patterns
 $files = Get-ChildItem -Recurse -File | Where-Object {
-    $file = $_
+    $relativePath = $_.FullName.Substring($PWD.Path.Length + 1).Replace('\', '/')
     $shouldExclude = $false
     foreach ($pattern in $exclude) {
-        if ($file.FullName -like "*$pattern*") {
+        if ($relativePath -like "*$pattern*") {
             $shouldExclude = $true
             break
         }
@@ -102,9 +106,10 @@ $zipArchive = [System.IO.Compression.ZipFile]::OpenRead($outputFile)
 $entries = $zipArchive.Entries.FullName
 
 $requiredPaths = @(
-    "addons/card-framework/",
-    "example1/",
-    "freecell/",
+    "core/",
+    "game/",
+    "data/",
+    "assets/",
     "docs/"
 )
 
@@ -135,9 +140,9 @@ Write-Host "   git tag -a v$Version -m `"Release v$Version`"" -ForegroundColor G
 Write-Host "   git push origin v$Version" -ForegroundColor Gray
 Write-Host ""
 Write-Host "3. Create GitHub Release:" -ForegroundColor White
-Write-Host "   - Go to: https://github.com/chun92/card-framework/releases/new" -ForegroundColor Gray
+Write-Host "   - Go to: https://github.com/blkdmr/card-game-template/releases/new" -ForegroundColor Gray
 Write-Host "   - Tag: v$Version" -ForegroundColor Gray
-Write-Host "   - Title: Card Framework v$Version" -ForegroundColor Gray
+Write-Host "   - Title: Card Game Template v$Version" -ForegroundColor Gray
 Write-Host "   - Upload: $outputFile" -ForegroundColor Gray
 Write-Host ""
 Write-Host "4. Add release notes describing:" -ForegroundColor White

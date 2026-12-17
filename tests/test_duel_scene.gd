@@ -11,7 +11,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	change_scene_to_file("res://main.tscn")
+	change_scene_to_file("res://game/board/main.tscn")
 	await scene_changed
 	var main = current_scene
 	main.computer_delay = 0.02

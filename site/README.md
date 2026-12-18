@@ -1,6 +1,6 @@
 # OpenTCG website
 
-A static English landing page presenting OpenTCG as an open-source card game framework for Godot, hosted on GitHub Pages. No JavaScript, npm packages, external fonts, or build dependencies are required. The source download and gameplay screenshots are copied into the site by the Python packaging script.
+A static English landing page presenting OpenTCG as an open-source card game framework for Godot, hosted on GitHub Pages. It uses the purple OpenTCG palette and loads the Inter and Pixelify Sans fonts from Google Fonts; a short inline script only toggles the mobile navigation menu. No npm packages or build dependencies are required. The source download and gameplay screenshots are copied into the site by the Python packaging script.
 
 ## Preview locally
 

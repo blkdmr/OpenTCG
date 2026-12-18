@@ -16,6 +16,12 @@ An open-source framework for building 2D card games with **Godot 4.7+**, release
 
 OpenTCG provides reusable card components and one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.
 
+Open **Manage decks** from the menu to create, rename, duplicate or delete decks, search the card catalog and add or remove copies. Changes save automatically on your device. Choose **Use this deck** to select your match deck; the CPU keeps the starter deck. Drafts need enough cards for the opening hand and first draw before they can be played.
+
+![Deck management with the card catalog, Guardian details and starter deck composition](docs/screenshots/deck-management.png)
+
+![Searching and filtering units while editing a custom Guardian deck](docs/screenshots/deck-filters.png)
+
 ## Project structure
 
 ```text
@@ -70,6 +76,7 @@ The included playing-card ranks and suits are placeholder art. Card overlays sho
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/test_duel.gd
 godot --headless --path . --script res://tests/test_duel_scene.gd
+godot --headless --path . --script res://tests/test_decks.gd
 godot --headless --path . --script res://tests/test_ui_layout.gd
 ```
 

@@ -14,6 +14,7 @@ var views: Dictionary = {}
 var zones: Array = []
 var match_active: bool = false
 var surrendered: bool = false
+var deck_library := DeckLibrary.new()
 
 @onready var card_manager: CardManager = $CardManager
 
@@ -28,9 +29,21 @@ func _ready() -> void:
 	%Difficulty.add_item("Hard")
 	%Difficulty.select(1)
 	_on_difficulty_selected(1)
+	var definitions := {}
+	for card_name in card_manager.card_factory.preloaded_cards:
+		definitions[card_name] = card_manager.card_factory.preloaded_cards[card_name].info
+	var deck_error := deck_library.load_decks(definitions, config.starting_hand)
+	%DeckManager.setup(deck_library, card_manager.card_factory.preloaded_cards)
+	%DeckManager.closed.connect(_show_menu)
+	%DeckManager.decks_changed.connect(_update_active_deck)
+	if deck_error != "":
+		%DeckManager.get_node("%SaveStatus").text = deck_error + " The starter deck is available."
+	_update_active_deck()
 	_show_menu()
 
 func _on_new_game_pressed() -> void:
+	if deck_library.validation_error(deck_library.decks[deck_library.active_deck].cards) != "":
+		return
 	_close_card_details()
 	%MainMenu.hide()
 	%ResultScreen.hide()
@@ -45,10 +58,7 @@ func _on_new_game_pressed() -> void:
 	for side in zones:
 		for container in side:
 			container.clear_cards()
-	var definitions := {}
-	for name in card_manager.card_factory.preloaded_cards:
-		definitions[name] = card_manager.card_factory.preloaded_cards[name].info
-	turn_manager.rules.start(definitions, match_seed, config)
+	turn_manager.rules.start(deck_library.definitions, match_seed, config, deck_library.decks[deck_library.active_deck].cards)
 	opponent = [EasyAI.new(), NormalAI.new(), HardAI.new()][%Difficulty.selected]
 	if ai_profile != null:
 		opponent.profile = ai_profile
@@ -72,7 +82,23 @@ func _show_menu() -> void:
 	%HUD.hide()
 	%ResultScreen.hide()
 	%MainMenu.show()
-	%NewGameButton.grab_focus()
+	%DeckManager.hide()
+	if %NewGameButton.disabled:
+		%ManageDecksButton.grab_focus()
+	else:
+		%NewGameButton.grab_focus()
+
+func _update_active_deck() -> void:
+	var deck: Dictionary = deck_library.decks[deck_library.active_deck]
+	%ActiveDeck.text = "Deck: " + deck.name
+	var error := deck_library.validation_error(deck.cards)
+	%NewGameButton.disabled = error != ""
+	if error != "":
+		%ActiveDeck.text += "\n" + error
+
+func _on_manage_decks_pressed() -> void:
+	%MainMenu.hide()
+	%DeckManager.open()
 
 func _on_difficulty_selected(index: int) -> void:
 	%DifficultyDescription.text = [

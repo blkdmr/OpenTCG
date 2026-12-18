@@ -2,7 +2,9 @@
 
 Run `res://game/board/main.tscn` (F5). Choose **Easy**, **Normal** or **Hard** in the opening menu, then press **Start match**. **Quit game** closes the game. The demo uses a reproducible Inspector `match_seed`; change it for a different opening.
 
-Each player starts with 20 life and five cards from a separate 20-card deck. Both players draw automatically on their first turn, so the first player initially sees six cards. An empty draw loses the match. Hands retain cards between turns; overdraw beyond ten goes to that player's discard.
+Each player starts with 20 life and five cards. The starter decks contain 20 cards; the human player can choose a custom deck through **Manage decks**. Both players draw automatically on their first turn, so the first player initially sees six cards. An empty draw loses the match. Hands retain cards between turns; overdraw beyond ten goes to that player's discard.
+
+**Manage decks** opens the searchable JSON card catalog, card details and deck editor. Create, rename, duplicate or delete decks and add or remove copies. **Use this deck** selects the human player's deck for future matches. Decks save automatically to `user://decks.json`, including unfinished drafts. A playable deck needs at least the configured opening hand size plus one card, and all cards must exist in the catalog. There is no copy limit. The CPU always uses the JSON `copies` quantities.
 
 ## Controls and rules
 
@@ -20,7 +22,7 @@ Card faces reuse the existing French-card artwork. The compact card view shows i
 
 The files in `game/` are intended for direct editing. `board/` holds the scene and UI, `cards/` the card view and configured factory, `match/` the state and rules, and `ai/` the opponent strategies. Shared interactions live in `core/`; definitions and settings live in `data/`. See [the customization walkthrough](../docs/GETTING_STARTED.md).
 
-`MatchState` owns logical card instances, player zones, phase and resources without scene references. `MatchRules.start(definitions, seed, config)` builds the decks from each JSON definition's `copies`. `get_legal_actions()` lists available actions; `apply_action(player_id, action)` rejects invalid actions without mutation and returns resolution events for accepted actions. Actions are dictionaries: `play` or `attack` with `card` and `target` instance IDs (`-1` means opposing player), or `advance` / `end` without parameters.
+`MatchState` owns logical card instances, player zones, phase and resources without scene references. `MatchRules.start(definitions, seed, config, player_deck)` accepts an optional dictionary of card names to copy counts for the human player; omitted or empty dictionaries use each JSON definition's `copies`. `get_legal_actions()` lists available actions; `apply_action(player_id, action)` rejects invalid actions without mutation and returns resolution events for accepted actions. Actions are dictionaries: `play` or `attack` with `card` and `target` instance IDs (`-1` means opposing player), or `advance` / `end` without parameters.
 
 `TurnManager.submit()` is the common entrypoint for human and AI actions and emits `phase_changed`, `action_resolved` and `match_finished`. The scene reflects resulting zones; it never pays costs or computes damage. Its drop zones validate before committing and its card views forward selections. Animations are presentation only.
 
@@ -44,6 +46,8 @@ No dependencies are required beyond Godot 4.7+:
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/test_duel.gd
 godot --headless --path . --script res://tests/test_duel_scene.gd
+godot --headless --path . --script res://tests/test_decks.gd
+godot --headless --path . --script res://tests/test_ui_layout.gd
 ```
 
 The rules runner checks legality, costs, combat, deck-out, overdraw, hidden information, tactical AI choices, card conservation and deterministic replays across 250 automatic games. The scene runner checks presentation, selections, valid/invalid drops, CPU turns and restart cancellation. Both exit nonzero on failure. `-- --verify-failure` deliberately fails the rules runner to verify that contract.

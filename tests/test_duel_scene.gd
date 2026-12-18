@@ -11,9 +11,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	change_scene_to_file("res://game/board/main.tscn")
-	await scene_changed
-	var main = current_scene
+	var main = load("res://game/board/main.tscn").instantiate()
+	main.deck_library.save_path = "user://test-duel-scene-%d.json" % OS.get_process_id()
+	main.tree_entered.connect(func() -> void: current_scene = main)
+	root.add_child(main)
 	await process_frame
 	check(main.get_node("%MainMenu").visible and main.views.is_empty(), "menu opens before dealing")
 	check(not main.get_node("%HUD").visible, "HUD hidden in menu")

@@ -6,7 +6,7 @@ var definitions: Dictionary
 var events: Array = []
 
 ## Creates independently shuffled decks using a local seeded generator.
-func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = null) -> void:
+func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = null, player_deck: Dictionary = {}) -> void:
 	definitions = card_definitions
 	state = MatchState.new()
 	events = []
@@ -21,7 +21,8 @@ func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = 
 	for player in range(2):
 		var data := {"life": state.settings.life, "energy": 0, "max_energy": 0, "deck": [], "hand": [], "board": [], "resources": [], "discard": []}
 		for name in names:
-			for count in range(int(definitions[name].copies)):
+			var copies := int(player_deck.get(name, 0)) if player == 0 and not player_deck.is_empty() else int(definitions[name].copies)
+			for count in range(copies):
 				var card: Dictionary = definitions[name].duplicate(true)
 				card.merge({"id": next_id, "owner": player, "ready": false}, true)
 				state.cards[next_id] = card

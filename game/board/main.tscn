@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 [ext_resource type="Script" path="res://game/board/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://core/card_manager.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/cards/card_factory.tscn" id="3"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/logo.svg" id="12"]
 [ext_resource type="Texture2D" path="res://assets/player-avatar.svg" id="13"]
 [ext_resource type="Texture2D" path="res://assets/cpu-avatar.svg" id="14"]
+[ext_resource type="PackedScene" path="res://game/decks/deck_manager.tscn" id="15"]
 [sub_resource type="Gradient" id="table_gradient"]
 colors = PackedColorArray(0.19, 0.095, 0.25, 1, 0.045, 0.025, 0.065, 1)
 
@@ -743,12 +744,26 @@ autowrap_mode = 2
 theme_override_colors/font_color = Color(0.70, 0.61, 0.75, 1)
 
 
+[node name="ActiveDeck" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
+
 [node name="NewGameButton" type="Button" parent="UI/MainMenu/Center/Panel/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
 theme_type_variation = &"PrimaryButton"
 text = "Start match"
+
+
+[node name="ManageDecksButton" type="Button" parent="UI/MainMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+text = "Manage decks"
 
 
 [node name="QuitButton" type="Button" parent="UI/MainMenu/Center/Panel/Column"]
@@ -859,6 +874,12 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
 text = "Return to menu"
 
+
+[node name="DeckManager" parent="UI" instance=ExtResource("15")]
+unique_name_in_owner = true
+visible = false
+
+[connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/ManageDecksButton" to="." method="_on_manage_decks_pressed"]
 
 [connection signal="pressed" from="UI/HUD/Actions/Column/PlayButton" to="." method="_on_play_pressed"]
 

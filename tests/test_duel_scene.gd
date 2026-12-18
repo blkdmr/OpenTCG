@@ -30,6 +30,46 @@ func _run() -> void:
 		check(main.get_node("%" + prefix + "Info").text.contains("Life 20\nEnergy 0/0"), "avatar panel shows initial life and energy")
 	for id in main.turn_manager.rules.state.players[1].hand:
 		check(not main.views[id].show_front and not main.views[id].can_be_interacted_with, "enemy hand hidden and protected")
+	var unit: Card
+	for id in main.turn_manager.rules.state.players[0].hand:
+		if main.turn_manager.rules.state.cards[id].type == "unit":
+			unit = main.views[id]
+	check(unit != null, "opening hand has a unit to inspect")
+	if unit != null:
+		if DisplayServer.get_name() == "headless":
+			unit.mouse_entered.emit()
+		else:
+			await motion(unit.global_position + unit.card_size / 2)
+		check(main.get_node("%CardDetails").visible and main.inspected == unit.get_meta("id"), "hover opens card details")
+		var data: Dictionary = main.turn_manager.rules.state.cards[unit.get_meta("id")]
+		check(main.get_node("%DetailTitle").text == data.title, "inspector shows hovered card")
+		var effect: String = data.effect_text
+		data.effect_text = "A long effect that must remain readable. ".repeat(80)
+		main.show_card_details(unit)
+		await process_frame
+		await process_frame
+		check(main.get_node("%DetailEffect").text == data.effect_text, "long effect remains complete")
+		var scroll: ScrollContainer = main.get_node("%DetailScroll")
+		check(scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page, "long descriptions can scroll")
+		check(main.get_viewport_rect().encloses(main.get_node("%CardDetails").get_global_rect()), "inspector stays inside viewport")
+		data.effect_text = effect
+		data.health -= 1
+		main._render()
+		check(unit.get_node("%Health").text == "HP %d" % data.health, "card shows current life after damage")
+		check(main.get_node("%DetailStats").text.contains("Life %d / %d" % [data.health, unit.card_info.health]), "open inspector refreshes current life")
+		data.health += 1
+		main._render()
+		if DisplayServer.get_name() != "headless":
+			await create_timer(0.3).timeout
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("/tmp/duel-card-details.png")
+		var hidden: Card = main.views[main.turn_manager.rules.state.players[1].hand[0]]
+		hidden.mouse_entered.emit()
+		check(not main.get_node("%CardDetails").visible and main.inspected == -1, "hover never reveals an enemy hand")
+		main.show_card_details(unit)
+		main.get_node("UI/HUD/CardDetails/Column/Header/CloseDetails").pressed.emit()
+		main._render()
+		check(not main.get_node("%CardDetails").visible, "closed inspector stays closed on refresh")
 	var resource: Card
 	for id in main.turn_manager.rules.state.players[0].hand:
 		if main.turn_manager.rules.state.cards[id].type == "resource":

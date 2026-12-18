@@ -1,4 +1,4 @@
-# Release creation script for Card Game Template (PowerShell)
+# Release creation script for OpenTCG (PowerShell)
 # Usage: .\scripts\create-release.ps1 <version>
 # Example: .\scripts\create-release.ps1 1.3.1
 
@@ -40,7 +40,7 @@ if (!(Test-Path "releases")) {
     New-Item -ItemType Directory -Path "releases" | Out-Null
 }
 
-$outputFile = "releases\card-game-template-v$Version-full.zip"
+$outputFile = "releases\OpenTCG-v$Version-full.zip"
 
 Write-Host ""
 Write-Host "Step 1: Creating full project archive..." -ForegroundColor Yellow
@@ -142,7 +142,7 @@ Write-Host ""
 Write-Host "3. Create GitHub Release:" -ForegroundColor White
 Write-Host "   - Go to: https://github.com/blkdmr/card-game-template/releases/new" -ForegroundColor Gray
 Write-Host "   - Tag: v$Version" -ForegroundColor Gray
-Write-Host "   - Title: Card Game Template v$Version" -ForegroundColor Gray
+Write-Host "   - Title: OpenTCG v$Version" -ForegroundColor Gray
 Write-Host "   - Upload: $outputFile" -ForegroundColor Gray
 Write-Host ""
 Write-Host "4. Add release notes describing:" -ForegroundColor White

@@ -1,4 +1,4 @@
-# Package the template
+# Package OpenTCG
 
 From the repository root, with Python 3 (standard library only):
 
@@ -6,7 +6,7 @@ From the repository root, with Python 3 (standard library only):
 python3 scripts/package-itch.py
 ```
 
-This produces `release/card-game-template-source.zip`, `release/SHA256SUMS.txt`, release screenshots, and the website's screenshots and download.
+This produces `release/OpenTCG-source.zip`, `release/SHA256SUMS.txt`, release screenshots, and the website's screenshots and download.
 
 The archive contains the editable project: `core/`, `game/`, `data/`, `assets/`, tests, documentation, licenses, and the website and packaging sources. Godot `.uid` and `.import` sidecars are preserved. Git metadata, Godot caches, temporary files and generated release/website output are excluded.
 
@@ -26,4 +26,4 @@ On Windows:
 .\scripts\create-release.ps1 X.Y.Z
 ```
 
-These scripts package the repository without caches or generated downloads, preserve import settings, and check the template directories. They produce `releases/card-game-template-vX.Y.Z-full.zip`. They do not tag, push or publish.
+These scripts package the repository without caches or generated downloads, preserve import settings, and check the framework directories. They produce `releases/OpenTCG-vX.Y.Z-full.zip`. They do not tag, push or publish.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the editable itch.io template and stage the GitHub Pages downloads."""
+"""Build the OpenTCG source framework and stage the GitHub Pages downloads."""
 
 from pathlib import Path
 import hashlib
@@ -9,7 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 release = ROOT / "release"
 release.mkdir(exist_ok=True)
-archive = release / "card-game-template-source.zip"
+archive = release / "OpenTCG-source.zip"
 files = [ROOT / name for name in (
     "project.godot", "export_presets.cfg",
     "README.md", "LICENSE.md", ".gitignore", ".gitattributes",
@@ -25,7 +25,7 @@ with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
     for path in sorted(files):
         if path.suffix == ".tmp":
             continue
-        output.write(path, Path("card-game-template") / path.relative_to(ROOT))
+        output.write(path, Path("OpenTCG") / path.relative_to(ROOT))
 
 screenshots = ROOT / "docs/screenshots"
 shutil.copytree(screenshots, release / "screenshots", dirs_exist_ok=True,

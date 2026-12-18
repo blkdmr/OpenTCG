@@ -2,10 +2,8 @@
 
 [ext_resource type="Script" uid="uid://8n36yadkvxai" path="res://core/json_card_factory.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/cards/battle_card.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/logo.svg" id="3"]
 [node name="DuelCardFactory" type="Node"]
 script = ExtResource("1")
 default_card_scene = ExtResource("2")
 card_asset_dir = "res://assets/cards"
 card_info_dir = "res://data/cards"
-back_image = ExtResource("3")

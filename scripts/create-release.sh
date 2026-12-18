@@ -1,5 +1,5 @@
 #!/bin/bash
-# Release creation script for Card Game Template
+# Release creation script for OpenTCG
 # Usage: ./scripts/create-release.sh <version>
 # Example: ./scripts/create-release.sh 1.3.1
 
@@ -46,7 +46,7 @@ fi
 mkdir -p releases
 
 # Output filename
-OUTPUT_FILE="releases/card-game-template-v${VERSION}-full.zip"
+OUTPUT_FILE="releases/OpenTCG-v${VERSION}-full.zip"
 
 echo ""
 echo "Step 1: Creating full project archive..."
@@ -129,7 +129,7 @@ echo ""
 echo "3. Create GitHub Release:"
 echo "   - Go to: https://github.com/blkdmr/card-game-template/releases/new"
 echo "   - Tag: v${VERSION}"
-echo "   - Title: Card Game Template v${VERSION}"
+echo "   - Title: OpenTCG v${VERSION}"
 echo "   - Upload: $OUTPUT_FILE"
 echo ""
 echo "4. Add release notes describing:"

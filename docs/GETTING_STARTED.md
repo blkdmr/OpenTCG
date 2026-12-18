@@ -1,4 +1,4 @@
-# Customize the template
+# Build with OpenTCG
 
 Import `project.godot` in Godot 4.7+ and press F5. The entry scene is `res://game/board/main.tscn`. You are working on an editable project: change the supplied files directly.
 
@@ -15,6 +15,8 @@ The example rules support these fields:
 | `name` | Unique card identifier, matching the JSON filename |
 | `front_image` | Image filename relative to `assets/cards/` |
 | `title` | Display name |
+| `effect_text` | Optional rules text for the hover inspector |
+| `flavour_text` | Optional narrative text for the hover inspector |
 | `copies` | Copies in each player's deck |
 | `type` | `resource`, `unit` or `spell` |
 | `cost` | Energy cost for units and spells |
@@ -27,14 +29,14 @@ These types and effects belong to the example in `game/match/match_rules.gd`. Fo
 
 Put artwork in `assets/cards/` and set each definition's `front_image` to the corresponding filename. A single shared artwork set is included; the French-card ranks and suits have no gameplay meaning in the duel.
 
-Open `game/cards/battle_card.tscn` to change the card layout. Its script forwards selections to the board. The board's `_render()` in `game/board/main.gd` currently fills the name and stats label.
+Open `game/cards/battle_card.tscn` to change the card layout. Its script forwards selections to the board. The board's `_render()` in `game/board/main.gd` fills the name and cost at the top, attack at bottom left and current life at bottom right. Hovering a face-up card opens the right-hand inspector with its full text and current stats. The inspector stays open so long descriptions can be scrolled; hover another card to switch or use its close button.
 
 Open `game/cards/card_factory.tscn` to change:
 
 - `default_card_scene`: the scene used for each card.
 - `card_asset_dir`: `res://assets/cards`.
 - `card_info_dir`: `res://data/cards`.
-- `back_image`: the shared card back texture.
+- `back_image`: optional shared card back texture, left empty for plain purple backs. Edit the `card_back` style in `battle_card.tscn` to change their color.
 
 If you move data or artwork to another directory, update these properties. Keep the `.uid` and `.import` sidecars with their scripts and images; preferably move resources inside Godot so references update automatically.
 

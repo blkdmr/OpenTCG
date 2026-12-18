@@ -5,5 +5,7 @@
   "cost": 2,
   "copies": 4,
   "damage": 3,
+  "effect_text": "Deal 3 damage to an enemy unit or the opposing player.",
+  "flavour_text": "For a heartbeat, the sky forgets to be quiet.",
   "front_image": "cardHeartsA.png"
 }

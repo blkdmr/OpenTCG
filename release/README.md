@@ -1,6 +1,6 @@
 # itch.io release kit
 
-This folder prepares **Card Game Template** as a downloadable, editable Godot project. It is not a standalone game build.
+This folder prepares **OpenTCG** as a downloadable, open-source card game framework for Godot. It is not a standalone game build.
 
 ## Build the upload
 
@@ -12,7 +12,7 @@ python3 scripts/package-itch.py
 
 Generated files:
 
-- `card-game-template-source.zip` — upload this file as the source template. Extract it and import `card-game-template/project.godot` in Godot 4.7+.
+- `OpenTCG-source.zip` — upload this file as the framework source. Extract it and import `OpenTCG/project.godot` in Godot 4.7+.
 - `SHA256SUMS.txt` — SHA-256 checksum for the source ZIP.
 - `screenshots/duel.png` — English duel in progress.
 
@@ -23,9 +23,9 @@ The source ZIP includes shared components in `core/`, the editable game in `game
 ## Create the itch.io page
 
 1. Create a project at [itch.io/game/new](https://itch.io/game/new), initially in **Draft**.
-2. Use **Card Game Template — Godot** as the title and **Game assets** as the classification. Select **Downloadable** as the kind of project. Describe it as a source template, with Godot 4.7+ required.
-3. Paste the description from `itch-page.md`. Suggested tags: `godot`, `template`, `card-game`, `2d`, `open-source`.
-4. Upload `card-game-template-source.zip`. Label it **Editable Godot project (source)**. It is not a browser build; leave the browser-play option off. Do not label it as a standalone platform executable.
+2. Use **OpenTCG — Open-source Card Game Framework for Godot** as the title and **Game assets** as the classification. Select **Downloadable** as the kind of project. Describe it as an open-source card game framework, with Godot 4.7+ required.
+3. Paste the description from `itch-page.md`. Suggested tags: `godot`, `framework`, `card-game`, `2d`, `open-source`.
+4. Upload `OpenTCG-source.zip`. Label it **Editable Godot project (source)**. It is not a browser build; leave the browser-play option off. Do not label it as a standalone platform executable.
 5. Add the PNGs from `screenshots/` to the gallery. Use `cover.png` as the cover image and choose pricing before publishing.
 6. Link the repository and, once deployed, `https://blkdmr.github.io/card-game-template/`.
 7. Complete the page's AI disclosure accurately for the material you publish. This preparation used AI assistance for code and English copy; screenshots show the running project and the included card art is credited to Kenney.

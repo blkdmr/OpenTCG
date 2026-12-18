@@ -1,6 +1,6 @@
 # Shared card components
 
-This directory contains the Card Framework 1.4.0 components used by the template. They are project source, with no plugin installation or activation step.
+This directory contains the Card Framework 1.4.0 components used by OpenTCG. They are project source, with no plugin installation or activation step.
 
 - `CardManager`: factory setup, container registration and movement history.
 - `Card` / `DraggableObject`: card presentation, movement and interaction.

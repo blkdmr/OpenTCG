@@ -6,5 +6,7 @@
   "copies": 4,
   "attack": 3,
   "health": 2,
+  "effect_text": "A unit with 3 attack and 2 life. Units may attack once per turn, starting on the turn after they enter play. Units deal combat damage simultaneously.",
+  "flavour_text": "No crown, no legend. Just the courage to hold the line.",
   "front_image": "cardSpadesJ.png"
 }

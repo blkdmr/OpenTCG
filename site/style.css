@@ -257,22 +257,6 @@ em {
   border: 3px solid #a673bf;
 }
 
-.card-back:before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid #f9f4e7aa;
-}
-
-.card-back>img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
 .card-middle {
   transform: translate(-5px,-17px) rotate(-4deg);
 }

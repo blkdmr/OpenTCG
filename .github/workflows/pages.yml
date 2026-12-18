@@ -1,4 +1,4 @@
-name: Publish template website
+name: Publish OpenTCG website
 
 on:
   push:

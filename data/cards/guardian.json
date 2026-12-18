@@ -6,5 +6,7 @@
   "copies": 4,
   "attack": 2,
   "health": 5,
+  "effect_text": "A sturdy unit with 2 attack and 5 life. Units cannot attack on the turn they enter play. Enemy units must be cleared before attacking the opposing player directly.",
+  "flavour_text": "While the gate stands, hope has a home.",
   "front_image": "cardClubsK.png"
 }

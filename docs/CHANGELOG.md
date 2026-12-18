@@ -1,17 +1,19 @@
 # Changelog
 
-All notable changes to Card Framework will be documented in this file.
+OpenTCG changes are listed first, followed by the original Card Framework changelog.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — Card Game Template distribution
+## [Unreleased] — OpenTCG distribution
 
 ### Added
 - English landing page and GitHub Pages deployment workflow.
 - itch.io source packaging script, store copy, release instructions, and refreshed runtime screenshots of all three examples.
 
 ### Changed
-- Present the repository as a generic editable card game template built on Card Framework 1.4.0.
+- Present OpenTCG as an open-source Godot framework for card games, built on Card Framework 1.4.0.
+- Use OpenTCG branding across the website, Godot UI, documentation and source packages.
+- Keep card backs plain purple without images in Godot and on the website.
 - Translate the duel interface, card titles, and controls guide into English.
 - Separate duel battlefield labels from the cards and hide sandbox debug sensors by default.
 

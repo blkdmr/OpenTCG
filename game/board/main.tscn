@@ -90,7 +90,7 @@ offset_left = 1110.0
 offset_top = 770.0
 offset_right = 1220.0
 offset_bottom = 924.0
-max_hand_spread = 650
+max_hand_spread = 900
 max_hand_size = 10
 align_drop_zone_size_with_current_hand_size = false
 enable_drop_zone = false
@@ -322,7 +322,7 @@ theme_override_constants/separation = 14
 [node name="Brand" type="Label" parent="UI/HUD/Actions/Column"]
 layout_mode = 2
 mouse_filter = 2
-text = "CARD DUEL"
+text = "OpenTCG"
 theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
 theme_override_font_sizes/font_size = 28
 
@@ -540,6 +540,107 @@ autowrap_mode = 2
 theme_override_font_sizes/font_size = 20
 
 
+[node name="CardDetails" type="PanelContainer" parent="UI/HUD"]
+unique_name_in_owner = true
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -372.0
+offset_top = 108.0
+offset_right = -32.0
+offset_bottom = -128.0
+
+[node name="Column" type="VBoxContainer" parent="UI/HUD/CardDetails"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="UI/HUD/CardDetails/Column"]
+layout_mode = 2
+
+[node name="DetailTitle" type="Label" parent="UI/HUD/CardDetails/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 28
+
+[node name="CloseDetails" type="Button" parent="UI/HUD/CardDetails/Column/Header"]
+layout_mode = 2
+size_flags_vertical = 0
+text = "×"
+tooltip_text = "Close card details"
+focus_mode = 0
+
+[node name="Identity" type="HBoxContainer" parent="UI/HUD/CardDetails/Column"]
+layout_mode = 2
+
+[node name="DetailType" type="Label" parent="UI/HUD/CardDetails/Column/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.70, 0.61, 0.75, 1)
+
+[node name="DetailCost" type="Label" parent="UI/HUD/CardDetails/Column/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
+
+[node name="DetailArt" type="TextureRect" parent="UI/HUD/CardDetails/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 180)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailStats" type="Label" parent="UI/HUD/CardDetails/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+
+[node name="Separator" type="HSeparator" parent="UI/HUD/CardDetails/Column"]
+layout_mode = 2
+
+[node name="DetailScroll" type="ScrollContainer" parent="UI/HUD/CardDetails/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 80)
+horizontal_scroll_mode = 0
+
+[node name="Text" type="VBoxContainer" parent="UI/HUD/CardDetails/Column/DetailScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="EffectHeading" type="Label" parent="UI/HUD/CardDetails/Column/DetailScroll/Text"]
+layout_mode = 2
+text = "EFFECT"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
+
+[node name="DetailEffect" type="Label" parent="UI/HUD/CardDetails/Column/DetailScroll/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 20
+
+[node name="FlavourHeading" type="Label" parent="UI/HUD/CardDetails/Column/DetailScroll/Text"]
+layout_mode = 2
+text = "FLAVOUR"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
+
+[node name="DetailFlavour" type="Label" parent="UI/HUD/CardDetails/Column/DetailScroll/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.70, 0.61, 0.75, 1)
+
+
 [node name="MainMenu" type="Control" parent="UI"]
 unique_name_in_owner = true
 anchors_preset = 15
@@ -594,7 +695,7 @@ stretch_mode = 5
 [node name="Eyebrow" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
 layout_mode = 2
 mouse_filter = 2
-text = "THE TABLE AWAITS"
+text = "OPEN SOURCE CARD GAME FRAMEWORK"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
@@ -603,7 +704,7 @@ theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
 [node name="Title" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
 layout_mode = 2
 mouse_filter = 2
-text = "CARD DUEL"
+text = "OpenTCG"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 60
 
@@ -611,7 +712,7 @@ theme_override_font_sizes/font_size = 60
 [node name="Subtitle" type="Label" parent="UI/MainMenu/Center/Panel/Column"]
 layout_mode = 2
 mouse_filter = 2
-text = "A card duel. One move at a time."
+text = "Build your own card games with Godot. MIT licensed."
 horizontal_alignment = 1
 
 
@@ -778,3 +879,5 @@ text = "Return to menu"
 [connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/RestartButton" to="." method="_on_new_game_pressed"]
 
 [connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/MenuButton" to="." method="_show_menu"]
+
+[connection signal="pressed" from="UI/HUD/CardDetails/Column/Header/CloseDetails" to="." method="_close_card_details"]

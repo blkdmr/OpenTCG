@@ -1,4 +1,4 @@
-# Card Game Template - Project Guide
+# OpenTCG - Project Guide
 
 For any game-development task, load the `router` skill first and follow the skill it points to.
 
@@ -8,7 +8,7 @@ For any game-development task, load the `router` skill first and follow the skil
 
 ## Project Overview
 
-**Card Game Template** is an editable Godot project for 2D card games, built on Card Framework 1.4.0. Users customize the supplied game, data and artwork directly.
+**OpenTCG** is an open-source Godot framework for 2D card games, built on Card Framework 1.4.0. Users customize the supplied game, data and artwork directly.
 
 - **Engine**: Godot 4.7+
 - **License**: MIT
@@ -143,7 +143,7 @@ func _ready():
 
 Full procedure in `scripts/README.md`.
 
-1. Run `python3 scripts/package-itch.py` to build `release/card-game-template-source.zip`.
+1. Run `python3 scripts/package-itch.py` to build `release/OpenTCG-source.zip`.
 2. Extract into a fresh directory, import in Godot and run the main scene and both tests.
 3. Keep the original root and `core/LICENSE` notices and artwork credits.
 4. Follow `release/README.md` for distribution; packaging does not publish anything.

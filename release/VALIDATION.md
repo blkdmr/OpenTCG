@@ -1,4 +1,4 @@
-# Local template validation
+# Local OpenTCG validation
 
 Validated after the directory reorganization on **2026-12-17**, with **Godot 4.7.2 stable on Linux**.
 

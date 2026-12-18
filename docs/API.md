@@ -1,6 +1,6 @@
-# Card Framework API Reference
+# OpenTCG API Reference
 
-API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example rules live in `game/`. See [Getting Started](GETTING_STARTED.md) to customize the template.
+API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example rules live in `game/`. See [Getting Started](GETTING_STARTED.md) to build with OpenTCG.
 
 ## Table of Contents
 

@@ -1,6 +1,6 @@
-# Template website
+# OpenTCG website
 
-A static English landing page for GitHub Pages. No JavaScript, npm packages, external fonts, or build dependencies are required. The source download and gameplay screenshots are copied into the site by the Python packaging script.
+A static English landing page presenting OpenTCG as an open-source card game framework for Godot, hosted on GitHub Pages. No JavaScript, npm packages, external fonts, or build dependencies are required. The source download and gameplay screenshots are copied into the site by the Python packaging script.
 
 ## Preview locally
 
@@ -17,7 +17,7 @@ Open `http://localhost:8000`. Check both wide and narrow layouts, open the scree
 
 1. Push the prepared files to the `main` branch of `blkdmr/card-game-template`.
 2. In the GitHub repository, open **Settings → Pages** and choose **GitHub Actions** as the source.
-3. Run **Publish template website** from the Actions tab, or push a change to `main`.
+3. Run **Publish OpenTCG website** from the Actions tab, or push a change to `main`.
 4. The build job creates the source download, copies screenshots, and uploads `site/`. A separate deploy job waits for the build to finish before publishing the artifact to Pages.
 5. The expected address is `https://blkdmr.github.io/card-game-template/`.
 

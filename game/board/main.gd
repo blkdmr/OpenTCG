@@ -7,6 +7,7 @@ extends Control
 
 var turn_manager: TurnManager
 var opponent: OpponentAI
+var inspected: int = -1
 var selected: int = -1
 var generation: int = 0
 var views: Dictionary = {}
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_show_menu()
 
 func _on_new_game_pressed() -> void:
+	_close_card_details()
 	%MainMenu.hide()
 	%ResultScreen.hide()
 	%HUD.show()
@@ -59,6 +61,7 @@ func _on_new_game_pressed() -> void:
 	_render()
 
 func _show_menu() -> void:
+	_close_card_details()
 	generation += 1
 	match_active = false
 	selected = -1
@@ -88,6 +91,7 @@ func _on_surrender_pressed() -> void:
 	turn_manager.surrender(0)
 
 func _on_match_finished(winner: int) -> void:
+	_close_card_details()
 	generation += 1
 	var state := turn_manager.rules.state
 	%ResultTitle.text = "Victory!" if winner == 0 else "Defeat"
@@ -127,11 +131,12 @@ func _render() -> void:
 		var zone: String = card.get_meta("zone")
 		card.show_front = zone != "deck" and (zone != "hand" or data.owner == 0)
 		card.can_be_interacted_with = state.active_player == 0 and state.winner == -1 and (zone == "board" or (zone == "hand" and data.owner == 0))
-		var stats: Label = card.get_node("Stats")
-		stats.visible = card.show_front
-		stats.text = "%s\nCost %d" % [data.title, data.cost]
-		if data.type == "unit":
-			stats.text += "\n%d/%d%s" % [data.attack, data.health, " ✓" if data.ready else ""]
+		card.get_node("%CardTitle").text = data.title
+		card.get_node("%Cost").text = str(int(data.cost))
+		card.get_node("%Attack").text = "ATK %d" % data.attack if data.type == "unit" else ""
+		card.get_node("%Health").text = "HP %d" % data.health if data.type == "unit" else ""
+		card.get_node("FrontFace/TextureRect/Essentials/Footer").visible = data.type == "unit"
+		card.get_node("%Ready").text = "✓" if data.type == "unit" and data.ready else ""
 		card.modulate = Color(0.88, 0.72, 1.0) if id == selected else Color.WHITE
 	for player in range(2):
 		var prefix := "Player" if player == 0 else "Computer"
@@ -158,9 +163,36 @@ func _render() -> void:
 			%Hint.text = "Play a resource to gain energy, then summon units or cast spells. When ready, advance to combat."
 		else:
 			%Hint.text = "Select a ready unit (✓), then an enemy target. Click the CPU avatar to attack directly when their battlefield is empty."
+	if inspected != -1:
+		show_card_details(views[inspected])
 	_update_selection_controls()
 	if human and get_viewport().gui_get_focus_owner() == null:
 		%AdvanceButton.grab_focus()
+
+## Opens the inspector for a face-up card without revealing hidden information.
+func show_card_details(card: Card) -> void:
+	if not match_active or turn_manager.rules.state.winner != -1 or not card.show_front:
+		_close_card_details()
+		return
+	var changed: bool = inspected != card.get_meta("id")
+	inspected = card.get_meta("id")
+	var data: Dictionary = turn_manager.rules.state.cards[inspected]
+	%DetailTitle.text = data.title
+	%DetailCost.text = "Cost %d" % data.cost
+	%DetailType.text = str(data.type).capitalize()
+	%DetailArt.texture = card.front_face_texture.texture
+	%DetailStats.visible = data.type == "unit"
+	if data.type == "unit":
+		%DetailStats.text = "Attack %d   ·   Life %d / %d\n%s" % [data.attack, data.health, card.card_info.health, "Ready to attack" if data.ready else "Not ready to attack"]
+	%DetailEffect.text = data.get("effect_text", "")
+	%DetailFlavour.text = data.get("flavour_text", "")
+	if changed or not %CardDetails.visible:
+		%DetailScroll.scroll_vertical = 0
+	%CardDetails.show()
+
+func _close_card_details() -> void:
+	inspected = -1
+	%CardDetails.hide()
 
 func select_card(card: Card) -> void:
 	var id: int = card.get_meta("id")

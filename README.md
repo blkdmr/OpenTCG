@@ -1,6 +1,6 @@
-# Card Game Template
+# OpenTCG
 
-An editable **Godot 4.7+** starting point for 2D card games. Import the project, run the included duel, then replace its cards, rules and presentation with your own. GDScript only, with no third-party dependencies.
+An open-source framework for building 2D card games with **Godot 4.7+**, released under the **MIT license**. Import the project, run the included duel, then replace its cards, rules and presentation with your own. GDScript only, with no third-party dependencies.
 
 [Getting started](docs/GETTING_STARTED.md) · [Example rules and controls](game/README.md) · [Core API](docs/API.md) · [MIT license](LICENSE.md)
 
@@ -8,13 +8,13 @@ An editable **Godot 4.7+** starting point for 2D card games. Import the project,
 
 ## Start here
 
-1. Clone this repository or extract `card-game-template-source.zip`.
+1. Clone this repository or extract `OpenTCG-source.zip`.
 2. Import `project.godot` in **Godot 4.7+**, standard GDScript edition.
 3. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
 4. Choose **Easy**, **Normal** or **Hard** in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. **Surrender** ends the match; the result screen lets you play again or return to the menu.
 5. Edit a definition in `data/cards/` and run again to see the change.
 
-This is a source template with one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.
+OpenTCG provides reusable card components and one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.
 
 ## Project structure
 
@@ -40,7 +40,7 @@ res://
 └── site/                 # Static website source
 ```
 
-`core/` contains the Card Framework components used by the template: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. All code is part of this project; there is no addon installation step.
+`core/` contains the Card Framework components used by OpenTCG: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. All code is part of this project; there is no addon installation step.
 
 `game/` contains the example game that you are expected to change. Its rules and state have no scene references. `TurnManager` accepts actions from both the UI and the AI, and the board displays the resulting state. The core components have no dependency on `game/`, `data/` or the supplied artwork.
 
@@ -75,13 +75,13 @@ godot --headless --path . --script res://tests/test_ui_layout.gd
 
 Run the main scene in the editor as well, check drag and drop and confirm that editor previews report no errors. The rules suite checks 250 automatic games; the scene suite checks JSON loading, card views, valid and invalid drops, AI turns, surrender, results and restart cancellation. The UI suite checks screen bounds and keyboard focus at several window sizes.
 
-## Package the template
+## Package OpenTCG
 
 ```sh
 python3 scripts/package-itch.py
 ```
 
-This creates `release/card-game-template-source.zip`, its checksum, and the website's screenshots and download. The archive includes `core/`, `game/`, `data/` and `assets/`, preserving Godot UIDs and import settings. It excludes caches and generated output. Test from a fresh extraction before distributing it.
+This creates `release/OpenTCG-source.zip`, its checksum, and the website's screenshots and download. The archive includes `core/`, `game/`, `data/` and `assets/`, preserving Godot UIDs and import settings. It excludes caches and generated output. Test from a fresh extraction before distributing it.
 
 See [packaging](scripts/README.md), [itch.io release instructions](release/README.md) and [website setup](site/README.md).
 

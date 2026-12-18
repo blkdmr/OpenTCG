@@ -25,6 +25,7 @@ func _run() -> void:
 					main._show_menu()
 				"match":
 					main._on_new_game_pressed()
+					main.show_card_details(main.views[main.turn_manager.rules.state.players[0].hand[0]])
 				"result":
 					main._on_surrender_pressed()
 			await process_frame
@@ -33,7 +34,7 @@ func _run() -> void:
 			var ui: Control = main.get_node("%MainMenu" if screen == "menu" else ("%HUD" if screen == "match" else "%ResultScreen"))
 			for node in ui.find_children("*", "Control", true, false):
 				var control := node as Control
-				if control.is_visible_in_tree():
+				if control.is_visible_in_tree() and not main.get_node("%DetailScroll").is_ancestor_of(control):
 					check(bounds.encloses(control.get_global_rect()), "%s outside %s at %s: %s" % [control.name, bounds, resolution, control.get_global_rect()])
 			check(root.gui_get_focus_owner() != null, "screen has keyboard focus: %s at %s" % [screen, resolution])
 			if screen == "match":

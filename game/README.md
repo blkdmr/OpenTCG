@@ -1,4 +1,4 @@
-# Editable example game
+# OpenTCG example game
 
 Run `res://game/board/main.tscn` (F5). Choose **Easy**, **Normal** or **Hard** in the opening menu, then press **Start match**. **Quit game** closes the game. The demo uses a reproducible Inspector `match_seed`; change it for a different opening.
 
@@ -14,7 +14,7 @@ Each player starts with 20 life and five cards from a separate 20-card deck. Bot
 - Press **End turn** to skip the remaining phases. Begin, draw and end phases resolve automatically. At zero life a player loses.
 - **Surrender** concedes the match, including during the computer's turn, and cancels pending decisions. The victory/defeat screen offers **Play again** with the same difficulty or **Return to menu** to choose another. Menus support keyboard navigation with Tab/arrows and Enter/Space.
 
-Card faces reuse the existing French-card artwork. The overlay supplies the actual game title, cost, attack/remaining health and a check mark for a ready creature. Artwork rank and suit have no game effect.
+Card faces reuse the existing French-card artwork. The compact card view shows its name and cost at the top, attack at bottom left, remaining life at bottom right and a check mark for a ready creature. Hover a face-up card to open its details on the right, including effect and flavour text from JSON, cost, attack, current/maximum life and readiness. Long descriptions scroll inside the panel. It remains open when the pointer leaves the card so you can read and scroll; hover another card to switch or press × to close. Artwork rank and suit have no game effect. Card backs are plain purple, with no image assigned to the factory.
 
 ## Changing the example
 

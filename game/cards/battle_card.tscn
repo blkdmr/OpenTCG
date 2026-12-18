@@ -19,7 +19,8 @@ shadow_offset = Vector2(0, 2)
 [sub_resource type="StyleBoxFlat" id="stats"]
 bg_color = Color(0.12, 0.06, 0.17, 0.96)
 border_color = Color(0.62, 0.40, 0.74, 1)
-border_width_top = 2
+content_margin_left = 4.0
+content_margin_right = 4.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
 corner_radius_bottom_left = 4
@@ -40,13 +41,68 @@ anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("card_back")
 
-[node name="Stats" type="Label" parent="."]
-offset_left = 3.0
-offset_top = 86.0
-offset_right = 107.0
-offset_bottom = 150.0
+[node name="Essentials" type="Control" parent="FrontFace/TextureRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.91, 0.98, 1)
-theme_override_styles/normal = SubResource("stats")
-theme_override_font_sizes/font_size = 14
-horizontal_alignment = 1
+
+[node name="Header" type="PanelContainer" parent="FrontFace/TextureRect/Essentials"]
+anchor_right = 1.0
+offset_bottom = 26.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("stats")
+
+[node name="Row" type="HBoxContainer" parent="FrontFace/TextureRect/Essentials/Header"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="CardTitle" type="Label" parent="FrontFace/TextureRect/Essentials/Header/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text_overrun_behavior = 3
+
+[node name="Cost" type="Label" parent="FrontFace/TextureRect/Essentials/Header/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Footer" type="PanelContainer" parent="FrontFace/TextureRect/Essentials"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("stats")
+
+[node name="Row" type="HBoxContainer" parent="FrontFace/TextureRect/Essentials/Footer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Attack" type="Label" parent="FrontFace/TextureRect/Essentials/Footer/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Ready" type="Label" parent="FrontFace/TextureRect/Essentials/Footer/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Health" type="Label" parent="FrontFace/TextureRect/Essentials/Footer/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2

@@ -6,8 +6,6 @@ An open-source framework for building 2D card games with **Godot 4.7+**, release
 
 **[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/card-game-template/)
 
-[Getting started](docs/GETTING_STARTED.md) | [Example rules and controls](game/README.md) | [Core API](docs/API.md) | [MIT license](LICENSE.md)
-
 ![The included turn-based card duel](docs/screenshots/duel.png)
 
 ## What's included
@@ -15,7 +13,6 @@ An open-source framework for building 2D card games with **Godot 4.7+**, release
 - **Reusable card interactions:** drag and drop, fanned hands, stacked piles, shuffling, flipping, animation and movement history with undo and redo.
 - **A playable duel:** resources, energy, units, direct-damage spells and combat, with Easy, Normal and Hard AI opponents.
 - **Deck management:** a searchable card catalog, card-type filters, editable copy counts and decks saved locally on your device.
-- **Pixel art presentation:** card fronts and backs, the OpenTCG logo, player and CPU avatars, the BoldPixels font and an editable Godot UI theme.
 - **Card inspection:** hover a face-up card to read its stats, effect and flavour text; browse either graveyard to inspect discarded cards.
 - **A complete match flow:** difficulty selection, pause and surrender, victory and defeat screens, replay and keyboard navigation through menus.
 - **Editable data and source:** JSON card definitions, Godot resources for match and AI settings, scenes, tests, a setup guide and an API reference.
@@ -63,7 +60,6 @@ res://
 |   |-- font/             # BoldPixels font and attribution
 |   |-- cards/            # Original playing-card artwork collection
 |   `-- spots/            # Optional card-slot artwork
-|-- tests/                # Rules, scene, deck and UI layout checks
 |-- docs/                 # Setup, API, upstream history and screenshots
 |-- scripts/              # Packaging tools
 |-- release/              # Store copy and generated source archive
@@ -81,11 +77,9 @@ res://
 | Card names, costs, stats, damage, effect and flavour text, and starter deck copies | `data/cards/*.json` |
 | Life, opening hand, hand limit, creature capacity and energy cap | `data/match_config.tres` |
 | AI weights and search limits | `data/ai_profile.tres` |
-| Card artwork | `assets/src/`, plus each JSON `front_image` |
 | Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
 | Table layout and controls | `game/board/main.tscn` and `main.gd` alongside it |
 | Menu and HUD colors, panels and buttons | `game/ui/duel_theme.tres` |
-| Logo, avatars and font | `assets/logo.svg`, `assets/player-avatar.svg`, `assets/cpu-avatar.svg` and `assets/font/` |
 | Deck catalog, editor and saved decks | `game/decks/` |
 | Rules, legal actions and resolution | `game/match/match_rules.gd` |
 | Game state and turn flow | `game/match/match_state.gd` and `turn_manager.gd` |
@@ -96,36 +90,10 @@ Start with [the customization walkthrough](docs/GETTING_STARTED.md). For another
 
 The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Multiplayer, campaign progression and a generic card-effect system are not included.
 
-## Validate changes
-
-```sh
-godot --headless --path . --editor --import --quit
-godot --headless --path . --script res://tests/test_duel.gd
-godot --headless --path . --script res://tests/test_duel_scene.gd
-godot --headless --path . --script res://tests/test_decks.gd
-godot --headless --path . --script res://tests/test_ui_layout.gd
-```
-
-Run the main scene in the editor as well, check drag and drop and confirm that editor previews report no errors. The rules suite checks 250 automatic games; the scene suite checks JSON loading, card views, valid and invalid drops, AI turns, surrender, results and restart cancellation. The UI suite checks screen bounds and keyboard focus at several window sizes.
-
-## Package OpenTCG
-
-```sh
-python3 scripts/package-itch.py
-```
-
-This creates `release/OpenTCG-source.zip`, its checksum, and the website's screenshots, artwork and font. Website downloads link to [itch.io](https://blkdmr.itch.io/opentcg). The archive includes `core/`, `game/`, `data/` and `assets/`, preserving Godot UIDs and import settings. It excludes caches and generated output. Test from a fresh extraction before distributing it.
-
-See [packaging](scripts/README.md), [itch.io release instructions](release/README.md) and [website setup](site/README.md).
-
-## Contributing
-
-Keep changes focused, preserve the JSON `name` and `front_image` fields, and run the relevant checks. Describe the resulting behavior and validation in pull requests.
-
 ## License and credits
 
 - **Code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
-- **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved. [Upstream changelog](docs/CHANGELOG.md).
+- **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved.
 - **Original playing-card artwork:** [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
 - **Font:** [BoldPixels Font by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The font retains its own license.
 - **Earlier inspiration:** [Simple Card Pile UI](https://github.com/insideout-andrew/simple-card-pile-ui) and [Rosetta Code FreeCell deals](https://rosettacode.org/wiki/Deal_cards_for_FreeCell).

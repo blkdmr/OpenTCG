@@ -19,11 +19,10 @@
 
   <header class="bar">
     <div class="wrap">
-      <a class="brand" href="./" aria-label="OpenTCG home"><img src="favicon.svg" alt="" width="56" height="56"><span>OpenTCG<span class="dot">.</span></span></a>
+      <a class="brand" href="./" aria-label="OpenTCG home"><img src="favicon.svg" alt="" width="56" height="56"><span>OpenTCG</span></a>
       <button class="navtoggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span></button>
       <nav id="nav" aria-label="Main navigation">
         <a href="#features">Features</a>
-        <a href="#tour">The starter game</a>
         <a href="#setup">Setup</a>
         <a class="ghbtn" href="https://github.com/blkdmr/card-game-template">GitHub</a>
         <a class="dlbtn" href="https://blkdmr.itch.io/opentcg">Get it on itch.io</a>
@@ -64,11 +63,8 @@
             <span class="title">OpenTCG / the included card duel</span>
             <span class="path">game/board/main.tscn</span>
           </div>
-          <a class="shot checker" href="assets/screenshots/duel.png">
             <img src="assets/screenshots/duel.png" alt="The current OpenTCG table with pixel art cards, player and CPU avatars, separate deck and graveyard piles, and turn controls." width="1920" height="1024" fetchpriority="high">
-          </a>
         </div>
-        <p class="note">Real capture from the included Godot project. Open the image to take a closer look.</p>
       </div>
     </section>
 
@@ -76,29 +72,24 @@
       <div class="wrap">
         <div class="eyebrow">Four building blocks, one framework</div>
         <h2 class="section-title" id="features-title">Less setup, more game design</h2>
-        <p class="section-sub">
-          The shared card interactions live in <code>core/</code>; the rules,
-          board and AI of the starter game live in <code>game/</code>. Keep what
-          you need, rewrite the rest.
-        </p>
         <div class="tasks">
           <div class="task">
-            <h3><img class="feature-icon" src="assets/resource.svg" alt="" width="40" height="40" loading="lazy">Cards that feel like cards</h3>
+            <h3>Cards that feel like cards</h3>
             <p>Drag, drop, fan, stack, shuffle and flip. Reusable hands and piles handle the everyday card interactions, with undo and redo built in.</p>
             <div class="ex">card.move(target_position, rotation_degrees)</div>
           </div>
           <div class="task">
-            <h3><img class="feature-icon" src="assets/cpu-avatar.svg" alt="" width="40" height="40" loading="lazy">A duel you can build on</h3>
+            <h3>A duel system you can build on</h3>
             <p>Turns, energy, creatures, spells, combat and three AI strategies. The match rules are kept apart from the scene that displays them.</p>
             <div class="ex">game/match/turn_manager.gd</div>
           </div>
           <div class="task">
-            <h3><img class="feature-icon" src="assets/soldier.svg" alt="" width="40" height="40" loading="lazy">Your cards, your data</h3>
+            <h3>Your cards, your data</h3>
             <p>Edit JSON definitions and Godot resources. Tune costs, stats and effects, use the included pixel art or replace it, and build decks in the searchable catalog.</p>
             <div class="ex">data/cards/bolt.json</div>
           </div>
           <div class="task">
-            <h3><img class="feature-icon" src="favicon.svg" alt="" width="40" height="40" loading="lazy">Open from the first deal</h3>
+            <h3>Open from the first deal</h3>
             <p>Readable GDScript, scene files, a setup guide and an API reference. Use the MIT-licensed code in personal or commercial projects.</p>
             <div class="ex">docs/GETTING_STARTED.md</div>
           </div>
@@ -120,35 +111,35 @@
               <h3>Choose your challenge</h3>
               <p>Start from the branded main menu, choose Easy, Normal or Hard, and bring your selected deck to the table. Pause, resume or surrender, then play again from the result screen.</p>
             </div>
-            <figure><a href="assets/screenshots/menu.png"><img src="assets/screenshots/menu.png" alt="The pixel art OpenTCG main menu with the project logo, difficulty selection, Start match and Manage decks buttons." width="1920" height="1024" loading="lazy" decoding="async"></a></figure>
+            <figure><img src="assets/screenshots/menu.png" alt="The pixel art OpenTCG main menu with the project logo, difficulty selection, Start match and Manage decks buttons." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Build your decks</h3>
               <p>Inspect cards, adjust copy counts, and create, rename or duplicate decks. Changes are saved locally.</p>
             </div>
-            <figure><a href="assets/screenshots/deck-management.png"><img src="assets/screenshots/deck-management.png" alt="Deck management showing the card catalog, Guardian stats and effects, and the starter deck composition." width="1280" height="720" loading="lazy" decoding="async"></a></figure>
+            <figure><img src="assets/screenshots/deck-management.png" alt="Deck management showing the card catalog, Guardian stats and effects, and the starter deck composition." width="1280" height="720" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Find your next card</h3>
               <p>Search by name, filter by card type, and choose the deck to bring into your next match.</p>
             </div>
-            <figure><a href="assets/screenshots/deck-filters.png"><img src="assets/screenshots/deck-filters.png" alt="The catalog filtered to Guardian units alongside a custom Guardian deck, ready to be selected for a match." width="1280" height="720" loading="lazy" decoding="async"></a></figure>
+            <figure><img src="assets/screenshots/deck-filters.png" alt="The catalog filtered to Guardian units alongside a custom Guardian deck, ready to be selected for a match." width="1280" height="720" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Play the duel</h3>
               <p>Play resources, summon units, cast spells and attack. Avatar panels show life and energy, the CPU avatar becomes a legal attack target, and unavailable cards are dimmed until you can use them.</p>
             </div>
-            <figure><a href="assets/screenshots/card-details.png"><img src="assets/screenshots/card-details.png" alt="The current duel with pixel art units, player avatars and a card inspector showing stats, effect and flavour text." width="1920" height="1024" loading="lazy" decoding="async"></a></figure>
+            <figure><img src="assets/screenshots/card-details.png" alt="The current duel with pixel art units, player avatars and a card inspector showing stats, effect and flavour text." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Keep track of every card</h3>
               <p>Hover a face-up card to read its stats, effect and flavour text. Open either graveyard to browse discarded cards and inspect them while the match continues.</p>
             </div>
-            <figure><a href="assets/screenshots/graveyard.png"><img src="assets/screenshots/graveyard.png" alt="The graveyard browser beside a card's details, with the current table visible behind the panels." width="1920" height="1024" loading="lazy" decoding="async"></a></figure>
+            <figure><img src="assets/screenshots/graveyard.png" alt="The graveyard browser beside a card's details, with the current table visible behind the panels." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
         </div>
       </div>
@@ -157,19 +148,12 @@
     <section id="cards" aria-labelledby="cards-title">
       <div class="wrap">
         <div class="eyebrow">Card data</div>
-        <h2 class="section-title" id="cards-title">A new card is a JSON file</h2>
+        <h2 class="section-title" id="cards-title">A new card is just a JSON file</h2>
         <p class="section-sub">
           The configured factory reads every definition in <code>data/cards/</code>
           and pairs it with its artwork. Add a file, point it at an image, and the
           card shows up in the catalog.
         </p>
-        <div class="recipe">
-          <span class="chip">name &amp; type</span>
-          <span class="plus">+</span>
-          <span class="chip">cost &amp; stats</span>
-          <span class="plus">+</span>
-          <span class="chip">front_image</span>
-        </div>
         <div class="code">
           <div class="stage-head">
             <span class="tl"></span><span class="tl"></span><span class="tl"></span>
@@ -184,43 +168,12 @@
   <span class="k">"damage"</span>: <span class="n">3</span>,
   <span class="k">"effect_text"</span>: <span class="s">"Deal 3 damage to an enemy unit or the opposing player."</span>,
   <span class="k">"flavour_text"</span>: <span class="s">"For a heartbeat, the sky forgets to be quiet."</span>,
-  <span class="k">"front_image"</span>: <span class="s">"../src/bolt.svg"</span>
+  <span class="k">"front_image"</span>: <span class="s">"bolt.svg"</span>
 }</code></pre>
         </div>
       </div>
     </section>
 
-    <section id="how" aria-labelledby="how-title">
-      <div class="wrap">
-        <div class="eyebrow">Architecture</div>
-        <h2 class="section-title" id="how-title">How it works</h2>
-        <p class="section-sub">
-          A <strong>CardManager</strong> orchestrates every container and keeps
-          the move history. Containers expose hooks such as
-          <code>check_card_can_be_dropped</code>, so game rules plug in by
-          subclassing instead of patching the framework.
-        </p>
-        <div class="pipe">
-          <div class="node">
-            <div class="k">data/</div>
-            <div class="v">Your content</div>
-            <div class="d">JSON card definitions, match configuration and AI profiles as Godot resources.</div>
-          </div>
-          <div class="arrow" aria-hidden="true">&gt;</div>
-          <div class="node">
-            <div class="k">core/</div>
-            <div class="v">The framework</div>
-            <div class="d">CardManager, Card, Hand, Pile, DropZone and the card factory. Independent of any game rules.</div>
-          </div>
-          <div class="arrow" aria-hidden="true">&gt;</div>
-          <div class="node">
-            <div class="k">game/</div>
-            <div class="v">The starter game</div>
-            <div class="d">Match state, rules, turn flow, opponent strategies and the board UI. Meant to be edited directly.</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section id="req" aria-labelledby="req-title">
       <div class="wrap">
@@ -229,12 +182,9 @@
         <div class="spec">
           <div class="row"><div class="k">Engine</div><div class="v"><strong>Godot 4.7 or newer</strong>, standard GDScript edition</div></div>
           <div class="row"><div class="k">Plugins</div><div class="v">None. No third-party plugins or paid assets</div></div>
-          <div class="row"><div class="k">Included</div><div class="v">The full source project, playable duel, deck editor, pixel art, scenes, tests, setup guide and API reference</div></div>
-          <div class="row"><div class="k">Not included</div><div class="v">Platform executables and a browser export</div></div>
+          <div class="row"><div class="k">Included</div><div class="v">The full source project, playable duel, deck editor, pixel art, scenes, setup guide and API reference</div></div>
           <div class="row"><div class="k">License</div><div class="v"><strong>MIT</strong> for the code, usable in commercial games; keep the copyright and license notice</div></div>
-          <div class="row"><div class="k">Artwork</div><div class="v">Pixel art cards, logo and player avatars, plus the original playing-card collection by <a href="https://kenney.nl/assets/boardgame-pack">Kenney</a>, CC0</div></div>
-          <div class="row"><div class="k">Font</div><div class="v"><a href="https://yukipixels.itch.io/boldpixels">BoldPixels Font by Yuki</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Used in the game and on this site.</div></div>
-        </div>
+       </div>
         <div class="callout">
           The duel supports resources, creatures and direct-damage spells.
           Multiplayer, campaign progression and additional card effects are
@@ -246,14 +196,13 @@
     <section id="setup" aria-labelledby="setup-title">
       <div class="wrap">
         <div class="eyebrow">Your first deal</div>
-        <h2 class="section-title" id="setup-title">Open it, play it, change something</h2>
+        <h2 class="section-title" id="setup-title">Open it, play it, change what you want</h2>
         <div class="steps">
           <div class="step"><div class="n"></div><div class="body"><p>Get OpenTCG from <a href="https://blkdmr.itch.io/opentcg">the itch.io page</a> and extract the source project to a writable folder.</p></div></div>
           <div class="step"><div class="n"></div><div class="body"><p>In the Godot 4.7+ Project Manager, import <code>project.godot</code> and let the editor finish importing the assets.</p></div></div>
           <div class="step"><div class="n"></div><div class="body"><p>Press <strong>F5</strong>, choose a difficulty and press <strong>Start match</strong>. Open <strong>Manage decks</strong> to customize your deck.</p></div></div>
           <div class="step"><div class="n"></div><div class="body"><p>Edit <code>data/cards/</code> for card data and <code>data/match_config.tres</code> for match settings, then play again.</p></div></div>
         </div>
-        <p class="more"><a href="https://github.com/blkdmr/card-game-template/blob/main/docs/GETTING_STARTED.md">Read the full setup guide</a></p>
       </div>
     </section>
 
@@ -273,7 +222,6 @@
     <div class="wrap">
       <span class="mono">OpenTCG - open-source card game framework for Godot</span>
       <span class="links">
-        <span>Built on Card Framework</span>
         <a href="https://github.com/blkdmr/card-game-template">Source</a>
         <a href="https://github.com/blkdmr/card-game-template/blob/main/LICENSE.md">MIT license</a>
       </span>

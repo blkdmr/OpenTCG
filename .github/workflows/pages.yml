@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Build source download and copy screenshots
+      - name: Package source and prepare website assets
         run: python3 scripts/package-itch.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the OpenTCG source framework and stage the GitHub Pages downloads."""
+"""Build the OpenTCG source framework and stage the GitHub Pages assets."""
 
 from pathlib import Path
 import hashlib
@@ -32,10 +32,17 @@ shutil.copytree(screenshots, release / "screenshots", dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns(".*", "*.import"))
 shutil.copytree(screenshots, ROOT / "site/assets/screenshots", dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns(".*", "*.import"))
-downloads = ROOT / "site/downloads"
-downloads.mkdir(exist_ok=True)
-shutil.copy2(archive, downloads / archive.name)
+site_assets = ROOT / "site/assets"
+for source in ("src/resource.svg", "src/soldier.svg", "cpu-avatar.svg"):
+    shutil.copy2(ROOT / "assets" / source, site_assets / Path(source).name)
+font_dir = site_assets / "font"
+font_dir.mkdir(exist_ok=True)
+shutil.copy2(ROOT / "assets/font/BoldPixels.ttf", font_dir / "BoldPixels.ttf")
+font_credit = (ROOT / "assets/font/README.md").read_text().replace("Y\u016bki", "Yuki")
+(font_dir / "README.md").write_text(font_credit, encoding="ascii")
+for download in (ROOT / "site/downloads").glob("*.zip"):
+    download.unlink()
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 (release / "SHA256SUMS.txt").write_text(f"{digest}  {archive.name}\n")
 print(f"Created {archive.relative_to(ROOT)} ({archive.stat().st_size:,} bytes)")
-print("Prepared release/screenshots and site assets/downloads.")
+print("Prepared release/screenshots and site assets. Website downloads use itch.io.")

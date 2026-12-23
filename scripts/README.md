@@ -6,7 +6,7 @@ From the repository root, with Python 3 (standard library only):
 python3 scripts/package-itch.py
 ```
 
-This produces `release/OpenTCG-source.zip`, `release/SHA256SUMS.txt`, release screenshots, and the website's screenshots and download.
+This produces `release/OpenTCG-source.zip`, `release/SHA256SUMS.txt`, release screenshots, and the website's screenshots, artwork and font. Website downloads link to [itch.io](https://blkdmr.itch.io/opentcg); the archive is not copied into the site.
 
 The archive contains the editable project: `core/`, `game/`, `data/`, `assets/`, tests, documentation, licenses, and the website and packaging sources. Godot `.uid` and `.import` sidecars are preserved. Git metadata, Godot caches, temporary files and generated release/website output are excluded.
 

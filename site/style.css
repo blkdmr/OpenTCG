@@ -1,12 +1,20 @@
-/* OpenTCG palette, sampled from favicon.svg. Layout inspired by the Pixagon site. */
+/* Shared palette and pixel type from the OpenTCG game interface. */
+@font-face {
+  font-family: "BoldPixels";
+  src: url("assets/font/BoldPixels.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #140d18;
   --bg-2: #1c1222;
   --panel: #24172c;
-  --line: #3d2846;
+  --line: #614075;
   --ink: #efe6f2;
   --ink-dim: #b6a0bf;
-  --ink-faint: #8a7592;
+  --ink-faint: #b09bbc;
   --accent: #c3a0dc;
   --accent-deep: #a57cc4;
   --royal: #74318e;
@@ -14,9 +22,9 @@
   --check-a: #1b1121;
   --check-b: #160e1b;
   --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --pixel: "Pixelify Sans", ui-monospace, Consolas, monospace;
-  --maxw: 1080px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --pixel: "BoldPixels", ui-monospace, Consolas, monospace;
+  --maxw: 1200px;
 }
 
 * { box-sizing: border-box; }
@@ -70,18 +78,18 @@ header.bar {
 .bar nav a:hover { color: var(--ink); text-decoration: none; }
 .ghbtn {
   color: var(--ink) !important; border: 1px solid var(--line);
-  padding: 9px 16px; border-radius: 7px; font-size: 14px; margin-left: 12px;
+  padding: 9px 16px; font-size: 18px; margin-left: 12px;
 }
 .ghbtn:hover { border-color: var(--accent); }
 .dlbtn {
   color: var(--bg) !important; background: var(--accent); border: 1px solid var(--accent);
-  padding: 9px 18px; border-radius: 7px; font-size: 14px;
+  padding: 9px 18px; font-size: 18px; box-shadow: 0 3px 0 var(--royal);
 }
 .dlbtn:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
 .navtoggle { display: none; }
 
-/* below 720px the links collapse into a dropdown opened by the hamburger */
-@media (max-width: 720px) {
+/* Collapse before the navigation can overlap the brand. */
+@media (max-width: 1000px) {
   .navtoggle {
     display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
     background: transparent; border: 1px solid var(--line); border-radius: 8px; color: var(--ink);
@@ -110,7 +118,13 @@ header.bar {
 }
 
 /* ---- hero ---- */
-.hero { padding: 80px 0 40px; }
+.hero { padding: 64px 0 40px; background: radial-gradient(ellipse at 75% 20%, #301a3f 0, transparent 65%); }
+.hero-intro { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 48px; align-items: center; }
+.hero-logo { width: 224px; image-rendering: pixelated; filter: drop-shadow(12px 16px 0 #0d0812); }
+@media (max-width: 900px) {
+  .hero-intro { grid-template-columns: 1fr; gap: 24px; }
+  .hero-logo { grid-row: 1; width: 112px; }
+}
 .hero h1 { margin: 18px 0 0; text-wrap: balance; }
 .hero h1 .fg { color: var(--accent); }
 .hero .lede {
@@ -121,14 +135,14 @@ header.bar {
 }
 .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .btn {
-  font-family: var(--sans); font-size: 15px; font-weight: 700;
-  padding: 13px 22px; border-radius: 8px; border: 1px solid transparent;
+  font-family: var(--sans); font-size: 20px; font-weight: 700;
+  padding: 13px 22px; border: 2px solid transparent;
   display: inline-flex; align-items: center; gap: 9px;
 }
 .btn:hover { text-decoration: none; }
-.btn.primary { background: var(--accent); color: var(--bg); }
+.btn.primary { background: var(--accent); color: var(--bg); border-color: #e0c6ef; box-shadow: 0 4px 0 var(--royal); }
 .btn.primary:hover { background: var(--accent-deep); }
-.btn.secondary { border-color: var(--line); color: var(--ink); }
+.btn.secondary { border-color: var(--line); color: var(--ink); background: var(--panel); box-shadow: 0 4px 0 #0d0812; }
 .btn.secondary:hover { border-color: var(--accent); }
 .badges { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); }
 .badges span::before { content: "> "; color: var(--accent); }
@@ -136,8 +150,8 @@ header.bar {
 /* ---- window frame on a checkerboard table ---- */
 .stage {
   margin-top: 62px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 2px solid var(--line);
+  box-shadow: 0 6px 0 #0d0812;
   overflow: hidden;
   background: var(--panel);
 }
@@ -146,7 +160,7 @@ header.bar {
   padding: 12px 16px; border-bottom: 1px solid var(--line);
   font-family: var(--mono); font-size: 12px; color: var(--ink-faint);
 }
-.stage-head .tl { width: 11px; height: 11px; border-radius: 50%; background: var(--line); flex: none; }
+.stage-head .tl { width: 9px; height: 9px; background: var(--line); flex: none; }
 .stage-head .tl:nth-child(1) { background: #d0607a; }
 .stage-head .tl:nth-child(2) { background: #c3a0dc; }
 .stage-head .tl:nth-child(3) { background: #74318e; }
@@ -162,7 +176,7 @@ header.bar {
 }
 .stage .shot { display: block; padding: 18px; }
 .stage .shot img {
-  display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line);
+  display: block; width: 100%; border: 1px solid var(--line);
   box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
 }
 .note { margin-top: 14px; font-size: 13px; color: var(--ink-faint); font-family: var(--mono); }
@@ -176,11 +190,11 @@ section { padding: 72px 0; border-top: 1px solid var(--line); }
 .tasks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 40px; }
 @media (max-width: 720px) { .tasks { grid-template-columns: 1fr; } }
 .task {
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg-2); border: 2px solid var(--line); box-shadow: 0 4px 0 #0d0812;
   padding: 24px;
 }
-.task h3 { margin: 0; color: var(--accent); }
-.task h3 .suit { color: var(--ink-faint); margin-right: 8px; }
+.task h3 { margin: 0; color: var(--accent); display: flex; align-items: center; gap: 14px; }
+.feature-icon { width: 40px; height: 40px; object-fit: contain; flex: none; image-rendering: pixelated; }
 .task p { margin: 10px 0 0; color: var(--ink-dim); font-size: 15px; }
 .task .ex { margin-top: 14px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); border-left: 2px solid var(--line); padding-left: 12px; overflow-wrap: anywhere; }
 
@@ -188,7 +202,7 @@ section { padding: 72px 0; border-top: 1px solid var(--line); }
 .flow { margin-top: 40px; display: grid; gap: 18px; counter-reset: f; }
 .flow-step {
   display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; align-items: center;
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px;
+  background: var(--bg-2); border: 2px solid var(--line); box-shadow: 0 4px 0 #0d0812; padding: 24px;
 }
 .flow-step h3 { margin: 0; color: var(--accent); }
 .flow-step h3::before { counter-increment: f; content: counter(f) ". "; color: var(--ink-faint); }
@@ -196,7 +210,7 @@ section { padding: 72px 0; border-top: 1px solid var(--line); }
 .flow-step .file { display: inline-block; margin-top: 14px; }
 .flow-step figure { margin: 0; }
 .flow-step figure a { display: block; }
-.flow-step img { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--line); transition: transform .18s ease; }
+.flow-step img { display: block; width: 100%; border: 1px solid var(--line); transition: transform .18s ease; }
 .flow-step figure a:hover img { transform: translateY(-3px); }
 @media (max-width: 760px) {
   .flow-step { grid-template-columns: 1fr; gap: 18px; padding: 18px; }
@@ -275,16 +289,15 @@ footer .mono { font-family: var(--mono); }
 footer a { color: var(--ink-dim); }
 footer .links { display: flex; flex-wrap: wrap; gap: 18px; }
 
-/* ---- pixel type: logo and headings only; Inter keeps buttons and labels readable ---- */
-/* Pixelify's "fi" ligature reads as "A", so ligatures stay off */
+/* Use the game's font for headings and controls, with system type for body copy. */
 .brand, .hero h1, .section-title, .final h2, .task h3, .flow-step h3 {
   font-family: var(--pixel); font-weight: 700; font-variant-ligatures: none;
 }
-.btn, .ghbtn, .dlbtn { font-family: var(--sans); font-weight: 700; }
-.hero h1 { font-size: clamp(34px, 6vw, 64px); line-height: 1.1; }
-.section-title { font-size: clamp(26px, 4vw, 38px); line-height: 1.2; }
-.final h2 { font-size: clamp(28px, 4.5vw, 42px); line-height: 1.15; }
-.task h3, .flow-step h3 { font-size: 21px; }
+.btn, .ghbtn, .dlbtn { font-family: var(--pixel); font-weight: 400; }
+.hero h1 { font-size: clamp(32px, 4.5vw, 56px); line-height: 1.2; }
+.section-title { font-size: clamp(24px, 3.5vw, 34px); line-height: 1.3; }
+.final h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.3; }
+.task h3, .flow-step h3 { font-size: 20px; line-height: 1.4; }
 
 /* ---- small screens: shrink the header and tighten spacing so nothing overflows ---- */
 @media (max-width: 640px) {

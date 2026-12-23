@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bqm12g256bvqe"
+path="res://.godot/imported/card-logo.aseprite-4fbed02fd4d73d19d698a93078842b47.res"
+
+[deps]
+
+source_file="res://assets/card-logo.aseprite"
+dest_files=["res://.godot/imported/card-logo.aseprite-4fbed02fd4d73d19d698a93078842b47.res"]
+
+[params]
+

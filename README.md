@@ -101,4 +101,5 @@ Keep changes focused, preserve the JSON `name` and `front_image` fields, and run
 - **Code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
 - **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved. [Upstream changelog](docs/CHANGELOG.md).
 - **Card artwork:** [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
+- **Font:** [BoldPixels Font by Yūki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The font retains its own license.
 - **Earlier inspiration:** [Simple Card Pile UI](https://github.com/insideout-andrew/simple-card-pile-ui) and [Rosetta Code FreeCell deals](https://rosettacode.org/wiki/Deal_cards_for_FreeCell).

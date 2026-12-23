@@ -27,7 +27,7 @@ These types and effects belong to the example in `game/match/match_rules.gd`. Fo
 
 ## 2. Replace artwork and card presentation
 
-Put artwork in `assets/cards/` and set each definition's `front_image` to the corresponding filename. A single shared artwork set is included; the French-card ranks and suits have no gameplay meaning in the duel.
+Put artwork in `assets/cards/` and set each definition's `front_image` to the corresponding filename. The front and back templates use the SVG files in `assets/src/`, cropped with `AtlasTexture` resources so the original square canvases remain editable. Illustrations are displayed separately inside the front frame. The guardian uses `../src/guardian.svg`; the other supplied French-card illustrations have no gameplay meaning in the duel.
 
 Open `game/cards/battle_card.tscn` to change the card layout. Its script forwards selections to the board. The board's `_render()` in `game/board/main.gd` fills the name and cost at the top, attack at bottom left and current life at bottom right. Hovering a face-up card opens the right-hand inspector with its full text and current stats. The inspector stays open so long descriptions can be scrolled; hover another card to switch or use its close button.
 
@@ -36,7 +36,11 @@ Open `game/cards/card_factory.tscn` to change:
 - `default_card_scene`: the scene used for each card.
 - `card_asset_dir`: `res://assets/cards`.
 - `card_info_dir`: `res://data/cards`.
-- `back_image`: optional shared card back texture, left empty for plain purple backs. Edit the `card_back` style in `battle_card.tscn` to change their color.
+- `back_image`: shared card back, using `assets/src/card-frame-back.svg`.
+
+Use SVG files for custom artwork and set `front_image` to the SVG path relative to `assets/cards/`, for example `"../src/guardian.svg"`. The `.aseprite` originals are editable source files only; export changes as SVG before running the game. No Aseprite addon is required.
+
+The project uses [BoldPixels Font by Yūki](https://yukipixels.itch.io/boldpixels), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), from `assets/font/BoldPixels.ttf` as its default interface font, including card labels, titles, subtitles and buttons. Change `gui/theme/custom_font` in `project.godot` to replace it.
 
 If you move data or artwork to another directory, update these properties. Keep the `.uid` and `.import` sidecars with their scripts and images; preferably move resources inside Godot so references update automatically.
 

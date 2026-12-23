@@ -6,5 +6,5 @@
   "copies": 8,
   "effect_text": "Increase your maximum energy by 1 and gain 1 energy, up to the match energy limit. You may play one resource per turn. Your energy refills at the start of your turn.",
   "flavour_text": "Every great undertaking begins with a single spark.",
-  "front_image": "cardDiamondsA.png"
+  "front_image": "../src/resource.svg"
 }

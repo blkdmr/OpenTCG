@@ -37,6 +37,7 @@ func _run() -> void:
 			unit = main.views[id]
 	check(unit != null, "opening hand has a unit to inspect")
 	if unit != null:
+		check(unit.size == unit.card_size, "card mouse area matches its visible size")
 		if DisplayServer.get_name() == "headless":
 			unit.mouse_entered.emit()
 		else:

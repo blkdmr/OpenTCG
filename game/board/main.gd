@@ -206,7 +206,7 @@ func show_card_details(card: Card) -> void:
 	%DetailTitle.text = data.title
 	%DetailCost.text = "Cost %d" % data.cost
 	%DetailType.text = str(data.type).capitalize()
-	%DetailArt.texture = card.front_face_texture.texture
+	%DetailArt.texture = card.get_node("%Art").texture
 	%DetailStats.visible = data.type == "unit"
 	if data.type == "unit":
 		%DetailStats.text = "Attack %d   ·   Life %d / %d\n%s" % [data.attack, data.health, card.card_info.health, "Ready to attack" if data.ready else "Not ready to attack"]

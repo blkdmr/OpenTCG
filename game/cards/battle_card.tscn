@@ -1,20 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 [ext_resource type="PackedScene" path="res://core/card.tscn" id="1"]
 [ext_resource type="Script" path="res://game/cards/battle_card.gd" id="2"]
-[sub_resource type="StyleBoxFlat" id="card_back"]
-bg_color = Color(0.15, 0.075, 0.20, 1)
-border_color = Color(0.65, 0.45, 0.76, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-shadow_color = Color(0.025, 0.01, 0.04, 0.45)
-shadow_size = 3
-shadow_offset = Vector2(0, 2)
+[ext_resource type="Texture2D" path="res://assets/src/card-frame-front.svg" id="3_front"]
+[sub_resource type="AtlasTexture" id="front_frame"]
+atlas = ExtResource("3_front")
+region = Rect2(90, 30, 460, 580)
 
 [sub_resource type="StyleBoxFlat" id="stats"]
 bg_color = Color(0.12, 0.06, 0.17, 0.96)
@@ -28,28 +18,37 @@ corner_radius_bottom_right = 4
 
 [node name="BattleCard" instance=ExtResource("1")]
 script = ExtResource("2")
+front_image = SubResource("front_frame")
 [node name="TextureRect" parent="BackFace" index="0"]
 texture_filter = 1
-stretch_mode = 5
+stretch_mode = 0
 mouse_filter = 2
 
-[node name="Frame" type="Panel" parent="BackFace/TextureRect"]
-z_index = -1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="TextureRect" parent="FrontFace" index="0"]
+texture_filter = 1
 mouse_filter = 2
-theme_override_styles/panel = SubResource("card_back")
+
+[node name="Art" type="TextureRect" parent="FrontFace/TextureRect"]
+unique_name_in_owner = true
+anchor_left = 0.13
+anchor_top = 0.29
+anchor_right = 0.87
+anchor_bottom = 0.73
+texture_filter = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Essentials" type="Control" parent="FrontFace/TextureRect"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_left = 0.09
+anchor_top = 0.08
+anchor_right = 0.91
+anchor_bottom = 0.92
 mouse_filter = 2
 
 [node name="Header" type="PanelContainer" parent="FrontFace/TextureRect/Essentials"]
 anchor_right = 1.0
-offset_bottom = 26.0
+offset_bottom = 38.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("stats")
 
@@ -63,7 +62,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 24
 text_overrun_behavior = 3
 
 [node name="Cost" type="Label" parent="FrontFace/TextureRect/Essentials/Header/Row"]
@@ -71,13 +70,13 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 24
 
 [node name="Footer" type="PanelContainer" parent="FrontFace/TextureRect/Essentials"]
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -26.0
+offset_top = -38.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("stats")
 
@@ -91,18 +90,18 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 20
 
 [node name="Ready" type="Label" parent="FrontFace/TextureRect/Essentials/Footer/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 20
 
 [node name="Health" type="Label" parent="FrontFace/TextureRect/Essentials/Footer/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 2

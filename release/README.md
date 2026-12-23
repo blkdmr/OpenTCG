@@ -42,6 +42,6 @@ See [VALIDATION.md](VALIDATION.md) for the local test results and remaining plat
 - Try all three AI difficulties on a new match.
 - Run `tests/test_duel.gd` and `tests/test_duel_scene.gd`.
 - Confirm cards load from JSON and the editor reports no script errors.
-- Keep both MIT license files and the artwork credits with the download.
+- Keep both MIT license files, the artwork credits and the BoldPixels font attribution and license link with the download.
 
 Official references: [itch.io project setup](https://itch.io/docs/creators/getting-started), [quality guidelines](https://itch.io/docs/creators/quality-guidelines).

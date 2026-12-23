@@ -82,6 +82,7 @@ func check_and_set_textures() -> void:
 
 
 func _update_card_size(new_size: Vector2) -> void:
+	size = new_size
 	check_and_set_textures()
 	if front_face_texture:
 		front_face_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

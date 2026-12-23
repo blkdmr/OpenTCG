@@ -1,8 +1,10 @@
-# OpenTCG
+# OpenTCG - Open Source Trading Card Game Framework for Godot 4
 
-<img src="assets/logo.png" alt="OpenTCG pixel art logo" width="128">
+OpenTCG is a free, MIT-licensed, open-source Trading Card Game (TCG) and Collectible Card
+Game (CCG) framework for Godot 4. It provides a playable card battle system, deck builder,
+AI opponents, customizable game rules, and reusable card interactions.
 
-An open-source framework for building 2D card games with **Godot 4.7+**, released under the **MIT license**. Start with a playable duel, a deck editor and a complete pixel art interface, then make the cards, rules and presentation your own. GDScript only, with no third-party dependencies.
+<img src="banner.png" alt="OpenTCG pixel art logo" width="128">
 
 **[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/)
 

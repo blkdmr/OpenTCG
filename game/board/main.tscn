@@ -26,6 +26,32 @@ fill = 1
 fill_from = Vector2(0.57, 0.46)
 fill_to = Vector2(0.98, 0.96)
 
+[sub_resource type="Curve" id="hand_rotation"]
+_limits = [-4.0, 4.0, 0.0, 1.0]
+_data = [Vector2(0, -4), 0.0, 8.0, 0, 1, Vector2(1, 4), 8.0, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="hand_height"]
+_limits = [0.0, 8.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="InputEventKey" id="resume_key"]
+keycode = 4194305
+
+[sub_resource type="Shortcut" id="resume_shortcut"]
+events = [SubResource("resume_key")]
+
+[sub_resource type="StyleBoxEmpty" id="graveyard_button"]
+
+[sub_resource type="StyleBoxFlat" id="graveyard_hover"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.71, 0.48, 0.83, 1)
+
 [node name="Main" type="Control" unique_id=381469637]
 layout_mode = 3
 anchors_preset = 15
@@ -40,7 +66,7 @@ ai_profile = ExtResource("9")
 
 [node name="CardManager" parent="." unique_id=1653751258 instance=ExtResource("2")]
 layout_mode = 0
-card_size = Vector2(150, 190)
+card_size = Vector2(168, 212)
 card_factory_scene = ExtResource("3")
 
 [node name="Background" type="TextureRect" parent="." unique_id=91403053]
@@ -57,10 +83,14 @@ modulate = Color(1, 1, 1, 0.13)
 z_index = -1000
 texture_filter = 1
 layout_mode = 0
-offset_left = 1370.0
-offset_top = 425.0
-offset_right = 1524.0
-offset_bottom = 579.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -104.0
+offset_top = 8.0
+offset_right = -56.0
+offset_bottom = 32.0
 mouse_filter = 2
 texture = ExtResource("12")
 expand_mode = 1
@@ -68,248 +98,316 @@ stretch_mode = 5
 
 [node name="PlayerDeckLabel" type="Label" parent="." unique_id=81011078]
 layout_mode = 0
-offset_left = 1740.0
-offset_top = 705.0
-offset_right = 1880.0
-offset_bottom = 735.0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -388.0
+offset_top = -252.0
+offset_right = -220.0
+offset_bottom = -228.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "DECK"
 
 [node name="PlayerDeck" parent="." unique_id=1428018805 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 1740.0
-offset_top = 740.0
-offset_right = 1890.0
-offset_bottom = 930.0
-stack_display_gap = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -388.0
+offset_top = -224.0
+offset_right = -220.0
+offset_bottom = -12.0
+stack_display_gap = 2
+max_stack_display = 4
 card_face_up = false
 allow_card_movement = false
 enable_drop_zone = false
 
 [node name="PlayerHandLabel" type="Label" parent="." unique_id=1370348793]
 layout_mode = 0
-offset_left = 650.0
-offset_top = 735.0
-offset_right = 800.0
-offset_bottom = 765.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 416.0
+offset_top = -252.0
+offset_right = 720.0
+offset_bottom = -232.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "HAND"
 
 [node name="PlayerHand" parent="." unique_id=1337211631 instance=ExtResource("4")]
 layout_mode = 0
-offset_left = 1110.0
-offset_top = 770.0
-offset_right = 1260.0
-offset_bottom = 960.0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -224.0
+offset_right = 168.0
+offset_bottom = -12.0
 script = ExtResource("10")
+hand_rotation_curve = SubResource("hand_rotation")
+hand_vertical_curve = SubResource("hand_height")
 allow_card_movement = true
-max_hand_spread = 900
+max_hand_spread = 1080
 align_drop_zone_size_with_current_hand_size = false
 enable_drop_zone = false
 
 [node name="PlayerBoardLabel" type="Label" parent="." unique_id=1421498558]
 layout_mode = 0
-offset_left = 650.0
-offset_top = 488.0
-offset_right = 910.0
-offset_bottom = 518.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 264.0
+offset_top = 12.0
+offset_right = 576.0
+offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
-text = "BATTLEFIELD"
+text = "YOUR BATTLEFIELD"
 
 [node name="PlayerBoard" parent="." unique_id=740321165 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 650.0
-offset_top = 525.0
-offset_right = 800.0
-offset_bottom = 715.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 272.0
+offset_top = 48.0
+offset_right = -432.0
+offset_bottom = 260.0
 script = ExtResource("6")
-stack_display_gap = 170
+stack_display_gap = 349
 layout = 3
+align_drop_zone_with_top_card = false
 allow_card_movement = false
-sensor_size = Vector2(700, 190)
+sensor_size = Vector2(1216, 212)
 
 [node name="Outline" type="Panel" parent="PlayerBoard" unique_id=1614181995]
 z_index = -1
 layout_mode = 0
-offset_right = 700.0
-offset_bottom = 190.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
 mouse_filter = 2
 theme_type_variation = &"FieldPanel"
 
 [node name="PlayerResourcesLabel" type="Label" parent="." unique_id=964759421]
 layout_mode = 0
-offset_left = 350.0
-offset_top = 705.0
-offset_right = 610.0
-offset_bottom = 735.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 232.0
+offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "RESOURCES"
 
 [node name="PlayerResources" parent="." unique_id=1228595725 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 350.0
-offset_top = 740.0
-offset_right = 500.0
-offset_bottom = 930.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = 48.0
+offset_right = 200.0
+offset_bottom = 260.0
 script = ExtResource("6")
-stack_display_gap = 3
+stack_display_gap = 2
+max_stack_display = 4
 allow_card_movement = false
-sensor_size = Vector2(150, 190)
+sensor_size = Vector2(168, 212)
 
 [node name="Outline" type="Panel" parent="PlayerResources" unique_id=1082147274]
 z_index = -1
 layout_mode = 0
-offset_right = 150.0
-offset_bottom = 190.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 176.0
+offset_bottom = 220.0
 mouse_filter = 2
 theme_type_variation = &"FieldPanel"
 
-[node name="PlayerDiscardLabel" type="Label" parent="." unique_id=823610497]
+[node name="PlayerGraveyard" parent="." unique_id=1552447312 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 1560.0
-offset_top = 705.0
-offset_right = 1820.0
-offset_bottom = 735.0
-theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
-theme_override_font_sizes/font_size = 20
-text = "DISCARD"
-
-[node name="PlayerDiscard" parent="." unique_id=1552447312 instance=ExtResource("5")]
-layout_mode = 0
-offset_left = 1560.0
-offset_top = 740.0
-offset_right = 1710.0
-offset_bottom = 930.0
-stack_display_gap = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -196.0
+offset_top = -224.0
+offset_right = -28.0
+offset_bottom = -12.0
+stack_display_gap = 2
+max_stack_display = 4
 allow_card_movement = false
 enable_drop_zone = false
 
+[node name="Outline" type="Panel" parent="PlayerGraveyard"]
+z_index = -1
+layout_mode = 0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 176.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_type_variation = &"FieldPanel"
+
 [node name="ComputerDeckLabel" type="Label" parent="." unique_id=751863016]
 layout_mode = 0
-offset_left = 1740.0
-offset_top = 105.0
-offset_right = 1880.0
-offset_bottom = 135.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -388.0
+offset_top = 8.0
+offset_right = -220.0
+offset_bottom = 32.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "DECK"
 
 [node name="ComputerDeck" parent="." unique_id=1864295068 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 1740.0
-offset_top = 140.0
-offset_right = 1890.0
-offset_bottom = 330.0
-stack_display_gap = 3
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -388.0
+offset_top = 40.0
+offset_right = -220.0
+offset_bottom = 252.0
+stack_display_gap = 2
+max_stack_display = 4
 card_face_up = false
 allow_card_movement = false
 enable_drop_zone = false
 
 [node name="ComputerHandLabel" type="Label" parent="." unique_id=1948178735]
 layout_mode = 0
-offset_left = 650.0
-offset_top = 95.0
-offset_right = 800.0
-offset_bottom = 125.0
+offset_left = 432.0
+offset_top = 8.0
+offset_right = 736.0
+offset_bottom = 32.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "HAND"
 
 [node name="ComputerHand" parent="." unique_id=1001272470 instance=ExtResource("4")]
 layout_mode = 0
-offset_left = 1110.0
-offset_top = 130.0
-offset_right = 1260.0
-offset_bottom = 320.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -32.0
+offset_top = 40.0
+offset_right = 136.0
+offset_bottom = 252.0
 script = ExtResource("10")
+hand_rotation_curve = SubResource("hand_rotation")
+hand_vertical_curve = SubResource("hand_height")
 allow_card_movement = false
-max_hand_spread = 650
+max_hand_spread = 1060
 card_face_up = false
 align_drop_zone_size_with_current_hand_size = false
 enable_drop_zone = false
 
 [node name="ComputerBoardLabel" type="Label" parent="." unique_id=1727703129]
 layout_mode = 0
-offset_left = 650.0
-offset_top = 295.0
-offset_right = 910.0
-offset_bottom = 325.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 264.0
+offset_top = -244.0
+offset_right = 576.0
+offset_bottom = -216.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
-text = "BATTLEFIELD"
+text = "CPU BATTLEFIELD"
 
 [node name="ComputerBoard" parent="." unique_id=1425252542 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 650.0
-offset_top = 330.0
-offset_right = 800.0
-offset_bottom = 520.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 272.0
+offset_top = -208.0
+offset_right = -432.0
+offset_bottom = 4.0
 script = ExtResource("6")
-stack_display_gap = 170
+stack_display_gap = 349
 layout = 3
+align_drop_zone_with_top_card = false
 allow_card_movement = false
-sensor_size = Vector2(700, 190)
+sensor_size = Vector2(1216, 212)
 
 [node name="Outline" type="Panel" parent="ComputerBoard" unique_id=747388367]
 z_index = -1
 layout_mode = 0
-offset_right = 700.0
-offset_bottom = 190.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
 mouse_filter = 2
 theme_type_variation = &"FieldPanel"
 
 [node name="ComputerResourcesLabel" type="Label" parent="." unique_id=1929424948]
 layout_mode = 0
-offset_left = 350.0
-offset_top = 105.0
-offset_right = 610.0
-offset_bottom = 135.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 24.0
+offset_top = -244.0
+offset_right = 232.0
+offset_bottom = -216.0
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "RESOURCES"
 
 [node name="ComputerResources" parent="." unique_id=1500178134 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 350.0
-offset_top = 140.0
-offset_right = 500.0
-offset_bottom = 330.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = -208.0
+offset_right = 200.0
+offset_bottom = 4.0
 script = ExtResource("6")
-stack_display_gap = 3
+stack_display_gap = 2
+max_stack_display = 4
 allow_card_movement = false
-sensor_size = Vector2(150, 190)
+sensor_size = Vector2(168, 212)
 
 [node name="Outline" type="Panel" parent="ComputerResources" unique_id=922005012]
 z_index = -1
 layout_mode = 0
-offset_right = 150.0
-offset_bottom = 190.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 176.0
+offset_bottom = 220.0
 mouse_filter = 2
 theme_type_variation = &"FieldPanel"
 
-[node name="ComputerDiscardLabel" type="Label" parent="." unique_id=585903086]
+[node name="ComputerGraveyard" parent="." unique_id=2074724372 instance=ExtResource("5")]
 layout_mode = 0
-offset_left = 1560.0
-offset_top = 105.0
-offset_right = 1820.0
-offset_bottom = 135.0
-theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
-theme_override_font_sizes/font_size = 20
-text = "DISCARD"
-
-[node name="ComputerDiscard" parent="." unique_id=2074724372 instance=ExtResource("5")]
-layout_mode = 0
-offset_left = 1560.0
-offset_top = 140.0
-offset_right = 1710.0
-offset_bottom = 330.0
-stack_display_gap = 3
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 40.0
+offset_right = -28.0
+offset_bottom = 252.0
+stack_display_gap = 2
+max_stack_display = 4
 allow_card_movement = false
 enable_drop_zone = false
+
+[node name="Outline" type="Panel" parent="ComputerGraveyard"]
+z_index = -1
+layout_mode = 0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 176.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_type_variation = &"FieldPanel"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=316323919]
 layer = 10
@@ -326,36 +424,137 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("11")
 
+[node name="ComputerStats" type="PanelContainer" parent="UI/HUD" unique_id=403151442]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 400.0
+offset_bottom = 192.0
+mouse_filter = 2
+theme_type_variation = &"StatPanel"
+
+[node name="Column" type="VBoxContainer" parent="UI/HUD/ComputerStats" unique_id=1914184844]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Identity" type="HBoxContainer" parent="UI/HUD/ComputerStats/Column" unique_id=221147518]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="ComputerAvatar" type="Button" parent="UI/HUD/ComputerStats/Column/Identity" unique_id=1918040259]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Target CPU with the selected spell or attacking unit."
+theme_type_variation = &"AvatarButton"
+disabled = true
+icon = ExtResource("14")
+expand_icon = true
+
+[node name="ComputerInfo" type="Label" parent="UI/HUD/ComputerStats/Column/Identity" unique_id=129982733]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "CPU
+Life 20
+Energy 0/0"
+
+[node name="ComputerLife" type="ProgressBar" parent="UI/HUD/ComputerStats/Column" unique_id=1172902183]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+
+[node name="ComputerCards" type="Label" parent="UI/HUD/ComputerStats/Column" unique_id=407475761]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="PlayerStats" type="PanelContainer" parent="UI/HUD" unique_id=1983553418]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -192.0
+offset_right = 400.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_type_variation = &"StatPanel"
+
+[node name="Column" type="VBoxContainer" parent="UI/HUD/PlayerStats" unique_id=1959757450]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Identity" type="HBoxContainer" parent="UI/HUD/PlayerStats/Column" unique_id=1611977447]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="PlayerAvatar" type="Button" parent="UI/HUD/PlayerStats/Column/Identity" unique_id=1998427434]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Your avatar. The CPU can target you with spells and direct attacks."
+theme_type_variation = &"AvatarButton"
+disabled = true
+icon = ExtResource("13")
+expand_icon = true
+
+[node name="PlayerInfo" type="Label" parent="UI/HUD/PlayerStats/Column/Identity" unique_id=250101561]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "YOU
+Life 20
+Energy 0/0"
+
+[node name="PlayerLife" type="ProgressBar" parent="UI/HUD/PlayerStats/Column" unique_id=294544548]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+
+[node name="PlayerCards" type="Label" parent="UI/HUD/PlayerStats/Column" unique_id=901514963]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
+theme_override_font_sizes/font_size = 24
+
 [node name="Actions" type="PanelContainer" parent="UI/HUD" unique_id=1414283139]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 36.0
-offset_right = 312.0
-offset_bottom = 916.0
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -216.0
+offset_right = -16.0
+offset_bottom = 268.0
 
 [node name="Column" type="VBoxContainer" parent="UI/HUD/Actions" unique_id=1018895875]
 layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Brand" type="Label" parent="UI/HUD/Actions/Column" unique_id=1309949857]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
-theme_override_font_sizes/font_size = 36
-text = "OpenTCG"
-
-[node name="MatchDifficulty" type="Label" parent="UI/HUD/Actions/Column" unique_id=169071821]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_constants/separation = 8
 
 [node name="TopSeparator" type="HSeparator" parent="UI/HUD/Actions/Column" unique_id=115113498]
 layout_mode = 2
 
 [node name="Status" type="Label" parent="UI/HUD/Actions/Column" unique_id=636840308]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 98)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 autowrap_mode = 2
 
 [node name="ActionTitle" type="Label" parent="UI/HUD/Actions/Column" unique_id=1196101428]
@@ -383,147 +582,140 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "End turn"
 
-[node name="Help" type="Label" parent="UI/HUD/Actions/Column" unique_id=1965346764]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
-theme_override_font_sizes/font_size = 24
-text = "Drag or select a card to play it.
-
-In combat, choose a ready unit and a target."
-autowrap_mode = 2
-
-[node name="Spacer" type="Control" parent="UI/HUD/Actions/Column" unique_id=330763843]
+[node name="HintPanel" type="ScrollContainer" parent="UI/HUD/Actions/Column" unique_id=1468518345]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_vertical = 3
-mouse_filter = 2
+horizontal_scroll_mode = 0
 
-[node name="SurrenderButton" type="Button" parent="UI/HUD/Actions/Column" unique_id=137152489]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_type_variation = &"DangerButton"
-text = "Surrender"
-
-[node name="ComputerStats" type="PanelContainer" parent="UI/HUD" unique_id=403151442]
-layout_mode = 0
-offset_left = 350.0
-offset_top = 330.0
-offset_right = 620.0
-offset_bottom = 484.0
-mouse_filter = 2
-theme_type_variation = &"StatPanel"
-
-[node name="Column" type="VBoxContainer" parent="UI/HUD/ComputerStats" unique_id=1914184844]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Identity" type="HBoxContainer" parent="UI/HUD/ComputerStats/Column" unique_id=221147518]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="ComputerAvatar" type="Button" parent="UI/HUD/ComputerStats/Column/Identity" unique_id=1918040259]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_vertical = 4
-tooltip_text = "Target CPU with the selected spell or attacking unit."
-theme_type_variation = &"AvatarButton"
-disabled = true
-icon = ExtResource("14")
-expand_icon = true
-
-[node name="ComputerInfo" type="Label" parent="UI/HUD/ComputerStats/Column/Identity" unique_id=129982733]
+[node name="Hint" type="Label" parent="UI/HUD/Actions/Column/HintPanel" unique_id=1552952804]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "CPU
-Life 20
-Energy 0/0"
-
-[node name="ComputerLife" type="ProgressBar" parent="UI/HUD/ComputerStats/Column" unique_id=1172902183]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-mouse_filter = 2
-show_percentage = false
-
-[node name="ComputerCards" type="Label" parent="UI/HUD/ComputerStats/Column" unique_id=407475761]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
-
-[node name="PlayerStats" type="PanelContainer" parent="UI/HUD" unique_id=1983553418]
-layout_mode = 0
-offset_left = 350.0
-offset_top = 525.0
-offset_right = 620.0
-offset_bottom = 679.0
-mouse_filter = 2
-theme_type_variation = &"StatPanel"
-
-[node name="Column" type="VBoxContainer" parent="UI/HUD/PlayerStats" unique_id=1959757450]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Identity" type="HBoxContainer" parent="UI/HUD/PlayerStats/Column" unique_id=1611977447]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="PlayerAvatar" type="Button" parent="UI/HUD/PlayerStats/Column/Identity" unique_id=1998427434]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_vertical = 4
-tooltip_text = "Your avatar. The CPU can target you with spells and direct attacks."
-theme_type_variation = &"AvatarButton"
-disabled = true
-icon = ExtResource("13")
-expand_icon = true
-
-[node name="PlayerInfo" type="Label" parent="UI/HUD/PlayerStats/Column/Identity" unique_id=250101561]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "YOU
-Life 20
-Energy 0/0"
-
-[node name="PlayerLife" type="ProgressBar" parent="UI/HUD/PlayerStats/Column" unique_id=294544548]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-mouse_filter = 2
-show_percentage = false
-
-[node name="PlayerCards" type="Label" parent="UI/HUD/PlayerStats/Column" unique_id=901514963]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
-theme_override_font_sizes/font_size = 20
-
-[node name="HintPanel" type="PanelContainer" parent="UI/HUD" unique_id=1468518345]
-layout_mode = 0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -88.0
-offset_right = -32.0
-offset_bottom = -16.0
-mouse_filter = 2
-
-[node name="Hint" type="Label" parent="UI/HUD/HintPanel" unique_id=1552952804]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
 autowrap_mode = 2
+
+[node name="ComputerGraveyardLabel" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 8.0
+offset_right = -28.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+text = "GRAVEYARD · 0"
+
+[node name="ComputerGraveyardButton" type="Button" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -204.0
+offset_top = 32.0
+offset_right = -20.0
+offset_bottom = 260.0
+mouse_default_cursor_shape = 2
+tooltip_text = "View the CPU graveyard."
+theme_override_styles/normal = SubResource("graveyard_button")
+theme_override_styles/hover = SubResource("graveyard_hover")
+theme_override_styles/pressed = SubResource("graveyard_hover")
+
+[node name="PlayerGraveyardLabel" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -196.0
+offset_top = -252.0
+offset_right = -28.0
+offset_bottom = -228.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+text = "GRAVEYARD · 0"
+
+[node name="PlayerGraveyardButton" type="Button" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -204.0
+offset_top = -232.0
+offset_right = -20.0
+offset_bottom = -4.0
+mouse_default_cursor_shape = 2
+tooltip_text = "View your graveyard."
+theme_override_styles/normal = SubResource("graveyard_button")
+theme_override_styles/hover = SubResource("graveyard_hover")
+theme_override_styles/pressed = SubResource("graveyard_hover")
+
+[node name="GraveyardPanel" type="PanelContainer" parent="UI/HUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -360.0
+offset_right = 500.0
+offset_bottom = 360.0
+
+[node name="Column" type="VBoxContainer" parent="UI/HUD/GraveyardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="UI/HUD/GraveyardPanel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="GraveyardTitle" type="Label" parent="UI/HUD/GraveyardPanel/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+
+[node name="CloseGraveyard" type="Button" parent="UI/HUD/GraveyardPanel/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Close"
+
+[node name="Description" type="Label" parent="UI/HUD/GraveyardPanel/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
+text = "Resolved spells, destroyed units and cards discarded from a full hand."
+autowrap_mode = 3
+
+[node name="GraveyardList" type="ItemList" parent="UI/HUD/GraveyardPanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+texture_filter = 1
+theme_override_constants/v_separation = 16
+theme_override_constants/icon_margin = 16
+fixed_icon_size = Vector2i(64, 64)
+
+[node name="GraveyardEmpty" type="Label" parent="UI/HUD/GraveyardPanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+text = "This graveyard is empty."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="UI/HUD/GraveyardPanel/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
+text = "Most recent first. Select a card to read its details."
 
 [node name="CardDetails" type="PanelContainer" parent="UI/HUD" unique_id=736227520]
 unique_name_in_owner = true
@@ -532,10 +724,10 @@ layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -372.0
-offset_top = 108.0
-offset_right = -32.0
-offset_bottom = -128.0
+offset_left = -352.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
 
 [node name="Column" type="VBoxContainer" parent="UI/HUD/CardDetails" unique_id=481267197]
 layout_mode = 2
@@ -550,13 +742,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 autowrap_mode = 3
-
-[node name="CloseDetails" type="Button" parent="UI/HUD/CardDetails/Column/Header" unique_id=455270330]
-layout_mode = 2
-size_flags_vertical = 0
-tooltip_text = "Close card details"
-focus_mode = 0
-text = "×"
 
 [node name="Identity" type="HBoxContainer" parent="UI/HUD/CardDetails/Column" unique_id=1382886096]
 layout_mode = 2
@@ -823,15 +1008,150 @@ text = "Return to menu"
 unique_name_in_owner = true
 visible = false
 
+[node name="PauseMenu" type="Control" parent="UI"]
+unique_name_in_owner = true
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("11")
+
+[node name="Backdrop" type="ColorRect" parent="UI/PauseMenu"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.02, 0.05, 0.88)
+
+[node name="Center" type="CenterContainer" parent="UI/PauseMenu"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/PauseMenu/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="UI/PauseMenu/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Brand" type="Label" parent="UI/PauseMenu/Center/Panel/Column" unique_id=1309949857]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.69, 0.94, 1)
+theme_override_font_sizes/font_size = 48
+text = "Match menu"
+
+[node name="MatchDifficulty" type="Label" parent="UI/PauseMenu/Center/Panel/Column" unique_id=169071821]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="Description" type="Label" parent="UI/PauseMenu/Center/Panel/Column"]
+layout_mode = 2
+text = "Resume the match or concede."
+
+[node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/Panel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Resume"
+shortcut = SubResource("resume_shortcut")
+
+[node name="SurrenderButton" type="Button" parent="UI/PauseMenu/Center/Panel/Column" unique_id=137152489]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "Surrender"
+
+[node name="EndTurnConfirmation" type="Control" parent="UI"]
+unique_name_in_owner = true
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("11")
+
+[node name="Backdrop" type="ColorRect" parent="UI/EndTurnConfirmation"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.02, 0.05, 0.7)
+
+[node name="Center" type="CenterContainer" parent="UI/EndTurnConfirmation"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/EndTurnConfirmation/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="UI/EndTurnConfirmation/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Unused attacks"
+
+[node name="Message" type="Label" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+layout_mode = 2
+text = "You still have units that can attack.\nEnd your turn anyway?"
+
+[node name="DontAskAgain" type="CheckBox" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Don't ask again"
+
+[node name="Buttons" type="HBoxContainer" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CancelEndTurn" type="Button" parent="UI/EndTurnConfirmation/Center/Panel/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "No"
+shortcut = SubResource("resume_shortcut")
+
+[node name="ConfirmEndTurn" type="Button" parent="UI/EndTurnConfirmation/Center/Panel/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Yes"
+
+[connection signal="pressed" from="UI/EndTurnConfirmation/Center/Panel/Column/Buttons/CancelEndTurn" to="." method="_close_end_turn_confirmation"]
+[connection signal="pressed" from="UI/EndTurnConfirmation/Center/Panel/Column/Buttons/ConfirmEndTurn" to="." method="_on_end_turn_confirmed"]
 [connection signal="pressed" from="UI/HUD/Actions/Column/PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="UI/HUD/Actions/Column/AdvanceButton" to="." method="_on_advance_pressed"]
 [connection signal="pressed" from="UI/HUD/Actions/Column/EndTurnButton" to="." method="_on_end_turn_pressed"]
-[connection signal="pressed" from="UI/HUD/Actions/Column/SurrenderButton" to="." method="_on_surrender_pressed"]
+[connection signal="pressed" from="UI/PauseMenu/Center/Panel/Column/SurrenderButton" to="." method="_on_surrender_pressed"]
 [connection signal="pressed" from="UI/HUD/ComputerStats/Column/Identity/ComputerAvatar" to="." method="_on_computer_avatar_pressed"]
-[connection signal="pressed" from="UI/HUD/CardDetails/Column/Header/CloseDetails" to="." method="_close_card_details"]
 [connection signal="item_selected" from="UI/MainMenu/Center/Panel/Column/Difficulty" to="." method="_on_difficulty_selected"]
 [connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/NewGameButton" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/ManageDecksButton" to="." method="_on_manage_decks_pressed"]
 [connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/QuitButton" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/RestartButton" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/MenuButton" to="." method="_show_menu"]
+
+[connection signal="pressed" from="UI/HUD/PlayerGraveyardButton" to="." method="_open_graveyard" binds=[0]]
+[connection signal="pressed" from="UI/HUD/ComputerGraveyardButton" to="." method="_open_graveyard" binds=[1]]
+[connection signal="pressed" from="UI/HUD/GraveyardPanel/Column/Header/CloseGraveyard" to="." method="_close_graveyard"]
+[connection signal="item_selected" from="UI/HUD/GraveyardPanel/Column/GraveyardList" to="." method="_on_graveyard_card_selected"]
+
+[connection signal="pressed" from="UI/PauseMenu/Center/Panel/Column/ResumeButton" to="." method="_close_pause_menu"]

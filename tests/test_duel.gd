@@ -47,6 +47,7 @@ func test_rules() -> bool:
 	var resource := put(rules, 0, "resource", "hand")
 	check(not rules.apply_action(0, {"type": "play", "card": resource, "target": -1}).is_empty(), "resource legal")
 	check(rules.state.players[0].energy == 1, "resource gives immediate energy")
+	check(rules.state.players[0].resources.has(resource) and not rules.state.players[0].discard.has(resource), "active resources stay out of the graveyard")
 	resource = put(rules, 0, "resource", "hand")
 	check(rules.apply_action(0, {"type": "play", "card": resource, "target": -1}).is_empty(), "one resource per turn")
 	var soldier := put(rules, 0, "soldier", "hand")
@@ -54,6 +55,7 @@ func test_rules() -> bool:
 	rules.state.players[0].energy = 5
 	rules.apply_action(0, {"type": "play", "card": soldier, "target": -1})
 	check(not rules.state.cards[soldier].ready, "summoning sickness")
+	check(rules.state.players[0].board.has(soldier) and not rules.state.players[0].discard.has(soldier), "living units stay on the battlefield")
 	var defender := put(rules, 1, "soldier", "board")
 	rules.state.phase = "combat"
 	rules.state.cards[soldier].ready = true
@@ -71,12 +73,21 @@ func test_rules() -> bool:
 	rules.state.players[1].life = 3
 	rules.apply_action(0, {"type": "play", "card": bolt, "target": -1})
 	check(rules.state.winner == 0, "lethal spell")
+	check(rules.state.players[0].discard.has(bolt), "resolved spell enters its owner's graveyard")
+	rules = fresh()
+	bolt = put(rules, 0, "bolt", "hand")
+	defender = put(rules, 1, "soldier", "board")
+	rules.state.players[0].energy = 2
+	rules.apply_action(0, {"type": "play", "card": bolt, "target": defender})
+	check(rules.state.players[0].discard.has(bolt) and rules.state.players[1].discard.has(defender), "spell and destroyed target enter their respective graveyards")
 	rules = fresh()
 	while rules.state.players[1].hand.size() < 10:
 		put(rules, 1, "resource" if rules.state.players[1].hand.size() < 8 else "soldier", "hand")
 	var remaining: int = rules.state.players[1].deck.size()
+	var overflow: int = rules.state.players[1].deck.back()
 	rules.apply_action(0, {"type": "end"})
 	check(rules.state.players[1].hand.size() == 10 and rules.state.players[1].deck.size() == remaining - 1, "overdraw discarded")
+	check(rules.state.players[1].discard.has(overflow), "overdraw enters the graveyard")
 	for id in rules.state.players[0].deck.duplicate():
 		rules.state.players[0].deck.erase(id)
 		rules.state.players[0].discard.append(id)

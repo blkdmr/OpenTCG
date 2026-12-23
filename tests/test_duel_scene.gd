@@ -26,6 +26,10 @@ func _run() -> void:
 	check(main.views.size() == 40, "40 visual cards")
 	check(main.turn_manager.rules.state.players[0].hand.size() == 6, "first turn draw visible")
 	check(main.get_node("%ComputerAvatar").disabled, "CPU avatar needs a selected legal card")
+	check(main.get_node("%AdvanceButton").disabled, "combat is disabled without ready units")
+	for id in main.turn_manager.rules.state.players[0].hand:
+		var data: Dictionary = main.turn_manager.rules.state.cards[id]
+		check(main.views[id].get_node("%UnavailableOverlay").visible == (data.cost > 0), "opening hand dims only unaffordable cards")
 	check(main.get_node("%PlayerAvatar").disabled, "own avatar cannot be targeted by friendly damage")
 	for prefix in ["Player", "Computer"]:
 		check(main.get_node("%" + prefix + "Info").text.contains("Life 20\nEnergy 0/0"), "avatar panel shows initial life and energy")
@@ -53,6 +57,19 @@ func _run() -> void:
 		check(main.get_node("%DetailEffect").text == data.effect_text, "long effect remains complete")
 		var scroll: ScrollContainer = main.get_node("%DetailScroll")
 		check(scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page, "long descriptions can scroll")
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		wheel.pressed = true
+		if DisplayServer.get_name() == "headless":
+			unit._on_gui_input(wheel)
+		else:
+			wheel.position = unit.get_global_rect().get_center()
+			wheel.global_position = wheel.position
+			root.push_input(wheel, true)
+			wheel.pressed = false
+			root.push_input(wheel, true)
+			await process_frame
+		check(scroll.scroll_vertical > 0, "card details scroll while the pointer stays on the card")
 		check(main.get_viewport_rect().encloses(main.get_node("%CardDetails").get_global_rect()), "inspector stays inside viewport")
 		data.effect_text = effect
 		data.health -= 1
@@ -69,9 +86,27 @@ func _run() -> void:
 		hidden.mouse_entered.emit()
 		check(not main.get_node("%CardDetails").visible and main.inspected == -1, "hover never reveals an enemy hand")
 		main.show_card_details(unit)
-		main.get_node("UI/HUD/CardDetails/Column/Header/CloseDetails").pressed.emit()
+		if DisplayServer.get_name() == "headless":
+			unit.mouse_exited.emit()
+		else:
+			await motion(Vector2.ZERO)
 		main._render()
-		check(not main.get_node("%CardDetails").visible, "closed inspector stays closed on refresh")
+		check(not main.get_node("%CardDetails").visible, "leaving the card closes the inspector without a close button")
+	check(not main.get_node("%SurrenderButton").is_visible_in_tree(), "surrender is hidden during normal play")
+	var previous_focus: Control = root.gui_get_focus_owner()
+	await key(KEY_ESCAPE)
+	check(main.get_node("%PauseMenu").visible and paused, "Escape opens a dedicated pause menu")
+	check(root.gui_get_focus_owner() == main.get_node("%ResumeButton"), "pause menu starts on resume")
+	var paused_state := var_to_str(main.turn_manager.rules.state.players)
+	main._on_end_turn_pressed()
+	check(paused_state == var_to_str(main.turn_manager.rules.state.players), "pause blocks match actions")
+	await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == main.get_node("%SurrenderButton"), "pause menu reaches surrender")
+	await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == main.get_node("%ResumeButton"), "pause menu keeps keyboard focus inside")
+	await key(KEY_ESCAPE)
+	check(not main.get_node("%PauseMenu").visible and not paused, "Escape resumes the match")
+	check(root.gui_get_focus_owner() == previous_focus, "resume restores the previous game control")
 	var resource: Card
 	for id in main.turn_manager.rules.state.players[0].hand:
 		if main.turn_manager.rules.state.cards[id].type == "resource":
@@ -106,13 +141,20 @@ func _run() -> void:
 	main._on_end_turn_pressed()
 	await create_timer(2.0).timeout
 	check(main.turn_manager.rules.state.active_player == 0, "computer finishes its turn")
-	check(main.get_node("%AdvanceButton").disabled == false, "human controls restored")
+	check(not main.get_node("%EndTurnButton").disabled, "human controls restored")
+	check(main.get_node("%AdvanceButton").disabled, "empty battlefield keeps combat disabled after AI turn")
 	check(root.gui_get_focus_owner() != null, "keyboard focus restored after AI turn")
 	main.computer_delay = 0.2
 	main._on_end_turn_pressed()
+	await key(KEY_ESCAPE)
+	check(paused and main.get_node("%SurrenderButton").is_visible_in_tree(), "pause menu offers surrender during the AI turn")
+	var frozen := var_to_str(main.turn_manager.rules.state.players)
+	await create_timer(0.3).timeout
+	check(frozen == var_to_str(main.turn_manager.rules.state.players), "pause freezes pending AI decisions")
 	main.get_node("%SurrenderButton").pressed.emit()
 	await process_frame
 	check(main.turn_manager.rules.state.winner == 1, "surrender works during AI turn")
+	check(not paused and not main.get_node("%PauseMenu").visible, "surrender exits the pause menu")
 	check(main.get_node("%ResultScreen").visible and main.get_node("%ResultTitle").text == "Defeat", "surrender shows defeat screen")
 	check(main.get_node("%ResultMessage").text.begins_with("You surrendered"), "concession explained")
 	check(root.gui_get_focus_owner() == main.get_node("%RestartButton"), "result has keyboard focus")
@@ -171,6 +213,130 @@ func _run() -> void:
 	check(combat_state.players[1].life == 20 - combat_state.cards[fighters[0]].attack, "avatar activation resolves direct attack")
 	check(main.get_node("%ComputerLife").value == combat_state.players[1].life, "avatar life bar follows damage")
 	check(avatar.disabled and main.selected == -1, "resolved attack clears avatar targeting")
+	check(main.views[fighters[0]].get_node("%UnavailableOverlay").visible, "attacking dims the exhausted unit")
+	check(main.get_node("%AdvanceButton").disabled, "using the last attack disables the combat button")
+	# Both graveyards are public, inspectable and updated as actions resolve.
+	if DisplayServer.get_name() == "headless":
+		main.get_node("%PlayerGraveyardButton").pressed.emit()
+	else:
+		var graveyard_button: Button = main.get_node("%PlayerGraveyardButton")
+		await motion(graveyard_button.get_global_rect().get_center())
+		await button(graveyard_button.get_global_rect().get_center(), true)
+		await button(graveyard_button.get_global_rect().get_center(), false)
+	check(main.get_node("%GraveyardPanel").visible and main.get_node("%GraveyardEmpty").visible, "empty graveyard can be opened")
+	check(root.gui_get_focus_owner() == main.get_node("%CloseGraveyard"), "empty graveyard gives focus to close")
+	main.get_node("%CloseGraveyard").pressed.emit()
+	check(root.gui_get_focus_owner() == main.get_node("%PlayerGraveyardButton"), "closing restores graveyard button focus")
+	if DisplayServer.get_name() == "headless":
+		main.get_node("%ComputerGraveyardButton").pressed.emit()
+	else:
+		var pile: Button = main.get_node("%ComputerGraveyardButton")
+		await motion(pile.get_global_rect().get_center())
+		await button(pile.get_global_rect().get_center(), true)
+		await button(pile.get_global_rect().get_center(), false)
+	var graveyard_list: ItemList = main.get_node("%GraveyardList")
+	check(graveyard_list.item_count == 1 and graveyard_list.get_item_metadata(0) == fighters[1], "CPU graveyard lists the destroyed unit")
+	check(main.inspected == fighters[1] and main.get_node("%CardDetails").visible, "graveyard selection opens card details")
+	check(not main.views[fighters[1]].can_be_interacted_with, "graveyard cards cannot be played or attacked")
+	var graveyard_spell := -1
+	for id in combat_state.cards:
+		if combat_state.cards[id].owner == 0 and combat_state.cards[id].type == "spell":
+			graveyard_spell = id
+			break
+	for zone in ["deck", "hand", "board", "resources", "discard"]:
+		combat_state.players[0][zone].erase(graveyard_spell)
+	combat_state.players[0].hand.append(graveyard_spell)
+	combat_state.players[0].energy = 10
+	combat_state.phase = "main"
+	main._render()
+	main.get_node("%PlayerGraveyardButton").pressed.emit()
+	main.turn_manager.submit(0, {"type": "play", "card": graveyard_spell, "target": -1})
+	await process_frame
+	check(graveyard_list.item_count == 1 and graveyard_list.get_item_metadata(0) == graveyard_spell, "open graveyard updates after a spell resolves")
+	check(main.views[graveyard_spell].card_container == main.get_node("PlayerGraveyard"), "resolved spell view belongs to the graveyard")
+	check(main.get_node("%PlayerGraveyardLabel").text == "GRAVEYARD · 1", "graveyard counter updates")
+	check(main.views[graveyard_spell].is_visible_in_tree() and main.views[graveyard_spell].show_front, "resolved spell remains visible in the physical graveyard pile")
+	graveyard_list.select(0)
+	graveyard_list.item_selected.emit(0)
+	check(main.inspected == graveyard_spell, "resolved spell can be inspected")
+	check(combat_state.players[0].board.has(fighters[0]), "attacking units stay on the battlefield")
+	combat_state.players[1].discard.erase(fighters[1])
+	combat_state.players[1].board.append(fighters[1])
+	combat_state.cards[fighters[0]].ready = true
+	combat_state.phase = "combat"
+	main.turn_manager.submit(0, {"type": "attack", "card": fighters[0], "target": fighters[1]})
+	await process_frame
+	check(graveyard_list.item_count == 2 and graveyard_list.get_item_metadata(0) == fighters[0], "destroyed unit appears first in its owner's graveyard")
+	check(graveyard_list.get_item_metadata(graveyard_list.get_selected_items()[0]) == graveyard_spell, "live refresh preserves selected card")
+	check(main.views[fighters[0]].card_container == main.get_node("PlayerGraveyard"), "destroyed unit view moves to graveyard")
+	await key(KEY_ESCAPE)
+	check(not main.get_node("%GraveyardPanel").visible, "cancel closes the graveyard")
+	main.get_node("%ComputerGraveyardButton").pressed.emit()
+	main._on_surrender_pressed()
+	check(not main.get_node("%GraveyardPanel").visible, "match end closes graveyard browser")
+	main._on_new_game_pressed()
+	main.get_node("%PlayerGraveyardButton").pressed.emit()
+	check(graveyard_list.item_count == 0 and main.get_node("%GraveyardEmpty").visible, "new match clears graveyard list")
+	main.get_node("%CloseGraveyard").pressed.emit()
+	# Warn before ending either phase while an attack is still available.
+	var warning_state: MatchState = main.turn_manager.rules.state
+	var ready_unit := -1
+	for id in warning_state.cards:
+		if warning_state.cards[id].owner == 0 and warning_state.cards[id].type == "unit":
+			ready_unit = id
+			break
+	for zone in ["deck", "hand"]:
+		warning_state.players[0][zone].erase(ready_unit)
+	warning_state.players[0].board.append(ready_unit)
+	main._render()
+	check(main.views[ready_unit].get_node("%UnavailableOverlay").visible, "newly summoned unit is dimmed")
+	check(main.get_node("%AdvanceButton").disabled, "unready units do not enable combat")
+	main._on_advance_pressed()
+	check(warning_state.phase == "main", "combat cannot start without a ready unit")
+	warning_state.cards[ready_unit].ready = true
+	main._render()
+	check(not main.views[ready_unit].get_node("%UnavailableOverlay").visible, "ready unit has no dark overlay")
+	check(not main.get_node("%AdvanceButton").disabled, "ready unit enables combat")
+	check(not main.skip_attack_warning and not main.get_node("%DontAskAgain").button_pressed, "attack warning is enabled by default")
+	main._on_end_turn_pressed()
+	check(main.get_node("%EndTurnConfirmation").visible and paused and warning_state.turn == 1, "main phase end waits for confirmation")
+	check(root.gui_get_focus_owner() == main.get_node("%CancelEndTurn"), "warning focuses No by default")
+	await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == main.get_node("%ConfirmEndTurn"), "keyboard reaches Yes")
+	await key(KEY_TAB)
+	check(root.gui_get_focus_owner() == main.get_node("%DontAskAgain"), "warning keeps keyboard focus inside")
+	main._perform({"type": "advance"})
+	check(warning_state.phase == "main", "warning blocks underlying match actions")
+	await key(KEY_ESCAPE)
+	check(not main.get_node("%EndTurnConfirmation").visible and not paused and warning_state.turn == 1, "Escape cancels ending the turn")
+	main._on_end_turn_pressed()
+	main.get_node("%CancelEndTurn").pressed.emit()
+	check(warning_state.active_player == 0 and not paused, "No keeps the current turn")
+	main._on_advance_pressed()
+	await process_frame
+	check(warning_state.phase == "combat", "ready units allow entering combat")
+	main._on_advance_pressed()
+	check(main.get_node("%EndTurnConfirmation").visible, "End combat also warns about unused attacks")
+	main.get_node("%ConfirmEndTurn").pressed.emit()
+	check(warning_state.active_player == 1 and not paused, "Yes ends the turn")
+	check(not main.skip_attack_warning, "confirmation keeps future warnings enabled by default")
+	main._on_new_game_pressed()
+	warning_state = main.turn_manager.rules.state
+	for zone in ["deck", "hand"]:
+		warning_state.players[0][zone].erase(ready_unit)
+	warning_state.players[0].board.append(ready_unit)
+	warning_state.cards[ready_unit].ready = true
+	main._render()
+	main._on_end_turn_pressed()
+	main.get_node("%DontAskAgain").button_pressed = true
+	main.get_node("%CancelEndTurn").pressed.emit()
+	check(main.skip_attack_warning, "checkbox remembers the choice even when declining to pass")
+	main._on_end_turn_pressed()
+	check(warning_state.active_player == 1 and not main.get_node("%EndTurnConfirmation").visible, "remembered preference skips the warning")
+	main._on_new_game_pressed()
+	check(main.skip_attack_warning, "warning preference persists across matches in this session")
+	main.skip_attack_warning = false
+	main.get_node("%DontAskAgain").button_pressed = false
 	# Resolve lethal spells through the real rules for both possible winners.
 	for winner in range(2):
 		main._on_new_game_pressed()
@@ -192,9 +358,11 @@ func _run() -> void:
 			main._render()
 			main.select_card(main.views[bolt])
 			check(avatar.disabled, "unaffordable spell cannot target avatar")
+			check(main.views[bolt].get_node("%UnavailableOverlay").visible, "unaffordable spell is dimmed")
 			state.players[0].energy = 10
 			main._render()
 			check(not avatar.disabled, "affordable spell enables avatar target")
+			check(not main.views[bolt].get_node("%UnavailableOverlay").visible, "gaining energy clears the cost overlay")
 			if DisplayServer.get_name() == "headless":
 				avatar.pressed.emit()
 			else:
@@ -236,4 +404,15 @@ func button(point: Vector2, pressed: bool) -> void:
 	event.pressed = pressed
 	root.push_input(event, true)
 	await process_frame
+	await process_frame
+
+func key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event, true)
+	await process_frame
+	event = InputEventKey.new()
+	event.keycode = code
+	root.push_input(event, true)
 	await process_frame

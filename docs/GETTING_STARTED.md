@@ -29,7 +29,7 @@ These types and effects belong to the example in `game/match/match_rules.gd`. Fo
 
 Put artwork in `assets/cards/` and set each definition's `front_image` to the corresponding filename. The front and back templates use the SVG files in `assets/src/`, cropped with `AtlasTexture` resources so the original square canvases remain editable. Illustrations are displayed separately inside the front frame. The guardian uses `../src/guardian.svg`; the other supplied French-card illustrations have no gameplay meaning in the duel.
 
-Open `game/cards/battle_card.tscn` to change the card layout. Its script forwards selections to the board. The board's `_render()` in `game/board/main.gd` fills the name and cost at the top, attack at bottom left and current life at bottom right. Hovering a face-up card opens the right-hand inspector with its full text and current stats. The inspector stays open so long descriptions can be scrolled; hover another card to switch or use its close button.
+Open `game/cards/battle_card.tscn` to change the card layout. Its script forwards selections to the board. The board's `_render()` in `game/board/main.gd` fills the name and cost at the top, attack at bottom left and current life at bottom right. Hovering a face-up card opens the right-hand inspector with its full text and current stats. The inspector closes when the pointer leaves the card; use the mouse wheel while hovering the card to scroll long descriptions.
 
 Open `game/cards/card_factory.tscn` to change:
 

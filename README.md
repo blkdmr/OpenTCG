@@ -11,7 +11,7 @@ An open-source framework for building 2D card games with **Godot 4.7+**, release
 1. Clone this repository or extract `OpenTCG-source.zip`.
 2. Import `project.godot` in **Godot 4.7+**, standard GDScript edition.
 3. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
-4. Choose **Easy**, **Normal** or **Hard** in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. **Surrender** ends the match; the result screen lets you play again or return to the menu.
+4. Choose **Easy**, **Normal** or **Hard** in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. Press **Escape** to pause and choose **Resume** or **Surrender**; the result screen lets you play again or return to the menu.
 5. Edit a definition in `data/cards/` and run again to see the change.
 
 OpenTCG provides reusable card components and one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.

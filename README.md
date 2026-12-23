@@ -4,7 +4,7 @@
 
 An open-source framework for building 2D card games with **Godot 4.7+**, released under the **MIT license**. Start with a playable duel, a deck editor and a complete pixel art interface, then make the cards, rules and presentation your own. GDScript only, with no third-party dependencies.
 
-**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/card-game-template/)
+**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/)
 
 ![The included turn-based card duel](docs/screenshots/duel.png)
 

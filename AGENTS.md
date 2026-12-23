@@ -143,7 +143,7 @@ func _ready():
 
 Full procedure in `scripts/README.md`.
 
-1. Run `python3 scripts/package-itch.py` to build `release/OpenTCG-source.zip`.
+1. Run `python3 scripts/package-itch.py` to build `release/OpenTCG.zip`.
 2. Extract into a fresh directory, import in Godot and run the main scene and both tests.
 3. Keep the original root and `core/LICENSE` notices and artwork credits.
 4. Follow `release/README.md` for distribution; packaging does not publish anything.

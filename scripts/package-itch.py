@@ -9,16 +9,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 release = ROOT / "release"
 release.mkdir(exist_ok=True)
-archive = release / "OpenTCG-source.zip"
+archive = release / "OpenTCG.zip"
 files = [ROOT / name for name in (
-    "project.godot", "export_presets.cfg",
-    "README.md", "LICENSE.md", ".gitignore", ".gitattributes",
-    ".github/workflows/pages.yml",
-    "release/.gdignore", "release/README.md", "release/itch-page.md", "release/VALIDATION.md",
-    "release/cover.svg", "release/cover.png",
-    "site/.gdignore", "site/README.md", "site/index.html", "site/style.css", "site/favicon.svg",
+    "project.godot", "README.md", "LICENSE.md",
 )]
-for directory in ("core", "game", "data", "assets", "docs", "tests", "scripts"):
+for directory in ("core", "game", "data", "assets"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:

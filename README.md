@@ -2,7 +2,7 @@
 
 OpenTCG is a free, MIT-licensed, open-source Trading Card Game (TCG) and Collectible Card
 Game (CCG) framework for Godot 4. It provides a playable card battle system, deck builder,
-AI opponents, customizable game rules, and reusable card interactions.
+AI opponents, friendly one-on-one multiplayer, customizable game rules, and reusable card interactions.
 
 <img src="assets/logo.png" alt="OpenTCG pixel art logo" width="128">
 
@@ -90,11 +90,47 @@ res://
 
 Start with [the customization walkthrough](docs/GETTING_STARTED.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
 
-The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Multiplayer, campaign progression and a generic card-effect system are not included.
+The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Campaign progression and a generic card-effect system are not included.
+
+## Play online
+
+The multiplayer implementation is included, but cloud play requires your own GD-Sync project configuration. Simulations and separate processes using the real SDK's local transport have been verified; cloud relay and Windows/Linux matches across different networks still require validation. See the [implementation status](docs/MULTIPLAYER.md) and [remaining acceptance work](docs/MULTIPLAYER_ROADMAP.md).
+
+### Configure GD-Sync
+
+1. Create or sign in to a [GD-Sync account](https://www.gd-sync.com/) and generate a public/private client key pair in **API Keys**, as described in the [official configuration guide](https://www.gd-sync.com/docs/getting-started). Use the same GD-Sync project and key pair for both participants.
+2. The SDK is already included in `addons/GD-Sync/`. Keep its Godot editor plugin **disabled**: OpenTCG initializes it only when connecting online.
+3. Copy [game/multiplayer/gdsync_keys.example.cfg](game/multiplayer/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and replace the empty values with your project's client keys:
+
+   ```ini
+   [keys]
+   publicKey="YOUR_PROJECT_PUBLIC_KEY"
+   privateKey="YOUR_PROJECT_PRIVATE_KEY"
+   ```
+
+   Alternatively, set `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` in the environment of the running Godot editor or game.
+4. Run both instances with matching game versions, card definitions and match settings. Native exports include `keys.cfg` when it is present at export time; source archives exclude it, so each source checkout needs its own configuration.
+
+The real key file is ignored by Git. Keep keys out of `project.godot`, logs, commits and source archives. Without configuration, the lobby reports **Online play is not configured in this build**. Playing against AI requires no account, keys or network connection.
+
+### Create or join a match
+
+Choose **Play online**, create a room and share its eight-character code. Your friend joins with that code, both players select their decks and confirm Ready, then the creator starts. Online menus block local input without stopping the opponent. A lost connection interrupts the match; there is no reconnection or host migration.
+
+### Verify cloud play
+
+After configuring the keys, run the real SDK tests through the cloud service from the repository root:
+
+```bash
+python3 scripts/test-gdsync.py --godot godot --cloud
+```
+
+Use the path to your Godot executable if it is not on `PATH`. Running without `--cloud` tests the SDK's local transport only. Before release, also test two exported builds on different networks, including a Windows/Linux pair, confirm disconnection behavior, and check the actual free quota and relay traffic in the GD-Sync dashboard. See [testing](docs/TESTING.md) and [dependency configuration](docs/DEPENDENCIES.md) for details.
 
 ## License and credits
 
-- **Code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
+- **Framework code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
+- **Online dependency:** GD-Sync 1.0.2 retains its [own license](addons/GD-Sync/LICENSE). See [configuration and dependency details](docs/DEPENDENCIES.md); the project owner is responsible for reviewing distribution terms before release.
 - **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved.
 - **Original playing-card artwork:** [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
 - **Font:** [BoldPixels Font by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The font retains its own license.

@@ -1,6 +1,8 @@
 # OpenTCG example game
 
-Run `res://game/board/main.tscn` (F5). Choose **Easy**, **Normal** or **Hard** in the opening menu, then press **Start match**. **Quit game** closes the game. The demo uses a reproducible Inspector `match_seed`; change it for a different opening.
+Run `res://game/board/main.tscn` (F5). Choose **Easy**, **Normal** or **Hard** in the opening menu, then press **Start match**. **Quit game** closes the game. AI matches use a fresh random seed by default; set a nonzero Inspector `match_seed` to reproduce a deal and opening roll.
+
+Before offline and online matches, a short dice screen shows each participant's result from 1 to 6. The higher roll goes first; ties are rolled again. Online, the host generates both results and shares them with the guest. Moves and AI decisions wait until the reveal finishes.
 
 Each player starts with 20 life and five cards. The starter decks contain 20 cards; the human player can choose a custom deck through **Manage decks**. Both players draw automatically on their first turn, so the first player initially sees six cards. An empty draw loses the match. Hands retain cards between turns; overdraw beyond ten goes to that player's graveyard.
 

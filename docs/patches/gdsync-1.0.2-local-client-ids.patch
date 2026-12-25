@@ -1,0 +1,12 @@
+--- a/addons/GD-Sync/Scripts/ConnectionController.gd
++++ b/addons/GD-Sync/Scripts/ConnectionController.gd
+@@ -282,7 +282,8 @@
+ 	
+ 	var rng : RandomNumberGenerator = RandomNumberGenerator.new()
+ 	rng.randomize()
+-	client_id = abs(rng.randi())
++	# Targeted calls reserve the upper bits and use 0x3FFFFFFF for broadcast.
++	client_id = rng.randi_range(0, 0x3FFFFFFE)
+ 	logger.write_log("Local client id generated. <"+str(client_id)+">")
+ 	
+ 	if local_server.start_local_peer():

@@ -1,31 +1,43 @@
 extends Control
 
-@export var computer_delay: float = 0.6
+@export var computer_delay: float = 0.6:
+	set(value):
+		computer_delay = value
+		if session != null:
+			session.computer_delay = value
 @export var config: MatchConfig
 @export var ai_profile: AIProfile
-@export var match_seed: int = 1
+## Zero generates a fresh seed for every match against the AI.
+@export var match_seed: int = 0
+@export var online_provider_scene: PackedScene
 
-var turn_manager: TurnManager
-var opponent: OpponentAI
+var session: MatchSession
 var inspected: int = -1
 var graveyard_player: int = -1
 var pause_focus: Control
 var selected: int = -1
-var generation: int = 0
 var views: Dictionary = {}
 var zones: Array = []
 var match_active: bool = false
 var surrendered: bool = false
 var skip_attack_warning: bool = false
 var deck_library := DeckLibrary.new()
+var _lobby: MatchLobby
+var _online_provider: MultiplayerProvider
 
 @onready var card_manager: CardManager = $CardManager
 
 func _ready() -> void:
-	turn_manager = TurnManager.new()
-	add_child(turn_manager)
-	turn_manager.action_resolved.connect(_on_action_resolved)
-	turn_manager.match_finished.connect(_on_match_finished)
+	session = MatchSession.new()
+	add_child(session)
+	session.view_updated.connect(_on_view_updated)
+	session.action_rejected.connect(_on_action_rejected)
+	session.match_finished.connect(_on_match_finished)
+	session.match_interrupted.connect(_on_match_interrupted)
+	%OnlineButton.disabled = online_provider_scene == null
+	%OnlineButton.focus_mode = Control.FOCUS_NONE if %OnlineButton.disabled else Control.FOCUS_ALL
+	%OnlineButton.tooltip_text = "Online play is not available in this build." if online_provider_scene == null else ""
+	%OnlineButton.pressed.connect(_on_online_pressed)
 	zones = [[$PlayerDeck, $PlayerHand, $PlayerBoard, $PlayerResources, $PlayerGraveyard], [$ComputerDeck, $ComputerHand, $ComputerBoard, $ComputerResources, $ComputerGraveyard]]
 	resized.connect(_on_table_resized)
 	%Difficulty.add_item("Easy")
@@ -57,38 +69,30 @@ func _on_new_game_pressed() -> void:
 	_close_graveyard()
 	_close_end_turn_confirmation()
 	_close_pause_menu()
+	_close_session()
 	%MainMenu.hide()
 	%ResultScreen.hide()
+	%RestartButton.show()
 	%HUD.show()
 	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
 	match_active = true
 	surrendered = false
 	%MatchDifficulty.text = "Difficulty: " + %Difficulty.get_item_text(%Difficulty.selected)
-	generation += 1
 	selected = -1
 	views.clear()
 	for side in zones:
 		for container in side:
 			container.clear_cards()
-	turn_manager.rules.start(deck_library.definitions, match_seed, config, deck_library.decks[deck_library.active_deck].cards)
-	opponent = [EasyAI.new(), NormalAI.new(), HardAI.new()][%Difficulty.selected]
-	if ai_profile != null:
-		opponent.profile = ai_profile
-	opponent.rng.seed = match_seed + 1
-	for id in turn_manager.rules.state.cards:
-		var data: Dictionary = turn_manager.rules.state.cards[id]
-		var card: Card = card_manager.card_factory.create_card(data.name, zones[data.owner][0])
-		card.set_meta("id", id)
-		views[id] = card
-	_render()
+	session.computer_delay = computer_delay
+	session.start_offline(deck_library.definitions, randi() if match_seed == 0 else match_seed, config, deck_library.decks[deck_library.active_deck].cards, %Difficulty.selected, ai_profile)
 
 func _show_menu() -> void:
 	_close_card_details()
 	_close_graveyard()
 	_close_end_turn_confirmation()
 	_close_pause_menu()
-	generation += 1
 	match_active = false
+	_close_session()
 	selected = -1
 	views.clear()
 	for side in zones:
@@ -98,10 +102,20 @@ func _show_menu() -> void:
 	%ResultScreen.hide()
 	%MainMenu.show()
 	%DeckManager.hide()
+	_update_active_deck()
 	if %NewGameButton.disabled:
 		%ManageDecksButton.grab_focus()
 	else:
 		%NewGameButton.grab_focus()
+
+func _close_session() -> void:
+	%DiceRoll.hide()
+	session.close()
+	if _lobby != null:
+		_lobby.close()
+	if _online_provider != null:
+		_online_provider.queue_free()
+		_online_provider = null
 
 func _update_active_deck() -> void:
 	var deck: Dictionary = deck_library.decks[deck_library.active_deck]
@@ -125,82 +139,185 @@ func _on_difficulty_selected(index: int) -> void:
 func _on_quit_pressed() -> void:
 	get_tree().quit()
 
+func _on_online_pressed() -> void:
+	open_online(online_provider_scene.instantiate())
+
+## Opens the shared lobby with an explicitly configured provider, never from AI mode.
+func open_online(provider: MultiplayerProvider) -> void:
+	_show_menu()
+	_online_provider = provider
+	add_child(provider)
+	if _lobby == null:
+		_lobby = preload("res://game/multiplayer/lobby.tscn").instantiate()
+		$UI.add_child(_lobby)
+		_lobby.closed.connect(_show_menu)
+		_lobby.match_started.connect(_on_online_match_started)
+	%MainMenu.hide()
+	_lobby.setup(provider, session, deck_library, config)
+
+func _on_online_match_started() -> void:
+	if session.view.is_empty():
+		return
+	match_active = true
+	surrendered = false
+	%HUD.show()
+	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
+	%ResultScreen.hide()
+	%RestartButton.hide()
+	%MatchDifficulty.text = "Online match"
+	_render()
+
+func _on_match_interrupted(reason: String) -> void:
+	%DiceRoll.hide()
+	_close_card_details()
+	_close_graveyard()
+	_close_end_turn_confirmation()
+	_close_pause_menu()
+	match_active = false
+	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	%MainMenu.hide()
+	%ResultTitle.text = "Match interrupted"
+	%ResultMessage.text = reason
+	%ResultSummary.text = "No result was recorded."
+	%RestartButton.hide()
+	%ResultScreen.show()
+	%MenuButton.grab_focus()
+
 func _on_surrender_pressed() -> void:
-	if not match_active or turn_manager.rules.state.winner != -1:
+	if not match_active or session.view.winner != -1:
 		return
 	_close_pause_menu()
 	surrendered = true
-	turn_manager.surrender(0)
+	session.surrender()
 
 func _on_match_finished(winner: int) -> void:
 	_close_card_details()
 	_close_graveyard()
 	_close_end_turn_confirmation()
 	_close_pause_menu()
-	generation += 1
-	var state := turn_manager.rules.state
-	%ResultTitle.text = "Victory!" if winner == 0 else "Defeat"
-	%ResultTitle.modulate = Color(0.84, 0.69, 0.94) if winner == 0 else Color(0.95, 0.57, 0.54)
-	%ResultMessage.text = "You have conquered the table." if winner == 0 else "Your opponent has won this round."
+	var state := session.view
+	%ResultTitle.text = "Victory!" if winner == session.local_player else "Defeat"
+	%ResultTitle.modulate = Color(0.84, 0.69, 0.94) if winner == session.local_player else Color(0.95, 0.57, 0.54)
+	%ResultMessage.text = "You have conquered the table." if winner == session.local_player else "Your opponent has won this round."
 	if surrendered:
 		%ResultMessage.text = "You surrendered. You can try again whenever you like."
-	%ResultSummary.text = "Difficulty: %s · Turn %d\nLife remaining: you %d · opponent %d" % [%Difficulty.get_item_text(%Difficulty.selected), state.turn, maxi(0, state.players[0].life), maxi(0, state.players[1].life)]
+	%ResultSummary.text = "%s · Turn %d\nLife remaining: you %d · opponent %d" % ["Online match" if session.role != MatchSession.Role.OFFLINE_AI else "Difficulty: " + %Difficulty.get_item_text(%Difficulty.selected), state.turn, maxi(0, state.players[session.local_player].life), maxi(0, state.players[1 - session.local_player].life)]
 	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	%ResultScreen.show()
-	%RestartButton.grab_focus()
+	if session.role == MatchSession.Role.OFFLINE_AI:
+		%RestartButton.grab_focus()
+	else:
+		%MenuButton.grab_focus()
 
-func _on_action_resolved(_events: Array) -> void:
+func _on_view_updated() -> void:
 	selected = -1
-	_render.call_deferred()
+	if match_active and (not session.input_enabled or session.view.active_player != session.local_player):
+		_close_end_turn_confirmation()
+	_render()
+
+func _can_interact() -> bool:
+	return match_active and session.input_enabled and not get_tree().paused and not %PauseMenu.visible and not %EndTurnConfirmation.visible
+
+func _on_action_rejected(reason: String) -> void:
+	%Hint.text = reason
 
 func _render() -> void:
 	if not match_active:
 		return
-	var state := turn_manager.rules.state
-	zones[0][1].allow_card_movement = state.active_player == 0 and state.winner == -1
+	var state := session.view
+	var local_player := session.local_player
+	var was_rolling: bool = %DiceRoll.visible
+	%DiceRoll.visible = state.opening
+	%HUD.visible = not state.opening
+	if state.opening:
+		var opponent := "CPU" if session.role == MatchSession.Role.OFFLINE_AI else "Opponent"
+		%DiceRoll.get_node("%OpponentName").text = opponent
+		%DiceRoll.get_node("%PlayerRoll").text = str(state.opening_rolls[local_player])
+		%DiceRoll.get_node("%OpponentRoll").text = str(state.opening_rolls[1 - local_player])
+		%DiceRoll.get_node("%RollResult").text = "You go first!" if state.active_player == local_player else opponent + " goes first!"
+		%DiceRoll.grab_focus()
+		return
+	if was_rolling:
+		%PlayerGraveyardButton.grab_focus()
+	zones[0][1].allow_card_movement = _can_interact() and state.active_player == local_player
+	var wanted := {}
 	var zone_names := ["deck", "hand", "board", "resources", "discard"]
-	for player in range(2):
+	for side in range(2):
+		var player := local_player if side == 0 else 1 - local_player
 		for i in range(zone_names.size()):
-			var container: CardContainer = zones[player][i]
-			for id in state.players[player][zone_names[i]]:
+			var container: CardContainer = zones[side][i]
+			var zone: String = zone_names[i]
+			var hidden: bool = zone == "deck" or (zone == "hand" and side == 1)
+			var ids: Array = []
+			if hidden:
+				for index in range(state.players[player][zone + "_count"]):
+					ids.append("hidden_%d_%s_%d" % [side, zone, index])
+			else:
+				ids = state.players[player][zone]
+			for id in ids:
+				wanted[id] = true
+				if not views.has(id):
+					var card: Card
+					if hidden:
+						card = preload("res://game/cards/hidden_card.tscn").instantiate()
+						card.card_size = card_manager.card_size
+						container.get_node("Cards").add_child(card)
+						container.add_card(card)
+						card.back_face_texture.texture = card_manager.card_factory.back_image
+					else:
+						card = card_manager.card_factory.create_card(state.cards[id].name, container)
+					card.set_meta("id", -1 if hidden else id)
+					views[id] = card
 				var card: Card = views[id]
 				if card.card_container != container:
 					card.card_container.remove_card(card)
 					container.add_card(card)
-				card.set_meta("player", player)
-				card.set_meta("zone", zone_names[i])
+				card.set_meta("player", side)
+				card.set_meta("zone", zone)
 			container.update_card_ui()
+	for id in views.keys():
+		if not wanted.has(id):
+			var card: Card = views[id]
+			card.card_container.remove_card(card)
+			card.queue_free()
+			views.erase(id)
+	if inspected != -1 and not state.cards.has(inspected):
+		_close_card_details()
 	for id in views:
 		var card: Card = views[id]
+		if not state.cards.has(id):
+			card.show_front = false
+			card.can_be_interacted_with = false
+			continue
 		var data: Dictionary = state.cards[id]
 		var zone: String = card.get_meta("zone")
-		card.show_front = zone != "deck" and (zone != "hand" or data.owner == 0)
-		card.can_be_interacted_with = state.active_player == 0 and state.winner == -1 and (zone == "board" or (zone == "hand" and data.owner == 0))
+		card.show_front = zone != "deck" and (zone != "hand" or data.owner == session.local_player)
+		card.can_be_interacted_with = _can_interact() and state.active_player == session.local_player and (zone == "board" or (zone == "hand" and data.owner == session.local_player))
 		card.get_node("%CardTitle").text = data.title
 		card.get_node("%Cost").text = str(int(data.cost))
 		card.get_node("%Attack").text = "ATK %d" % data.attack if data.type == "unit" else ""
 		card.get_node("%Health").text = "HP %d" % data.health if data.type == "unit" else ""
 		card.get_node("FrontFace/TextureRect/Essentials/Footer").visible = data.type == "unit"
 		card.get_node("%Art").anchor_bottom = 0.78 if data.type == "unit" else 0.9
-		card.get_node("%UnavailableOverlay").visible = (zone == "hand" and data.owner == 0 and data.cost > state.players[0].energy) or (zone == "board" and not data.ready)
+		card.get_node("%UnavailableOverlay").visible = (zone == "hand" and data.owner == session.local_player and data.cost > state.players[session.local_player].energy) or (zone == "board" and not data.ready)
 		card.modulate = Color(0.88, 0.72, 1.0) if id == selected else Color.WHITE
 	for player in range(2):
 		var prefix := "Player" if player == 0 else "Computer"
-		var data: Dictionary = state.players[player]
-		get_node("%" + prefix + "Info").text = "%s\nLife %d\nEnergy %d/%d" % ["YOU" if player == 0 else "CPU", maxi(0, data.life), data.energy, data.max_energy]
-		get_node("%" + prefix + "Cards").text = "Deck %d   ·   Hand %d" % [data.deck.size(), data.hand.size()]
+		var data: Dictionary = state.players[session.local_player if player == 0 else 1 - session.local_player]
+		get_node("%" + prefix + "Info").text = "%s\nLife %d\nEnergy %d/%d" % ["YOU" if player == 0 else ("CPU" if session.role == MatchSession.Role.OFFLINE_AI else "OPPONENT"), maxi(0, data.life), data.energy, data.max_energy]
+		get_node("%" + prefix + "Cards").text = "Deck %d   ·   Hand %d" % [data.deck_count, data.hand_count]
 		get_node("%" + prefix + "GraveyardLabel").text = "GRAVEYARD · %d" % data.discard.size()
 		var life_bar: ProgressBar = get_node("%" + prefix + "Life")
 		life_bar.max_value = state.settings.life
 		life_bar.value = data.life
-	%Status.text = "Turn %d\n%s\n%s" % [state.turn, "Your turn" if state.active_player == 0 else "Opponent is thinking…", "Main phase" if state.phase == "main" else "Combat"]
+	%Status.text = "Turn %d\n%s\n%s" % [state.turn, "Your turn" if state.active_player == session.local_player else ("Opponent is thinking…" if session.role == MatchSession.Role.OFFLINE_AI else "Opponent’s turn"), "Main phase" if state.phase == "main" else "Combat"]
 	if state.winner != -1:
-		%Status.text = "Victory!" if state.winner == 0 else "Defeat"
-	var human: bool = state.active_player == 0 and state.winner == -1
+		%Status.text = "Victory!" if state.winner == session.local_player else "Defeat"
+	var human: bool = _can_interact() and state.active_player == session.local_player
 	%AdvanceButton.disabled = not human or not _has_ready_attackers()
 	%EndTurnButton.disabled = not human
 	%AdvanceButton.text = "Combat" if state.phase == "main" else "End combat"
-	%SurrenderButton.disabled = state.winner != -1
+	%SurrenderButton.disabled = not session.input_enabled
 	if selected == -1:
 		if state.winner != -1:
 			%Hint.text = "Match finished. Play again or return to the menu."
@@ -209,7 +326,7 @@ func _render() -> void:
 		elif state.phase == "main":
 			%Hint.text = "Play a resource to gain energy, then summon units or cast spells. When ready, advance to combat."
 		else:
-			%Hint.text = "Select a unit without a dark overlay, then an enemy target. Click the CPU avatar to attack directly when their battlefield is empty."
+			%Hint.text = "Select a unit without a dark overlay, then an enemy target. Click the opponent avatar to attack directly when their battlefield is empty."
 	if inspected != -1:
 		show_card_details(views[inspected])
 	if graveyard_player != -1:
@@ -219,20 +336,20 @@ func _render() -> void:
 		%EndTurnButton.grab_focus()
 
 func _has_ready_attackers() -> bool:
-	var state := turn_manager.rules.state
-	for id in state.players[0].board:
+	var state := session.view
+	for id in state.players[session.local_player].board:
 		if state.cards[id].ready:
 			return true
 	return false
 
 ## Opens the inspector for a face-up card without revealing hidden information.
 func show_card_details(card: Card) -> void:
-	if not match_active or turn_manager.rules.state.winner != -1 or not card.show_front or %PauseMenu.visible or %EndTurnConfirmation.visible:
+	if not match_active or session.view.winner != -1 or not card.show_front or %PauseMenu.visible or %EndTurnConfirmation.visible:
 		_close_card_details()
 		return
 	var changed: bool = inspected != card.get_meta("id")
 	inspected = card.get_meta("id")
-	var data: Dictionary = turn_manager.rules.state.cards[inspected]
+	var data: Dictionary = session.view.cards[inspected]
 	%DetailTitle.text = data.title
 	%DetailCost.text = "Cost %d" % data.cost
 	%DetailType.text = str(data.type).capitalize()
@@ -270,11 +387,11 @@ func _refresh_graveyard() -> void:
 	if not %GraveyardList.get_selected_items().is_empty():
 		selected_id = %GraveyardList.get_item_metadata(%GraveyardList.get_selected_items()[0])
 	%GraveyardList.clear()
-	var cards: Array = turn_manager.rules.state.players[graveyard_player].discard.duplicate()
+	var cards: Array = session.view.players[session.local_player if graveyard_player == 0 else 1 - session.local_player].discard.duplicate()
 	cards.reverse()
-	%GraveyardTitle.text = "%s graveyard · %d card%s" % ["Your" if graveyard_player == 0 else "CPU", cards.size(), "" if cards.size() == 1 else "s"]
+	%GraveyardTitle.text = "%s graveyard · %d card%s" % ["Your" if graveyard_player == 0 else ("CPU" if session.role == MatchSession.Role.OFFLINE_AI else "Opponent"), cards.size(), "" if cards.size() == 1 else "s"]
 	for id in cards:
-		var data: Dictionary = turn_manager.rules.state.cards[id]
+		var data: Dictionary = session.view.cards[id]
 		var index: int = %GraveyardList.add_item("%s · %s · Cost %d" % [data.title, str(data.type).capitalize(), data.cost], views[id].get_node("%Art").texture)
 		%GraveyardList.set_item_metadata(index, id)
 		if id == selected_id:
@@ -291,7 +408,7 @@ func _close_graveyard() -> void:
 	graveyard_player = -1
 	%GraveyardPanel.hide()
 	_close_card_details()
-	if player != -1 and match_active and turn_manager.rules.state.winner == -1:
+	if player != -1 and match_active and session.view.winner == -1:
 		get_node("%PlayerGraveyardButton" if player == 0 else "%ComputerGraveyardButton").grab_focus()
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -309,13 +426,14 @@ func _input(event: InputEvent) -> void:
 			_close_card_details()
 
 func _open_pause_menu() -> void:
-	if not match_active or turn_manager.rules.state.winner != -1:
+	if not match_active or session.view.opening or session.view.winner != -1:
 		return
 	_close_card_details()
 	pause_focus = get_viewport().gui_get_focus_owner()
 	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	%PauseMenu.show()
-	get_tree().paused = true
+	_render()
+	get_tree().paused = session.role == MatchSession.Role.OFFLINE_AI
 	%ResumeButton.grab_focus()
 
 func _close_pause_menu() -> void:
@@ -323,7 +441,8 @@ func _close_pause_menu() -> void:
 	%PauseMenu.hide()
 	get_tree().paused = false
 	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
-	if was_open and match_active and turn_manager.rules.state.winner == -1:
+	if was_open and match_active and session.view.winner == -1:
+		_render()
 		if pause_focus != null:
 			pause_focus.grab_focus()
 		else:
@@ -332,32 +451,32 @@ func _close_pause_menu() -> void:
 
 func select_card(card: Card) -> void:
 	var id: int = card.get_meta("id")
-	var state := turn_manager.rules.state
-	if not match_active or state.active_player != 0 or state.winner != -1:
+	var state := session.view
+	if not _can_interact() or state.active_player != session.local_player:
 		return
-	if state.cards[id].owner == 1:
+	if state.cards[id].owner != session.local_player:
 		_submit_selected(id)
 	else:
 		selected = id
-		%Hint.text = "Selected: %s. Play it on your side or target an enemy unit or the CPU avatar." % state.cards[id].title
+		%Hint.text = "Selected: %s. Play it on your side or target an enemy unit or the opponent avatar." % state.cards[id].title
 		for key in views:
-			views[key].modulate = Color(0.88, 0.72, 1.0) if key == id else Color.WHITE
+			views[key].modulate = Color(0.88, 0.72, 1.0) if views[key].get_meta("id") == id else Color.WHITE
 		_update_selection_controls()
 
 func _update_selection_controls() -> void:
 	%PlayButton.disabled = true
 	%ComputerAvatar.disabled = true
-	var rules := turn_manager.rules
-	if selected == -1 or rules.state.active_player != 0 or rules.state.winner != -1:
+	var state := session.view
+	if selected == -1 or not _can_interact() or state.active_player != session.local_player:
 		return
-	var legal := rules.get_legal_actions()
+	var legal: Array = session.available_actions
 	var play := {"type": "play", "card": selected, "target": -1}
 	var attack := {"type": "attack", "card": selected, "target": -1}
 	%PlayButton.disabled = not legal.has(play)
-	%ComputerAvatar.disabled = not (legal.has(attack) or (rules.state.cards[selected].type == "spell" and legal.has(play)))
+	%ComputerAvatar.disabled = not (legal.has(attack) or (state.cards[selected].type == "spell" and legal.has(play)))
 
 func _selected_action(target: int) -> Dictionary:
-	var state := turn_manager.rules.state
+	var state := session.view
 	return {"type": "attack" if state.phase == "combat" else "play", "card": selected, "target": target}
 
 func _submit_selected(target: int) -> void:
@@ -365,40 +484,27 @@ func _submit_selected(target: int) -> void:
 		_perform(_selected_action(target))
 
 func _perform(action: Dictionary) -> void:
-	if not match_active or get_tree().paused:
+	if not _can_interact():
 		return
-	if turn_manager.submit(0, action):
+	if session.submit_action(action):
 		%Hint.text = "Action resolved."
-		if turn_manager.rules.state.active_player == 1:
-			_run_computer(generation)
-	else:
-		%Hint.text = "Invalid action: check the phase, energy, and target."
-
-func _run_computer(token: int) -> void:
-	while token == generation and turn_manager.rules.state.active_player == 1 and turn_manager.rules.state.winner == -1:
-		await get_tree().create_timer(computer_delay, false).timeout
-		if token != generation:
-			return
-		var rules := turn_manager.rules
-		var action := opponent.choose_action(rules.get_observation(1), rules.get_legal_actions())
-		turn_manager.submit(1, action)
 
 func can_drop(card: Card, container: CardContainer) -> bool:
-	if not match_active or turn_manager.rules.state.active_player != 0 or card.get_meta("player") != 0:
+	if not _can_interact() or session.view.active_player != session.local_player or card.get_meta("player") != 0:
 		return false
 	var action := _drop_action(card, container)
-	return turn_manager.rules.get_legal_actions().has(action)
+	return session.available_actions.has(action)
 
 func _drop_action(card: Card, container: CardContainer) -> Dictionary:
-	var data: Dictionary = turn_manager.rules.state.cards[card.get_meta("id")]
+	var data: Dictionary = session.view.cards[card.get_meta("id")]
 	var target := -1
 	if container == $ComputerBoard:
-		for id in turn_manager.rules.state.players[1].board:
+		for id in session.view.players[1 - session.local_player].board:
 			if views[id].get_global_rect().has_point(get_global_mouse_position()):
 				target = id
 	elif not ((container == $PlayerBoard and data.type == "unit") or (container == $PlayerResources and data.type == "resource")):
 		return {}
-	return {"type": "attack" if turn_manager.rules.state.phase == "combat" else "play", "card": data.id, "target": target}
+	return {"type": "attack" if session.view.phase == "combat" else "play", "card": data.id, "target": target}
 
 func drop_card(card: Card, container: CardContainer) -> bool:
 	var action := _drop_action(card, container)
@@ -411,21 +517,21 @@ func _on_play_pressed() -> void:
 	_submit_selected(-1)
 
 func _on_advance_pressed() -> void:
-	if turn_manager.rules.state.phase == "combat":
+	if session.view.phase == "combat":
 		_on_end_turn_pressed()
 	elif _has_ready_attackers():
 		_perform({"type": "advance"})
 
 func _on_end_turn_pressed() -> void:
-	var state := turn_manager.rules.state
-	if not match_active or get_tree().paused or state.active_player != 0 or state.winner != -1:
+	var state := session.view
+	if not _can_interact() or state.active_player != session.local_player:
 		return
 	if not skip_attack_warning and _has_ready_attackers():
 		_close_graveyard()
 		_close_card_details()
 		%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 		%EndTurnConfirmation.show()
-		get_tree().paused = true
+		get_tree().paused = session.role == MatchSession.Role.OFFLINE_AI
 		%CancelEndTurn.grab_focus()
 		return
 	_perform({"type": "end"})

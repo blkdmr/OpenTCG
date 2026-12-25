@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" uid="uid://d4mtuaj43eeaj" path="res://assets/player-avatar.svg" id="13"]
 [ext_resource type="Texture2D" uid="uid://3xhppnax82sq" path="res://assets/cpu-avatar.svg" id="14"]
 [ext_resource type="PackedScene" path="res://game/decks/deck_manager.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://game/multiplayer/providers/gdsync_provider.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://game/board/dice_roll.tscn" id="17"]
 
 [sub_resource type="Gradient" id="table_gradient"]
 colors = PackedColorArray(0.19, 0.095, 0.25, 1, 0.045, 0.025, 0.065, 1)
@@ -36,12 +38,6 @@ _limits = [0.0, 8.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="InputEventKey" id="resume_key"]
-keycode = 4194305
-
-[sub_resource type="Shortcut" id="resume_shortcut"]
-events = [SubResource("resume_key")]
-
 [sub_resource type="StyleBoxEmpty" id="graveyard_button"]
 
 [sub_resource type="StyleBoxFlat" id="graveyard_hover"]
@@ -51,6 +47,12 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.71, 0.48, 0.83, 1)
+
+[sub_resource type="InputEventKey" id="resume_key"]
+keycode = 4194305
+
+[sub_resource type="Shortcut" id="resume_shortcut"]
+events = [SubResource("resume_key")]
 
 [node name="Main" type="Control" unique_id=381469637]
 layout_mode = 3
@@ -63,6 +65,7 @@ theme = ExtResource("11")
 script = ExtResource("1")
 config = ExtResource("8")
 ai_profile = ExtResource("9")
+online_provider_scene = ExtResource("16")
 
 [node name="CardManager" parent="." unique_id=1653751258 instance=ExtResource("2")]
 layout_mode = 0
@@ -144,15 +147,14 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 0.0
 offset_top = -224.0
 offset_right = 168.0
 offset_bottom = -12.0
 script = ExtResource("10")
-hand_rotation_curve = SubResource("hand_rotation")
-hand_vertical_curve = SubResource("hand_height")
 allow_card_movement = true
 max_hand_spread = 1080
+hand_rotation_curve = SubResource("hand_rotation")
+hand_vertical_curve = SubResource("hand_height")
 align_drop_zone_size_with_current_hand_size = false
 enable_drop_zone = false
 
@@ -180,8 +182,8 @@ offset_bottom = 260.0
 script = ExtResource("6")
 stack_display_gap = 349
 layout = 3
-align_drop_zone_with_top_card = false
 allow_card_movement = false
+align_drop_zone_with_top_card = false
 sensor_size = Vector2(1216, 212)
 
 [node name="Outline" type="Panel" parent="PlayerBoard" unique_id=1614181995]
@@ -247,7 +249,7 @@ max_stack_display = 4
 allow_card_movement = false
 enable_drop_zone = false
 
-[node name="Outline" type="Panel" parent="PlayerGraveyard"]
+[node name="Outline" type="Panel" parent="PlayerGraveyard" unique_id=1860757497]
 z_index = -1
 layout_mode = 0
 offset_left = -8.0
@@ -302,11 +304,11 @@ offset_top = 40.0
 offset_right = 136.0
 offset_bottom = 252.0
 script = ExtResource("10")
-hand_rotation_curve = SubResource("hand_rotation")
-hand_vertical_curve = SubResource("hand_height")
 allow_card_movement = false
 max_hand_spread = 1060
 card_face_up = false
+hand_rotation_curve = SubResource("hand_rotation")
+hand_vertical_curve = SubResource("hand_height")
 align_drop_zone_size_with_current_hand_size = false
 enable_drop_zone = false
 
@@ -334,8 +336,8 @@ offset_bottom = 4.0
 script = ExtResource("6")
 stack_display_gap = 349
 layout = 3
-align_drop_zone_with_top_card = false
 allow_card_movement = false
+align_drop_zone_with_top_card = false
 sensor_size = Vector2(1216, 212)
 
 [node name="Outline" type="Panel" parent="ComputerBoard" unique_id=747388367]
@@ -399,7 +401,7 @@ max_stack_display = 4
 allow_card_movement = false
 enable_drop_zone = false
 
-[node name="Outline" type="Panel" parent="ComputerGraveyard"]
+[node name="Outline" type="Panel" parent="ComputerGraveyard" unique_id=1001500290]
 z_index = -1
 layout_mode = 0
 offset_left = -8.0
@@ -595,7 +597,7 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 2
 
-[node name="ComputerGraveyardLabel" type="Label" parent="UI/HUD"]
+[node name="ComputerGraveyardLabel" type="Label" parent="UI/HUD" unique_id=331451161]
 unique_name_in_owner = true
 layout_mode = 0
 anchor_left = 1.0
@@ -604,12 +606,11 @@ offset_left = -196.0
 offset_top = 8.0
 offset_right = -28.0
 offset_bottom = 32.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "GRAVEYARD · 0"
 
-[node name="ComputerGraveyardButton" type="Button" parent="UI/HUD"]
+[node name="ComputerGraveyardButton" type="Button" parent="UI/HUD" unique_id=760960646]
 unique_name_in_owner = true
 layout_mode = 0
 anchor_left = 1.0
@@ -618,93 +619,92 @@ offset_left = -204.0
 offset_top = 32.0
 offset_right = -20.0
 offset_bottom = 260.0
-mouse_default_cursor_shape = 2
 tooltip_text = "View the CPU graveyard."
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("graveyard_button")
-theme_override_styles/hover = SubResource("graveyard_hover")
 theme_override_styles/pressed = SubResource("graveyard_hover")
+theme_override_styles/hover = SubResource("graveyard_hover")
 
-[node name="PlayerGraveyardLabel" type="Label" parent="UI/HUD"]
+[node name="PlayerGraveyardLabel" type="Label" parent="UI/HUD" unique_id=1708783902]
 unique_name_in_owner = true
 layout_mode = 0
 anchor_left = 1.0
-anchor_right = 1.0
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -196.0
 offset_top = -252.0
 offset_right = -28.0
 offset_bottom = -228.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 theme_override_font_sizes/font_size = 20
 text = "GRAVEYARD · 0"
 
-[node name="PlayerGraveyardButton" type="Button" parent="UI/HUD"]
+[node name="PlayerGraveyardButton" type="Button" parent="UI/HUD" unique_id=1558262106]
 unique_name_in_owner = true
 layout_mode = 0
 anchor_left = 1.0
-anchor_right = 1.0
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -204.0
 offset_top = -232.0
 offset_right = -20.0
 offset_bottom = -4.0
-mouse_default_cursor_shape = 2
 tooltip_text = "View your graveyard."
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("graveyard_button")
-theme_override_styles/hover = SubResource("graveyard_hover")
 theme_override_styles/pressed = SubResource("graveyard_hover")
+theme_override_styles/hover = SubResource("graveyard_hover")
 
-[node name="GraveyardPanel" type="PanelContainer" parent="UI/HUD"]
+[node name="GraveyardPanel" type="PanelContainer" parent="UI/HUD" unique_id=1319311244]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
 anchor_left = 0.5
-anchor_right = 0.5
 anchor_top = 0.5
+anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -500.0
 offset_top = -360.0
 offset_right = 500.0
 offset_bottom = 360.0
 
-[node name="Column" type="VBoxContainer" parent="UI/HUD/GraveyardPanel"]
+[node name="Column" type="VBoxContainer" parent="UI/HUD/GraveyardPanel" unique_id=1045962477]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Header" type="HBoxContainer" parent="UI/HUD/GraveyardPanel/Column"]
+[node name="Header" type="HBoxContainer" parent="UI/HUD/GraveyardPanel/Column" unique_id=1751240066]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="GraveyardTitle" type="Label" parent="UI/HUD/GraveyardPanel/Column/Header"]
+[node name="GraveyardTitle" type="Label" parent="UI/HUD/GraveyardPanel/Column/Header" unique_id=566771798]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 
-[node name="CloseGraveyard" type="Button" parent="UI/HUD/GraveyardPanel/Column/Header"]
+[node name="CloseGraveyard" type="Button" parent="UI/HUD/GraveyardPanel/Column/Header" unique_id=1889128217]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Close"
 
-[node name="Description" type="Label" parent="UI/HUD/GraveyardPanel/Column"]
+[node name="Description" type="Label" parent="UI/HUD/GraveyardPanel/Column" unique_id=353677800]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 text = "Resolved spells, destroyed units and cards discarded from a full hand."
 autowrap_mode = 3
 
-[node name="GraveyardList" type="ItemList" parent="UI/HUD/GraveyardPanel/Column"]
+[node name="GraveyardList" type="ItemList" parent="UI/HUD/GraveyardPanel/Column" unique_id=1152583908]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 size_flags_vertical = 3
-texture_filter = 1
 theme_override_constants/v_separation = 16
 theme_override_constants/icon_margin = 16
 fixed_icon_size = Vector2i(64, 64)
 
-[node name="GraveyardEmpty" type="Label" parent="UI/HUD/GraveyardPanel/Column"]
+[node name="GraveyardEmpty" type="Label" parent="UI/HUD/GraveyardPanel/Column" unique_id=1288234717]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -712,7 +712,7 @@ text = "This graveyard is empty."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Help" type="Label" parent="UI/HUD/GraveyardPanel/Column"]
+[node name="Help" type="Label" parent="UI/HUD/GraveyardPanel/Column" unique_id=1659183942]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.61, 0.75, 1)
 text = "Most recent first. Select a card to read its details."
@@ -907,7 +907,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Start match"
+text = "Play against AI"
+
+[node name="OnlineButton" type="Button" parent="UI/MainMenu/Center/Panel/Column" unique_id=2043939460]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+tooltip_text = "Online play is not available in this build."
+disabled = true
+text = "Play online"
 
 [node name="ManageDecksButton" type="Button" parent="UI/MainMenu/Center/Panel/Column" unique_id=547750061]
 unique_name_in_owner = true
@@ -1008,7 +1016,11 @@ text = "Return to menu"
 unique_name_in_owner = true
 visible = false
 
-[node name="PauseMenu" type="Control" parent="UI"]
+[node name="DiceRoll" parent="UI" instance=ExtResource("17")]
+unique_name_in_owner = true
+visible = false
+
+[node name="PauseMenu" type="Control" parent="UI" unique_id=1114325796]
 unique_name_in_owner = true
 process_mode = 3
 visible = false
@@ -1020,23 +1032,23 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("11")
 
-[node name="Backdrop" type="ColorRect" parent="UI/PauseMenu"]
+[node name="Backdrop" type="ColorRect" parent="UI/PauseMenu" unique_id=1858099836]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.035, 0.02, 0.05, 0.88)
 
-[node name="Center" type="CenterContainer" parent="UI/PauseMenu"]
+[node name="Center" type="CenterContainer" parent="UI/PauseMenu" unique_id=1707696984]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="UI/PauseMenu/Center"]
+[node name="Panel" type="PanelContainer" parent="UI/PauseMenu/Center" unique_id=1809410422]
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 
-[node name="Column" type="VBoxContainer" parent="UI/PauseMenu/Center/Panel"]
+[node name="Column" type="VBoxContainer" parent="UI/PauseMenu/Center/Panel" unique_id=1443747845]
 layout_mode = 2
 theme_override_constants/separation = 20
 
@@ -1051,17 +1063,17 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Description" type="Label" parent="UI/PauseMenu/Center/Panel/Column"]
+[node name="Description" type="Label" parent="UI/PauseMenu/Center/Panel/Column" unique_id=172822718]
 layout_mode = 2
 text = "Resume the match or concede."
 
-[node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/Panel/Column"]
+[node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/Panel/Column" unique_id=1324155352]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Resume"
 shortcut = SubResource("resume_shortcut")
+text = "Resume"
 
 [node name="SurrenderButton" type="Button" parent="UI/PauseMenu/Center/Panel/Column" unique_id=137152489]
 unique_name_in_owner = true
@@ -1070,7 +1082,7 @@ layout_mode = 2
 theme_type_variation = &"DangerButton"
 text = "Surrender"
 
-[node name="EndTurnConfirmation" type="Control" parent="UI"]
+[node name="EndTurnConfirmation" type="Control" parent="UI" unique_id=627992472]
 unique_name_in_owner = true
 process_mode = 3
 visible = false
@@ -1082,76 +1094,75 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("11")
 
-[node name="Backdrop" type="ColorRect" parent="UI/EndTurnConfirmation"]
+[node name="Backdrop" type="ColorRect" parent="UI/EndTurnConfirmation" unique_id=1232660398]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.035, 0.02, 0.05, 0.7)
 
-[node name="Center" type="CenterContainer" parent="UI/EndTurnConfirmation"]
+[node name="Center" type="CenterContainer" parent="UI/EndTurnConfirmation" unique_id=1232247507]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="UI/EndTurnConfirmation/Center"]
+[node name="Panel" type="PanelContainer" parent="UI/EndTurnConfirmation/Center" unique_id=1909497696]
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 
-[node name="Column" type="VBoxContainer" parent="UI/EndTurnConfirmation/Center/Panel"]
+[node name="Column" type="VBoxContainer" parent="UI/EndTurnConfirmation/Center/Panel" unique_id=501013328]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+[node name="Title" type="Label" parent="UI/EndTurnConfirmation/Center/Panel/Column" unique_id=582124513]
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "Unused attacks"
 
-[node name="Message" type="Label" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+[node name="Message" type="Label" parent="UI/EndTurnConfirmation/Center/Panel/Column" unique_id=843010075]
 layout_mode = 2
-text = "You still have units that can attack.\nEnd your turn anyway?"
+text = "You still have units that can attack.
+End your turn anyway?"
 
-[node name="DontAskAgain" type="CheckBox" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+[node name="DontAskAgain" type="CheckBox" parent="UI/EndTurnConfirmation/Center/Panel/Column" unique_id=1338858912]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Don't ask again"
 
-[node name="Buttons" type="HBoxContainer" parent="UI/EndTurnConfirmation/Center/Panel/Column"]
+[node name="Buttons" type="HBoxContainer" parent="UI/EndTurnConfirmation/Center/Panel/Column" unique_id=1790803189]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="CancelEndTurn" type="Button" parent="UI/EndTurnConfirmation/Center/Panel/Column/Buttons"]
+[node name="CancelEndTurn" type="Button" parent="UI/EndTurnConfirmation/Center/Panel/Column/Buttons" unique_id=296469499]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "No"
 shortcut = SubResource("resume_shortcut")
+text = "No"
 
-[node name="ConfirmEndTurn" type="Button" parent="UI/EndTurnConfirmation/Center/Panel/Column/Buttons"]
+[node name="ConfirmEndTurn" type="Button" parent="UI/EndTurnConfirmation/Center/Panel/Column/Buttons" unique_id=1489166301]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Yes"
 
-[connection signal="pressed" from="UI/EndTurnConfirmation/Center/Panel/Column/Buttons/CancelEndTurn" to="." method="_close_end_turn_confirmation"]
-[connection signal="pressed" from="UI/EndTurnConfirmation/Center/Panel/Column/Buttons/ConfirmEndTurn" to="." method="_on_end_turn_confirmed"]
+[connection signal="pressed" from="UI/HUD/ComputerStats/Column/Identity/ComputerAvatar" to="." method="_on_computer_avatar_pressed"]
 [connection signal="pressed" from="UI/HUD/Actions/Column/PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="UI/HUD/Actions/Column/AdvanceButton" to="." method="_on_advance_pressed"]
 [connection signal="pressed" from="UI/HUD/Actions/Column/EndTurnButton" to="." method="_on_end_turn_pressed"]
-[connection signal="pressed" from="UI/PauseMenu/Center/Panel/Column/SurrenderButton" to="." method="_on_surrender_pressed"]
-[connection signal="pressed" from="UI/HUD/ComputerStats/Column/Identity/ComputerAvatar" to="." method="_on_computer_avatar_pressed"]
+[connection signal="pressed" from="UI/HUD/ComputerGraveyardButton" to="." method="_open_graveyard" binds= [1]]
+[connection signal="pressed" from="UI/HUD/PlayerGraveyardButton" to="." method="_open_graveyard" binds= [0]]
+[connection signal="pressed" from="UI/HUD/GraveyardPanel/Column/Header/CloseGraveyard" to="." method="_close_graveyard"]
+[connection signal="item_selected" from="UI/HUD/GraveyardPanel/Column/GraveyardList" to="." method="_on_graveyard_card_selected"]
 [connection signal="item_selected" from="UI/MainMenu/Center/Panel/Column/Difficulty" to="." method="_on_difficulty_selected"]
 [connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/NewGameButton" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/ManageDecksButton" to="." method="_on_manage_decks_pressed"]
 [connection signal="pressed" from="UI/MainMenu/Center/Panel/Column/QuitButton" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/RestartButton" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="UI/ResultScreen/Center/Panel/Column/MenuButton" to="." method="_show_menu"]
-
-[connection signal="pressed" from="UI/HUD/PlayerGraveyardButton" to="." method="_open_graveyard" binds=[0]]
-[connection signal="pressed" from="UI/HUD/ComputerGraveyardButton" to="." method="_open_graveyard" binds=[1]]
-[connection signal="pressed" from="UI/HUD/GraveyardPanel/Column/Header/CloseGraveyard" to="." method="_close_graveyard"]
-[connection signal="item_selected" from="UI/HUD/GraveyardPanel/Column/GraveyardList" to="." method="_on_graveyard_card_selected"]
-
 [connection signal="pressed" from="UI/PauseMenu/Center/Panel/Column/ResumeButton" to="." method="_close_pause_menu"]
+[connection signal="pressed" from="UI/PauseMenu/Center/Panel/Column/SurrenderButton" to="." method="_on_surrender_pressed"]
+[connection signal="pressed" from="UI/EndTurnConfirmation/Center/Panel/Column/Buttons/CancelEndTurn" to="." method="_close_end_turn_confirmation"]
+[connection signal="pressed" from="UI/EndTurnConfirmation/Center/Panel/Column/Buttons/ConfirmEndTurn" to="." method="_on_end_turn_confirmed"]

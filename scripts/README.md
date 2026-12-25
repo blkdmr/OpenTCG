@@ -8,9 +8,9 @@ python3 scripts/package-itch.py
 
 This produces `release/OpenTCG.zip`, `release/SHA256SUMS.txt`, release screenshots, and the website's screenshots, artwork and font. Website downloads link to [itch.io](https://blkdmr.itch.io/opentcg); the archive is not copied into the site.
 
-The archive contains only the editable Godot project: `project.godot`, `core/`, `game/`, `data/`, `assets/`, and the README with licenses and credits. Godot `.uid` and `.import` sidecars are preserved. Website sources, GitHub configuration, packaging scripts, tests, separate documentation, export presets, Git metadata, Godot caches and temporary files are excluded.
+The archive contains the editable Godot project: `project.godot`, `export_presets.cfg`, `core/`, `game/`, `data/`, `assets/`, `addons/`, `docs/`, `tests/`, the SDK test/setup helpers, the multiplayer plan, and the README with licenses and credits. Godot `.uid` and `.import` sidecars are preserved. Website sources, GitHub configuration, packaging scripts, Git metadata, Godot caches and temporary files are excluded. The supplied GD-Sync addon and notices are included. Its real `keys.cfg` is always excluded; the configuration example contains no credentials. Native exports include a local key file only when the project owner deliberately provides one.
 
-Run both test runners in the repository before packaging. Before distributing, extract into a fresh directory, import `project.godot` in Godot 4.7+ and run `game/board/main.tscn`. Confirm card data loads and the editor reports no preview errors. See [the release kit](../release/README.md).
+Run all [test runners](../docs/TESTING.md) in the repository before packaging. Before distributing, extract into a fresh directory, import `project.godot` in Godot 4.7.2 and run `game/board/main.tscn` and the included runners. Confirm card data loads and the editor reports no preview errors.
 
 ## Versioned repository archives
 

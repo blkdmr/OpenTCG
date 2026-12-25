@@ -63,6 +63,11 @@ CardManager (root orchestrator, move history)
 - Put game-specific behavior in `game/`; subclass `CardContainer`, `Card`, or `CardFactory` where appropriate. Edit `core/` for shared behavior changes.
 - Maintain JSON schema compatibility when extending card data
 - `CardManager` stays the central orchestrator — containers and factories register through it
+- Keep one board and one rule engine for offline AI and online play. The board uses `MatchSession` views and actions, never complete rule state.
+- Offline AI must remain permanently available without a network connection or provider initialization.
+- Isolate multiplayer services in providers under `game/multiplayer/`; do not add provider dependencies to `core/`, rules, AI or the board.
+- Never send complete match state, internal card IDs, hidden identities or deck order to clients. Use filtered snapshots and opaque visible-card tokens.
+- Preserve regression coverage for offline play and both player perspectives. When online providers are integrated, cover remote validation, privacy and interruption as well.
 
 ## Extension Patterns
 
@@ -136,6 +141,9 @@ func _ready():
 ## Validation Before Marking Work Done
 
 - Run `game/board/main.tscn`, `tests/test_duel.gd` and `tests/test_duel_scene.gd`
+- Run `tests/test_decks.gd`, `tests/test_ui_layout.gd` and `tests/test_match_session.gd`
+- Run `tests/test_multiplayer.gd` for the provider-independent lobby, protocol and shared online board.
+- Run `python3 scripts/test-gdsync.py` for separate-process tests through the actual SDK. Offline entry must leave the `GDSync` autoload without a script or child controllers.
 - Check the Godot editor for `@tool` errors (preview must not crash the editor)
 - Confirm JSON-driven cards still load from `card_info_dir`
 

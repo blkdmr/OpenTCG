@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 func fresh() -> MatchRules:
 	var rules := MatchRules.new()
-	rules.start(definitions, 42)
+	rules.start(definitions, 3)
 	return rules
 
 func put(rules: MatchRules, player: int, name: String, zone: String) -> int:
@@ -39,6 +39,16 @@ func put(rules: MatchRules, player: int, name: String, zone: String) -> int:
 	return -1
 
 func test_rules() -> bool:
+	var starters := [0, 0]
+	for match_seed in range(256):
+		var opening := MatchRules.new()
+		opening.start(definitions, match_seed)
+		var rolls := opening.state.opening_rolls
+		check(rolls[0] >= 1 and rolls[0] <= 6 and rolls[1] >= 1 and rolls[1] <= 6 and rolls[0] != rolls[1], "opening dice are in range and ties are rerolled")
+		check(opening.state.active_player == (0 if rolls[0] > rolls[1] else 1), "the higher die determines the first player")
+		starters[opening.state.active_player] += 1
+		check(opening.state.players[opening.state.active_player].hand.size() == 6 and opening.state.players[1 - opening.state.active_player].hand.size() == 5, "only the dice winner takes the first draw")
+	check(starters[0] > 0 and starters[1] > 0, "either seat can win the opening roll")
 	var rules := fresh()
 	check(rules.state.players[0].hand.size() == 6 and rules.state.players[1].hand.size() == 5, "opening and first draw")
 	var before := var_to_str(rules.state.cards) + var_to_str(rules.state.players)

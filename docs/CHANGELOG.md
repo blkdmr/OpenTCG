@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] — OpenTCG distribution
 
 ### Added
+- Supplied GD-Sync 1.0.2 adapter, lazy runtime activation, protected targeted protocol endpoint, configuration example and key-safe source packaging.
+- Real SDK process tests for complete matches, surrender, disconnection, late admission and rapid session cancellation; documented SDK compatibility patches.
+- Matching Godot 4.7.2 setup and desktop CI, native Linux/Windows builds, corrected Windows icon reference and Linux headless smoke verification.
+- Linux export preset alongside the existing Windows preset, with explicit JSON/license/credit inclusion and data-pack smoke verification.
+- Provider-independent lobby UI and host/client sessions, bounded application messages, Ready/deck compatibility, initial acknowledgement, request deduplication/rejection/resynchronization, interruption handling and simulated two-peer/shared-board tests. Online menus block local input without globally pausing reception; the online button uses the supplied GD-Sync adapter with project client-key configuration.
+- Shared offline `MatchSession` with turn-driven AI scheduling, cancellable pause-aware delay and a filtered board contract.
+- Observer-specific plain snapshots, opaque visible-card tokens, anonymous backs, snapshot validation/encoding and regression coverage for both seats.
+- Independent optional decks for both logical players, preserving the existing starter-deck defaults.
+- Architecture, multiplayer status/roadmap, dependencies, testing documentation and architecture decisions. GD-Sync implementation is authorized by the owner, with release/license review retained by the owner.
 - English landing page and GitHub Pages deployment workflow.
 - itch.io source packaging script, store copy, release instructions, and refreshed runtime screenshots of all three examples.
 

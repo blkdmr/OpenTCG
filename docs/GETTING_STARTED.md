@@ -2,6 +2,8 @@
 
 Import `project.godot` in Godot 4.7+ and press F5. The entry scene is `res://game/board/main.tscn`. You are working on an editable project: change the supplied files directly.
 
+The verified development baseline is Godot 4.7.2 stable. Offline AI uses the shared `MatchSession` without any network setup. The board consumes filtered views and submits opaque actions; keep rules in `MatchRules` and AI scheduling in the session. Lobby/host/client paths and the supplied GD-Sync adapter are implemented and tested with separate SDK processes. Configure the [GD-Sync project client keys](DEPENDENCIES.md#project-client-keys) to use the online button through the cloud service. The [implementation decision](adr/0004-gdsync-adoption.md) records the owner's release-review responsibility. See the [architecture](ARCHITECTURE.md) and [test commands](TESTING.md).
+
 ## 1. Change a card
 
 Open `data/cards/soldier.json`, change its `title`, `cost` or `attack`, and run again. The factory reads every JSON file in `data/cards/` when a match starts.
@@ -50,7 +52,7 @@ Edit `data/match_config.tres` in the Inspector to change life, opening hand, han
 
 Edit `data/ai_profile.tres` for evaluation weights and search limits. Opponent strategies live in `game/ai/` and receive public information plus their own hand. They submit actions through the same rules as the human player.
 
-The main scene exposes `match_seed` for reproducible deals and `computer_delay` for presentation timing. See [the game guide](../game/README.md) for all example controls and rules.
+The main scene uses `match_seed = 0` for a fresh random AI match; set a nonzero value to reproduce the deal and opening dice. The higher die determines the first player in both modes. `computer_delay` controls AI presentation timing. See [the game guide](../game/README.md) for all example controls and rules.
 
 ## 4. Build your own rules and table
 

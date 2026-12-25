@@ -66,13 +66,14 @@ func _run() -> void:
 	editor.get_node("%BackButton").pressed.emit()
 	check(not editor.visible and main.get_node("%MainMenu").visible, "back returns to menu")
 	main.get_node("%NewGameButton").pressed.emit()
+	main.session._process(MatchSession.OPENING_DURATION)
 	var counts := [{}, {}]
-	for card in main.turn_manager.rules.state.cards.values():
+	for card in main.session._turn_manager.rules.state.cards.values():
 		counts[card.owner][card.name] = counts[card.owner].get(card.name, 0) + 1
 	check(counts[0] == {"bolt": library.minimum_cards}, "match uses the human custom deck")
 	check(counts[1] == library.decks[0].cards, "CPU keeps the JSON starter deck")
 	check(main.views.size() == library.minimum_cards + 20, "visual cards match asymmetric deck sizes")
-	check(main.turn_manager.rules.state.winner == -1, "minimum deck survives opening draws")
+	check(main.session._turn_manager.rules.state.winner == -1, "minimum deck survives opening draws")
 	main._show_menu()
 	main._on_manage_decks_pressed()
 	editor.get_node("%RemoveCard").pressed.emit()

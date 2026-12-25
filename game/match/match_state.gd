@@ -9,6 +9,8 @@ var phase: String = "main"
 var turn: int = 1
 var winner: int = -1
 var resource_played: bool = false
+var opening: bool = false
+var opening_rolls: Array = []
 
 ## Copies logical data without scene nodes or shared mutable collections.
 func copy() -> MatchState:
@@ -21,4 +23,6 @@ func copy() -> MatchState:
 	result.turn = turn
 	result.winner = winner
 	result.resource_played = resource_played
+	result.opening = opening
+	result.opening_rolls = opening_rolls.duplicate()
 	return result

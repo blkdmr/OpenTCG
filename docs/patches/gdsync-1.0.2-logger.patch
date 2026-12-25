@@ -1,0 +1,22 @@
+--- a/addons/GD-Sync/Scripts/Logger.gd
++++ b/addons/GD-Sync/Scripts/Logger.gd
+@@ -55,7 +55,7 @@
+ 	logging_enabled = OS.is_debug_build()
+ 	set_process(logging_enabled)
+ 	
+-	if OS.has_feature("editor"):
++	if OS.has_feature("editor") and EngineDebugger.is_active():
+ 		debugger_singleton = Engine.get_singleton("EngineDebugger")
+ 		debugger_singleton.register_message_capture("gdsyncprofiler", _capture)
+ 		debugger_singleton.send_message("gdsyncprofiler:gamestart", [])
+@@ -83,6 +83,10 @@
+ 		for i in range(files.size()-4):
+ 			var log_time : int = keys[i]
+ 			DirAccess.remove_absolute(LOG_PATH+"/"+file_times[log_time])
++
++func _exit_tree() -> void:
++	if debugger_singleton != null and debugger_singleton.has_capture("gdsyncprofiler"):
++		debugger_singleton.unregister_message_capture("gdsyncprofiler")
+ 
+ func _process(delta: float) -> void:
+ 	log_timer -= delta

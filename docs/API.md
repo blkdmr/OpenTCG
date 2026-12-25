@@ -19,6 +19,7 @@ API reference for the shared card components in `core/`, derived from Card Frame
   - [DraggableObject](#draggableobject)
   - [DropZone](#dropzone)
   - [HistoryElement](#historyelement)
+- [Match session and views](#match-session-and-views)
 
 ---
 
@@ -1014,3 +1015,33 @@ func preload_card_data():
 ```
 
 For a working implementation, see the editable game in `game/` and its [rules and controls](../game/README.md).
+
+## Match session and views
+
+`MatchSession` in `game/match/match_session.gd` owns offline and provider-based host/client coordination. The board does not read complete `MatchState`, call rules or select AI moves.
+
+| API | Contract |
+| --- | --- |
+| `start_offline(definitions, match_seed, config, deck, difficulty, profile = null, player_id = 0)` | Close the previous session, create the authoritative rules and existing AI strategy, publish the local view and schedule AI if it owns the current turn. Difficulty indices are Easy/Normal/Hard (`0`/`1`/`2`). |
+| `start_host(provider, definitions, match_seed, config, decks, match_id)` | Initialize authoritative host rules with both lobby-validated decks and require the initial acknowledgement. |
+| `start_client(provider, definitions, config, match_id)` | Bind the expected host and match without creating rules or AI. |
+| `role: Role` | `OFFLINE_AI`, `ONLINE_HOST` or `ONLINE_CLIENT`. |
+| `input_enabled`, `available_actions` | Gate input during startup, the opening dice reveal, a pending client request, completion or interruption. Use these for controls rather than exposing snapshot actions directly. |
+| `view: Dictionary` | Observer-specific plain snapshot: version/revision, logical local seat, settings, active player, phase, turn, winner, `opening`, `opening_rolls`, players, visible cards and local `actions`. |
+| `submit_action(action: Dictionary) -> bool` | Submit an action from `available_actions` using opaque tokens. Resolve through the authority's `TurnManager`; clients return successful queuing and wait for confirmation. |
+| `surrender() -> void` | Concede for the local seat, including during an AI turn. |
+| `close() -> void` | Cancel pending AI work and release authority and observations. |
+| `computer_delay: float` | Delay before the next scheduled AI action, paused with offline gameplay. |
+| `view_updated`, `action_rejected(reason)`, `match_finished(winner)`, `match_interrupted(reason)` | Presentation notifications. Winner is a logical seat, not a visual side. |
+
+Player dictionaries expose `life`, `energy`, `max_energy`, `deck_count`, `hand_count`, `hand`, `board`, `resources` and `discard`. Only the local hand has tokens. There is no deck array. `cards` maps opaque integer tokens to visible card data; `id` is the token, never the rule ID. Hidden backs in the board have no card identity.
+
+`MatchProtocol.build_view(rules, player_id, revision)` constructs a perspective. Keep one instance per observer per match to preserve its token mapping. `internal_action(action)` is authority-only and requires prior validation against the current view's actions. `encode_view()` and `decode_view()` round-trip structurally validated plain snapshots with a 64 KiB limit; empty bytes/dictionaries indicate rejection. Object deserialization is disabled. The message codec adds bounded version/type/match/request/revision/payload envelopes. Sessions check provider-supplied identity and membership, deduplicate requests, reject stale revisions and resynchronize after 15 seconds, interrupting after another 15 seconds. Separate SDK processes verify local transport; cloud relay delivery remains unverified.
+
+`MatchRules.start(definitions, match_seed, config = null, player_deck = {}, opponent_deck = {})` accepts independently validated deck dictionaries for logical seats `0` and `1`. Each empty dictionary retains the JSON starter deck. Existing four-argument callers remain compatible.
+
+Rules roll a six-sided die for each logical seat, reroll ties and begin with the higher result. `opening_rolls` contains the final two values in seat order. Sessions set `opening` while revealing those values and block actions and AI until the reveal completes; online, the host waits for initial acknowledgement before timing the reveal. Protocol version 2 includes these public fields without exposing the match seed or hidden cards.
+
+`MultiplayerProvider` defines `connect_service()`, `create_room(code)`, `join_room(code)`, `close_admission()`, `send_message(recipient_id, data)` and `close()`, with connection, room, membership, verified-sender message and interruption signals. A production adapter must implement the contract; the base class is not a usable transport. `MatchLobby` shares `DeckLibrary`, validates compatibility and readiness, then hands the provider to the existing session. The board's `online_provider_scene` is configured to `game/multiplayer/providers/gdsync_provider.tscn`. The adapter loads SDK 1.0.2 only on connection and restores an inert `GDSync` autoload on shutdown. Configure client keys through the supplied example or runtime environment; never put service dependencies into rules or `core/`. `open_online(provider)` supports explicit integration and tests.
+
+See [architecture](ARCHITECTURE.md), [verification](TESTING.md) and [online implementation status](MULTIPLAYER.md).

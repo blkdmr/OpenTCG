@@ -6,7 +6,7 @@ var definitions: Dictionary
 var events: Array = []
 
 ## Creates independently shuffled decks using a local seeded generator.
-func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = null, player_deck: Dictionary = {}) -> void:
+func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = null, player_deck: Dictionary = {}, opponent_deck: Dictionary = {}) -> void:
 	definitions = card_definitions
 	state = MatchState.new()
 	events = []
@@ -20,8 +20,9 @@ func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = 
 	names.sort()
 	for player in range(2):
 		var data := {"life": state.settings.life, "energy": 0, "max_energy": 0, "deck": [], "hand": [], "board": [], "resources": [], "discard": []}
+		var deck := player_deck if player == 0 else opponent_deck
 		for name in names:
-			var copies := int(player_deck.get(name, 0)) if player == 0 and not player_deck.is_empty() else int(definitions[name].copies)
+			var copies := int(deck.get(name, 0)) if not deck.is_empty() else int(definitions[name].copies)
 			for count in range(copies):
 				var card: Dictionary = definitions[name].duplicate(true)
 				card.merge({"id": next_id, "owner": player, "ready": false}, true)
@@ -36,11 +37,15 @@ func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = 
 		state.players.append(data)
 		for i in range(state.settings.opening):
 			_draw(player)
+	state.opening_rolls = [rng.randi_range(1, 6), rng.randi_range(1, 6)]
+	while state.opening_rolls[0] == state.opening_rolls[1]:
+		state.opening_rolls = [rng.randi_range(1, 6), rng.randi_range(1, 6)]
+	state.active_player = 0 if state.opening_rolls[0] > state.opening_rolls[1] else 1
 	_begin_turn()
 
 ## Returns only actions legal for the active player in the current phase.
 func get_legal_actions() -> Array:
-	if state.winner != -1:
+	if state.winner != -1 or state.opening:
 		return []
 	var actions: Array = []
 	var player: Dictionary = state.players[state.active_player]

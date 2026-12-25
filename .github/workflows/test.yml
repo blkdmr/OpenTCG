@@ -1,0 +1,55 @@
+name: Test and export OpenTCG
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: "4.7.2"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install matching official engine and desktop templates
+        run: python scripts/setup-godot.py --version "$GODOT_VERSION"
+      - name: Import and run regression tests
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          "$GODOT_EXECUTABLE" --headless --path . --editor --quit > import.log 2>&1
+          "$GODOT_EXECUTABLE" --headless --path . --editor --quit > editor.log 2>&1
+          for test in duel duel_scene decks ui_layout match_session multiplayer; do
+            "$GODOT_EXECUTABLE" --headless --path . --script "tests/test_$test.gd" > "$test.log" 2>&1
+            grep -q "0 failures" "$test.log"
+          done
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' editor.log duel.log duel_scene.log decks.log ui_layout.log match_session.log multiplayer.log; then exit 1; fi
+      - name: Test real GD-Sync processes
+        run: python -u scripts/test-gdsync.py --godot "$GODOT_EXECUTABLE"
+      - name: Export both desktop builds
+        run: |
+          set -euo pipefail
+          mkdir -p build/linux build/windows
+          "$GODOT_EXECUTABLE" --headless --path . --export-release Linux build/linux/OpenTCG.x86_64 > linux-export.log 2>&1
+          "$GODOT_EXECUTABLE" --headless --path . --export-release OpenTCG build/windows/OpenTCG.exe > windows-export.log 2>&1
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' linux-export.log windows-export.log; then exit 1; fi
+      - name: Smoke test native build
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            build/windows/OpenTCG.exe --headless --quit-after 120 > native.log 2>&1
+          else
+            build/linux/OpenTCG.x86_64 --headless --quit-after 120 > native.log 2>&1
+          fi
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' native.log; then exit 1; fi

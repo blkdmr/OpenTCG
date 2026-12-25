@@ -13,6 +13,7 @@ func _initialize() -> void:
 func _run() -> void:
 	root.mode = Window.MODE_WINDOWED
 	var main = load("res://game/board/main.tscn").instantiate()
+	main.match_seed = 3
 	main.deck_library.save_path = "user://test-ui-layout-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)
@@ -25,13 +26,16 @@ func _run() -> void:
 			await create_timer(0.15).timeout
 		await process_frame
 		await process_frame
-		for screen in ["menu", "match", "confirmation", "details", "pause", "graveyard", "result", "decks"]:
+		for screen in ["menu", "dice", "match", "confirmation", "details", "pause", "graveyard", "result", "decks", "online_choice", "online_join", "online_connecting", "online_room", "online_ready"]:
 			match screen:
 				"menu":
 					main._show_menu()
+				"dice":
+					main._on_new_game_pressed()
+					paused = true
 				"match":
 					main._on_new_game_pressed()
-					var state: MatchState = main.turn_manager.rules.state
+					var state: MatchState = main.session._turn_manager.rules.state
 					for player in range(2):
 						for id in state.cards:
 							if state.cards[id].owner == player and state.cards[id].type == "unit" and state.players[player].board.size() < 4:
@@ -47,7 +51,8 @@ func _run() -> void:
 						while state.players[player].hand.size() < state.settings.hand:
 							state.players[player].hand.append(state.players[player].deck.pop_back())
 					state.cards[state.players[0].board[0]].ready = true
-					main._render()
+					main.session._process(MatchSession.OPENING_DURATION)
+					refresh(main)
 					if resolution == Vector2i(1920, 1024):
 						var width: float = main.get_node("PlayerBoard").size.x
 						root.min_size = Vector2i(2560, 1080)
@@ -70,27 +75,49 @@ func _run() -> void:
 					main._on_end_turn_pressed()
 				"details":
 					main._close_end_turn_confirmation()
-					main.show_card_details(main.views[main.turn_manager.rules.state.players[0].hand[0]])
+					main.show_card_details(visible_card(main, main.session._turn_manager.rules.state.players[0].hand[0]))
 				"pause":
 					main._open_pause_menu()
 				"graveyard":
 					main._close_pause_menu()
-					var state: MatchState = main.turn_manager.rules.state
+					var state: MatchState = main.session._turn_manager.rules.state
 					for player in range(2):
 						for zone in ["deck", "hand", "board", "resources"]:
 							state.players[player].discard.append_array(state.players[player][zone])
 							state.players[player][zone].clear()
-					main._render()
+					refresh(main)
 					main.get_node("%PlayerGraveyardButton").pressed.emit()
 				"result":
 					main._on_surrender_pressed()
 				"decks":
 					main._show_menu()
 					main._on_manage_decks_pressed()
+				"online_choice":
+					main.open_online(MultiplayerProvider.new())
+				"online_join":
+					main._lobby.get_node("%ChooseJoin").pressed.emit()
+				"online_connecting":
+					var code_input: LineEdit = main._lobby.get_node("%CodeInput")
+					code_input.text = "ABCDEFGH"
+					code_input.text_changed.emit(code_input.text)
+					main._lobby.get_node("%JoinRoom").pressed.emit()
+				"online_room":
+					main.open_online(MultiplayerProvider.new())
+					main._lobby.get_node("%CreateRoom").pressed.emit()
+					main._online_provider.local_id = 41
+					main._online_provider.host_id = 41
+					main._online_provider.members.append(41)
+					main._online_provider.room_joined.emit("ABCDEFGH")
+				"online_ready":
+					main._lobby._remote_id = 907
+					main._lobby._compatible = true
+					main._lobby._remote_deck = main._lobby._local_deck.duplicate()
+					main._lobby.ready_players = [true, true]
+					main._lobby._refresh()
 			await process_frame
 			await process_frame
 			var bounds: Rect2 = main.get_viewport_rect()
-			var ui: Control = main.get_node({"menu": "%MainMenu", "match": "%HUD", "confirmation": "%EndTurnConfirmation", "details": "%HUD", "pause": "%PauseMenu", "graveyard": "%HUD", "result": "%ResultScreen", "decks": "%DeckManager"}[screen])
+			var ui: Control = main._lobby if screen.begins_with("online_") else main.get_node({"menu": "%MainMenu", "dice": "%DiceRoll", "match": "%HUD", "confirmation": "%EndTurnConfirmation", "details": "%HUD", "pause": "%PauseMenu", "graveyard": "%HUD", "result": "%ResultScreen", "decks": "%DeckManager"}[screen])
 			for node in ui.find_children("*", "Control", true, false):
 				var control := node as Control
 				if control.is_visible_in_tree() and not main.get_node("%DetailScroll").is_ancestor_of(control) and not main.get_node("UI/HUD/Actions/Column/HintPanel").is_ancestor_of(control) and not main.get_node("%DeckManager").get_node("%PreviewScroll").is_ancestor_of(control):
@@ -134,11 +161,13 @@ func _run() -> void:
 				check(scrollbar.max_value > scrollbar.page, "large graveyards can scroll")
 				check(scrollbar.size.x >= 12, "graveyard scrollbar remains visible and usable")
 				scrollbar.value = scrollbar.max_value
-				main._render()
+				refresh(main)
 				await process_frame
 				check(scrollbar.value > 0, "live refresh preserves graveyard scroll position")
 				check(not main.get_node("%GraveyardPanel").get_global_rect().intersects(main.get_node("%CardDetails").get_global_rect()), "graveyard list and card details fit side by side")
 			if screen == "menu":
+				await tab_key()
+				check(root.gui_get_focus_owner() == main.get_node("%OnlineButton"), "keyboard reaches online play")
 				await tab_key()
 				check(root.gui_get_focus_owner() == main.get_node("%ManageDecksButton"), "keyboard reaches deck management")
 				await tab_key()
@@ -148,6 +177,15 @@ func _run() -> void:
 				check(root.gui_get_focus_owner() == main.get_node("%MenuButton"), "keyboard reaches return to menu")
 				await tab_key()
 				check(root.gui_get_focus_owner() == main.get_node("%RestartButton"), "result keeps focus above HUD")
+			elif screen == "online_choice":
+				await tab_key()
+				check(root.gui_get_focus_owner() == main._lobby.get_node("%ChooseJoin"), "keyboard reaches the join path")
+			elif screen == "online_join":
+				await tab_key()
+				check(root.gui_get_focus_owner() == main._lobby.get_node("%Back"), "code entry skips the disabled join action")
+			elif screen == "online_ready":
+				await tab_key()
+				check(root.gui_get_focus_owner() == main._lobby.get_node("%StartMatch"), "ready host can reach the start action with the keyboard")
 			if DisplayServer.get_name() != "headless":
 				var settle := 0.8
 				if not paused:
@@ -184,3 +222,10 @@ func tab_key() -> void:
 	event.keycode = KEY_TAB
 	root.push_input(event)
 	await process_frame
+
+func refresh(main: Control) -> void:
+	main.session._refresh_view()
+	main._render()
+
+func visible_card(main: Control, internal_id: int) -> Card:
+	return main.views[main.session._projection._tokens[internal_id]]

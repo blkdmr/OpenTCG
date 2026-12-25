@@ -2,6 +2,8 @@
 .godot/
 /android/
 /releases/
+/build/
+/addons/
 
 # Generated itch.io package and website assets (python3 scripts/package-itch.py)
 release/*.zip

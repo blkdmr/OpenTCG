@@ -49,4 +49,6 @@ Sitemap: https://blkdmr.github.io/OpenTCG/sitemap.xml
 
 Optimized screenshots, the existing pixel-art logo, social preview and compressed BoldPixels font are already included. Replace or edit the files here when changing the website; publishing requires no conversion tools. Keep image dimensions and `srcset` widths consistent with replacements.
 
+Keep the original PNG screenshots in `assets/screenshots/` committed and published at their existing paths. External sites, including the Godot Asset Library, embed these URLs even though the website uses optimized WebP images.
+
 Retain [the font attribution and license](assets/FONT_LICENSE.md). The font's glyphs and metrics are unchanged; the web copy uses WOFF compression. Game source packaging is separate and does not modify this directory.

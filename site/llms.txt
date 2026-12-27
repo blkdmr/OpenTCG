@@ -1,0 +1,50 @@
+# OpenTCG
+
+> OpenTCG is a free, MIT-licensed, open-source framework for 2D trading card games (TCGs) and collectible card games (CCGs) in Godot 4. It includes reusable card components and an editable, playable duel.
+
+OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes, JSON card definitions and Godot resources directly. Shared interactions live in `core/`; game-specific rules, presentation, AI, decks and multiplayer integration live in `game/`.
+
+## Features
+
+- Drag and drop, fanned hands, stacked piles, shuffling, flipping, animated movement and movement history with undo.
+- A turn-based duel with resources, energy, units, direct-damage spells and combat.
+- Permanently available offline Easy, Normal and Hard AI opponents.
+- A searchable deck builder with type filters, editable quantities and local saves.
+- Card inspection, graveyard browsing, pause, surrender, replay and keyboard menu navigation.
+- A shared offline/online board, filtered player views and a friendly one-on-one multiplayer lobby with a GD-Sync adapter.
+
+## Requirements and scope
+
+- Godot 4.7+ standard GDScript edition; the documented development and CI baseline is Godot 4.7.2 stable.
+- Import `project.godot` and press F5 to run `res://game/board/main.tscn`.
+- Offline AI requires no account, client keys or network connection.
+- Cloud multiplayer requires the separately supplied GD-Sync 1.0.2 SDK and project client keys. The SDK directory is ignored by Git and is absent from a fresh clone. Keep the vendor editor plugin disabled.
+- Simulations and separate real SDK processes using local transport are documented as verified. Cloud relay and Windows/Linux cross-network matches still require validation. There is no reconnection or host migration; the host is trusted with complete match state.
+- Campaign progression and a generic card-effect system are not included. New JSON fields require matching rule, action and presentation changes to implement new effects.
+
+## Official documentation
+
+- [Website](https://blkdmr.github.io/OpenTCG/): Project overview and downloads.
+- [Documentation](https://blkdmr.github.io/OpenTCG/documentation.html): Official documentation hub.
+- [Getting started](https://blkdmr.github.io/OpenTCG/getting-started.html): Import and customize the project.
+- [Card creation](https://blkdmr.github.io/OpenTCG/card-creation.html): JSON definitions and artwork.
+- [Deck builder](https://blkdmr.github.io/OpenTCG/deck-builder.html): Catalog, deck editing and local storage.
+- [FAQ](https://blkdmr.github.io/OpenTCG/faq.html): Requirements and licensing.
+- [Full technical documentation](https://blkdmr.github.io/OpenTCG/llms-full.txt): Self-contained API, configuration and usage examples derived from repository documentation and source.
+- [Repository and README](https://github.com/blkdmr/OpenTCG): Source project and setup instructions.
+- [Customization walkthrough](https://github.com/blkdmr/OpenTCG/blob/main/docs/GETTING_STARTED.md): Files and settings to edit.
+- [Component API](https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md): Shared card components and match sessions.
+- [Architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md): Rules, sessions, views and providers.
+- [Multiplayer status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md): Lobby, protocol, privacy and limitations.
+- [Dependencies](https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md): SDK version, patches and client-key configuration.
+- [Testing](https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md): Regression runners, SDK tests and exports.
+- [Packaging](https://github.com/blkdmr/OpenTCG/blob/main/scripts/README.md): Source archives and release checks.
+- [Download on itch.io](https://blkdmr.itch.io/opentcg): Project distribution.
+
+## License and credits
+
+- [OpenTCG code: MIT](https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md), including commercial use; retain copyright and license notices.
+- [Card Framework 1.4.0: MIT](https://github.com/blkdmr/OpenTCG/blob/main/core/LICENSE), by Hyunjoon Park and contributors.
+- Original playing-card artwork: Kenney Boardgame Pack, CC0.
+- [BoldPixels font attribution](https://github.com/blkdmr/OpenTCG/blob/main/assets/font/README.md): BoldPixels by Yuki, CC BY-SA 4.0.
+- GD-Sync retains its own dependency license; review its supplied license before distribution.

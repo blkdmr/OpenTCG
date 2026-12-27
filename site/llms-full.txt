@@ -1,0 +1,694 @@
+# OpenTCG technical documentation
+
+> OpenTCG is an MIT-licensed, open-source Godot framework for 2D trading card games (TCGs) and collectible card games (CCGs). It combines shared card interactions from Card Framework 1.4.0 with an editable duel, offline AI, local deck management and provider-based one-on-one multiplayer.
+
+This document describes the checked-in project. It is maintained as a static UTF-8 file alongside the website. API names, signatures, defaults and examples below are checked against the source; older guide examples and the upstream changelog may describe historical behavior. Verification status attributed to repository guides is not a claim that cloud or cross-platform acceptance tests have been completed.
+
+## Official sources
+
+- [Website](https://blkdmr.github.io/OpenTCG/)
+- [Documentation hub](https://blkdmr.github.io/OpenTCG/documentation.html)
+- [Getting started website guide](https://blkdmr.github.io/OpenTCG/getting-started.html)
+- [Card creation website guide](https://blkdmr.github.io/OpenTCG/card-creation.html)
+- [Deck builder website guide](https://blkdmr.github.io/OpenTCG/deck-builder.html)
+- [Requirements and licensing FAQ](https://blkdmr.github.io/OpenTCG/faq.html)
+- [Concise project reference](https://blkdmr.github.io/OpenTCG/llms.txt)
+- [Repository and README](https://github.com/blkdmr/OpenTCG)
+- [Customization walkthrough](https://github.com/blkdmr/OpenTCG/blob/main/docs/GETTING_STARTED.md)
+- [Playable example guide](https://github.com/blkdmr/OpenTCG/blob/main/game/README.md)
+- [Shared component overview](https://github.com/blkdmr/OpenTCG/blob/main/core/README.md)
+- [Component API reference](https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md)
+- [Architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md)
+- [Multiplayer implementation status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md)
+- [Remaining multiplayer acceptance work](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER_ROADMAP.md)
+- [Dependencies and configuration](https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md)
+- [Testing and verification](https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md)
+- [Packaging](https://github.com/blkdmr/OpenTCG/blob/main/scripts/README.md)
+- [Upstream Card Framework changelog](https://github.com/blkdmr/OpenTCG/blob/main/docs/CHANGELOG.md)
+
+Repository paths below are relative to the project root. Godot's `res://` refers to that root; `user://` refers to Godot's per-user application data directory.
+
+## Requirements and first run
+
+Use Godot 4.7+ standard GDScript edition. The documented development baseline and CI engine/template version is Godot 4.7.2 stable. Shared components are included in `core/` and need no addon installation. Offline AI needs no account, client keys, network connection or provider initialization. Python 3 is used by optional packaging, engine setup and SDK test helpers; those helpers use the standard library.
+
+1. Download the source project from [itch.io](https://blkdmr.itch.io/opentcg), or clone the repository.
+2. Import `project.godot` in Godot and wait for asset import.
+3. Press F5 to run `res://game/board/main.tscn`.
+4. Choose Easy, Normal or Hard and select Start match.
+5. Edit a definition in `data/cards/` and run again.
+
+Cloud play additionally needs the separately supplied GD-Sync 1.0.2 SDK in `addons/GD-Sync/` and project client keys. This directory is ignored by Git and is not included in a fresh clone. Obtain the owner-supplied SDK or a release explicitly including it. Keep the vendor editor plugin disabled; OpenTCG starts the SDK only when connecting online.
+
+The project uses the GL Compatibility renderer. `project.godot` sets a 1920 by 1024 viewport, `canvas_items` stretching, `expand` aspect handling and `assets/font/BoldPixels.ttf` as the default UI font. The configured `GDSync` autoload initially loads an empty runtime scene.
+
+## Included features and limits
+
+Shared components support dragging, drop detection, fanned hands, stacked piles, shuffling, front/back faces, animated movement and movement undo. The example supplies resources, energy, units, direct-damage spells, combat, three AI difficulties, deck management, card details, graveyard browsing, pause, surrender and replay. Menus support keyboard navigation.
+
+One board and rule engine serve offline AI and online host/client sessions. Online support includes a private two-player room lobby, compatibility checks, validated decks, Ready confirmation, host authority, filtered snapshots and a GD-Sync provider.
+
+The project is an editable starting implementation. Campaign progression, generic triggered effects, responses during the opposing turn, reconnection, host migration and trusted dedicated servers are not implemented. New JSON fields alone do not add effects. The documented network verification covers simulations and separate real SDK processes with local transport; cloud relay, service quotas and Windows/Linux cross-network play still need acceptance testing. Friendly host authority allows the host to inspect both hands.
+
+## Repository map and extension points
+
+| Path | Responsibility |
+| --- | --- |
+| `core/` | Shared cards, containers, factories, dragging, drop zones, layout, animation and movement history |
+| `game/board/main.tscn`, `main.gd` | Entry scene, menus, table layout, selection and rendering |
+| `game/board/duel_zone.gd`, `turn_hand.gd` | Game-specific container and drop behavior |
+| `game/cards/` | Card views, anonymous hidden cards and configured JSON factory |
+| `game/decks/` | Catalog/deck editor and persistent deck library |
+| `game/match/` | Logical state, rules, turn manager, match session, protocol and configuration type |
+| `game/ai/` | Opponent interface, Easy/Normal/Hard strategies and AI profile type |
+| `game/multiplayer/` | Lobby, provider contract, inert runtime scene and service-specific adapters |
+| `game/ui/duel_theme.tres` | Menu and HUD theme |
+| `data/cards/*.json` | Definitions and starter-deck quantities |
+| `data/match_config.tres` | Match configuration resource |
+| `data/ai_profile.tres` | AI profile resource |
+| `assets/src/` | Duel artwork, frames and editable artwork sources |
+| `assets/cards/` | Original playing-card artwork |
+| `assets/font/` | UI font and attribution |
+| `docs/` | Guides, API, architecture, dependency details, ADRs and screenshots |
+| `tests/` | Headless regression scripts and test-only simulated provider |
+| `scripts/` | Packaging, official engine/template setup and real SDK test helpers |
+| `export_presets.cfg` | Windows `OpenTCG` and `Linux` native export presets |
+| `site/` | Directly published static website and these text documents |
+| `.github/workflows/pages.yml` | GitHub Pages artifact upload and deployment |
+
+Put game-specific changes in `game/` and shared interaction changes in `core/`. Preserve JSON compatibility and the central `CardManager` registration model. Keep rules and AI independent of scene nodes and providers. The board consumes session views and submits session actions; it does not calculate costs, damage or AI choices independently.
+
+## Playable duel
+
+The default match starts each player at 20 life with five cards. Each starter deck contains 20 cards. Both players draw on their first turn, so the first player sees six cards before acting. An empty draw loses the match. Hands persist between turns; a draw beyond the ten-card limit goes to the drawing player's graveyard.
+
+Both seats roll a six-sided die. Ties are rerolled; the higher result starts. The host generates online rolls. Sessions reveal the final rolls for 2.5 seconds and block actions and AI until the reveal ends. The online reveal starts after initial acknowledgement.
+
+- Main phase: play one resource per turn, up to the energy cap of ten. It adds one maximum energy and one available energy. Energy refills at the start of the owner's turn.
+- Units and spells cost energy and are played in Main phase. There are four unit spaces per player by default.
+- Select a hand card and choose Play selected, or drag a resource/unit to its legal zone. Bolt can target an enemy unit or opposing avatar; Play selected targets the opponent directly.
+- Combat: ready units attack once each turn. New units cannot attack on their entry turn. Attack an enemy unit when one exists; direct attacks require an empty enemy field.
+- Unit combat deals simultaneous damage. Damage persists. Dead units and resolved spells go to their owner's graveyard.
+- Combat advances from Main phase; End turn skips the remaining phases. Begin, draw and end phases resolve automatically.
+- Life at zero or below loses the match. Surrender concedes, including during the opponent's turn once session input is enabled.
+- Hover a face-up card to inspect text and current stats. Scroll long descriptions with the mouse wheel while hovering. Click either graveyard to browse its cards, newest first.
+- Escape opens/closes the match menu. Offline pause freezes gameplay and AI delay. Online menus block local actions while receiving updates. Result screens offer replay or return to menu.
+- Menus support Tab/arrows and Enter/Space. Manage decks supports creation, renaming, duplication, deletion, catalog search, type filters and editable quantities.
+
+The local player is always rendered on the bottom side, regardless of logical seat. Presentation animations do not resolve rules.
+
+## Card data and artwork configuration
+
+Sources: [JSON factory](https://github.com/blkdmr/OpenTCG/blob/main/core/json_card_factory.gd), [card definitions](https://github.com/blkdmr/OpenTCG/tree/main/data/cards), [configured factory scene](https://github.com/blkdmr/OpenTCG/blob/main/game/cards/card_factory.tscn).
+
+Each JSON filename identifies a card. Keep its unique `name` equal to the filename without `.json`. Supply both `name` and `front_image`: the current factory reads `card_info.name` when creating a card. Additional fields pass through as game data.
+
+| Field | Use in the example |
+| --- | --- |
+| `name` | Definition identifier matching the JSON filename |
+| `front_image` | Texture path relative to `card_asset_dir` |
+| `title` | Display name |
+| `type` | `resource`, `unit` or `spell` |
+| `cost` | Energy cost; supplied resources use zero |
+| `copies` | Starter deck copies for each seat unless an explicit deck replaces them |
+| `attack`, `health` | Unit combat stats |
+| `damage` | Direct-damage spell amount |
+| `effect_text` | Optional inspector rules text |
+| `flavour_text` | Optional inspector narrative text |
+
+The supplied `soldier.json` is:
+
+```json
+{
+  "name": "soldier",
+  "title": "Soldier",
+  "type": "unit",
+  "cost": 2,
+  "copies": 4,
+  "attack": 3,
+  "health": 2,
+  "effect_text": "A unit with 3 attack and 2 life. Units may attack once per turn, starting on the turn after they enter play. Units deal combat damage simultaneously.",
+  "flavour_text": "No crown, no legend. Just the courage to hold the line.",
+  "front_image": "../src/soldier.svg"
+}
+```
+
+| Supplied card | Type | Cost | Starter copies | Stats/effect |
+| --- | --- | --- | --- | --- |
+| Resource | resource | 0 | 8 | One maximum and available energy, within the match limit |
+| Soldier | unit | 2 | 4 | 3 attack, 2 health |
+| Guardian | unit | 3 | 4 | 2 attack, 5 health |
+| Bolt | spell | 2 | 4 | 3 damage to an enemy unit or player |
+
+In `game/cards/card_factory.tscn`, `default_card_scene` points to `battle_card.tscn`, `card_asset_dir` is `res://assets/cards`, and `card_info_dir` is `res://data/cards`. `back_image` is an `AtlasTexture` cropping `assets/src/card-frame-back.svg`. Card fronts also use artwork from `assets/src/`; relative paths such as `../src/guardian.svg` resolve from `assets/cards/`.
+
+Edit `game/cards/battle_card.tscn` to change presentation and `game/board/main.gd` to change how visible definitions and stats fill the view. SVG artwork is used at runtime; `.aseprite` files are editable sources, requiring export before use. No Aseprite addon is required. Move resources inside Godot when possible so references update, and preserve `.uid` and `.import` sidecars.
+
+To implement a new effect, extend both legal-action generation and resolution in `MatchRules`, then update projection/validation, presentation, AI evaluation and regression tests where affected. Inspector effect text is descriptive; it is not an executable effect language.
+
+## Match and AI settings
+
+Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_config.gd), [AIProfile](https://github.com/blkdmr/OpenTCG/blob/main/game/ai/ai_profile.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/game/board/main.gd).
+
+Edit `data/match_config.tres` in the Inspector. It uses `MatchConfig extends Resource`:
+
+| Property | Type | Default | Inspector range |
+| --- | --- | --- | --- |
+| `starting_life` | int | 20 | 1..100 |
+| `starting_hand` | int | 5 | 1..10 |
+| `hand_limit` | int | 10 | 1..20 |
+| `board_limit` | int | 4 | 1..4 |
+| `energy_limit` | int | 10 | 1..10 |
+
+The supplied board has space for up to four units per side. The rules expose settings as `life`, `opening`, `hand`, `board` and `energy`.
+
+Edit `data/ai_profile.tres`, using `AIProfile extends Resource`:
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `life_weight` | float | 5.0 |
+| `board_weight` | float | 2.0 |
+| `hand_weight` | float | 1.0 |
+| `resource_weight` | float | 3.0 |
+| `energy_weight` | float | 0.5 |
+| `search_depth` | int | 3; Inspector range 1..3 |
+| `search_budget` | int | 128; Inspector range 1..128 |
+
+The board exports `config: MatchConfig`, `ai_profile: AIProfile`, `computer_delay: float = 0.6`, `match_seed: int = 0` and `online_provider_scene: PackedScene`. At the board level, zero requests a fresh random offline seed; nonzero reproduces the deal and opening dice. Direct `MatchRules.start()` and `MatchSession.start_offline()` calls use the supplied seed. Delay controls presentation timing separately from AI strategy. Difficulty indices are Easy `0`, Normal `1` and Hard `2`.
+
+## Deck library and persistence API
+
+Source: [DeckLibrary](https://github.com/blkdmr/OpenTCG/blob/main/game/decks/deck_library.gd), extending `RefCounted`.
+
+| Member | Contract |
+| --- | --- |
+| `save_path: String` | Defaults to `user://decks.json` |
+| `definitions: Dictionary` | Catalog keyed by definition name |
+| `minimum_cards: int` | Set to `starting_hand + 1` when loading |
+| `decks: Array[Dictionary]` | Each deck has `name` and a `cards` count dictionary |
+| `active_deck: int` | Index of the selected deck |
+| `load_decks(card_definitions: Dictionary, starting_hand: int) -> String` | Supplies the JSON starter when no save exists; reads/validates saved structure and quantities; returns an empty string on success or an error message |
+| `save_decks() -> String` | Saves drafts and active selection through a `.tmp` file and rename; returns an empty string on success or an error message |
+| `validation_error(cards: Dictionary) -> String` | Checks catalog membership and minimum card count; empty string means playable |
+
+Default playable minimum is six cards. There is no copy limit. Unfinished drafts may be saved but cannot be selected for play. Offline CPU decks keep the JSON `copies` quantities. Online participants choose independently validated decks; protocol validation additionally requires positive integer quantities before shared deck validation.
+
+The save format is:
+
+```json
+{
+  "decks": [
+    {
+      "name": "Starter deck",
+      "cards": {"resource": 8, "soldier": 4, "guardian": 4, "bolt": 4}
+    }
+  ],
+  "active_deck": 0
+}
+```
+
+`DeckManager` is the UI controller in `game/decks/deck_manager.gd`. Its `setup(deck_library: DeckLibrary, card_catalog: Dictionary)` receives the shared library and factory catalog. It emits `closed` and `decks_changed`; editing updates the library and saves automatically.
+
+## Match architecture and logical API
+
+Sources: [MatchState](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_state.gd), [MatchRules](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_rules.gd), [TurnManager](https://github.com/blkdmr/OpenTCG/blob/main/game/match/turn_manager.gd).
+
+The board submits opaque visible actions to `MatchSession`. An authoritative session translates validated actions to internal IDs and routes them through `TurnManager` to `MatchRules`, which mutates `MatchState`. The session publishes observer-specific `MatchProtocol` views. AI uses rule observations and legal internal actions through the same authoritative validator.
+
+### MatchState extends RefCounted
+
+`settings: Dictionary`, `players: Array` and `cards: Dictionary` hold logical data without scene references. Other fields are `active_player: int = 0`, `phase: String = "main"`, `turn: int = 1`, `winner: int = -1`, `resource_played: bool = false`, `opening: bool = false` and `opening_rolls: Array = []`.
+
+Player dictionaries contain `life`, `energy`, `max_energy`, `deck`, `hand`, `board`, `resources` and `discard`. Zone arrays contain internal card instance IDs. Card dictionaries copy definitions and add `id`, `owner` and `ready`; health is mutable during combat. `copy() -> MatchState` copies logical collections without sharing mutable player/card data.
+
+### MatchRules extends RefCounted
+
+| Method/member | Contract |
+| --- | --- |
+| `state: MatchState` | Complete authoritative state, never a client snapshot |
+| `definitions: Dictionary` | Definition catalog |
+| `events: Array` | Current initialization/resolution events |
+| `start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = null, player_deck: Dictionary = {}, opponent_deck: Dictionary = {}) -> void` | Initializes state, independently shuffles decks with a local seeded generator, deals opening hands, rolls dice and begins the first turn |
+| `get_legal_actions() -> Array` | Lists current active-player legal actions; empty during opening or after completion |
+| `apply_action(player_id: int, action: Dictionary) -> Array` | Validates the whole action before mutation; invalid actions return `[]`; accepted actions return resolution events |
+| `get_observation(player_id: int) -> MatchState` | Supplies public cards and that seat's hand while hiding both deck orders and opponent hand definitions; used internally for AI |
+
+Each explicit nonempty deck replaces the starter quantities for its logical seat; omitted or empty dictionaries use JSON `copies`. Callers validate custom decks before starting. Rules initialize sorted definition names and unique internal IDs. The state winner is `-1` while unfinished, otherwise logical seat `0` or `1`.
+
+Internal action shapes are:
+
+```gdscript
+{"type": "play", "card": instance_id, "target": -1}
+{"type": "play", "card": spell_id, "target": enemy_unit_id}
+{"type": "attack", "card": attacker_id, "target": enemy_unit_id}
+{"type": "attack", "card": attacker_id, "target": -1}
+{"type": "advance"}
+{"type": "end"}
+```
+
+`-1` as target means the opposing player. `advance` moves Main to Combat or ends Combat; `end` ends the turn from either interactive phase. Actions must exactly match a current legal action. Events include `action`, `phase`, `death` and `finished`. Automatic phase events can name `begin`, `draw` and `end`; stable player-facing phases are `main` and `combat`.
+
+An AI observation is an internal simulation contract, not the network representation: it uses placeholder IDs for hidden cards. Clients receive only filtered plain protocol views with opaque tokens.
+
+### TurnManager extends Node
+
+`rules` is a `MatchRules` instance. `submit(player_id: int, action: Dictionary) -> bool` applies rules, returns false for rejection and emits events for accepted actions. `surrender(player_id: int) -> void` sets the other seat as winner unless already finished. Signals are `phase_changed(phase: String)`, `action_resolved(events: Array)` and `match_finished(winner: int)`.
+
+### Logic-only example
+
+This uses existing card definitions without scene rendering or provider initialization:
+
+```gdscript
+extends SceneTree
+
+func _init() -> void:
+	var definitions: Dictionary = {}
+	for card_name in ["resource", "soldier", "guardian", "bolt"]:
+		var path := "res://data/cards/%s.json" % card_name
+		definitions[card_name] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var rules := MatchRules.new()
+	rules.start(definitions, 42, MatchConfig.new())
+	var player_id := rules.state.active_player
+	var events := rules.apply_action(player_id, {"type": "end"})
+	assert(not events.is_empty())
+	quit()
+```
+
+Save as a project script and run `godot --headless --path . --script res://your_script.gd` after importing the project. This tests the logical rules; the board/session layer owns the opening reveal and UI timing.
+
+## MatchSession API
+
+Source: [MatchSession](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_session.gd), extending `Node`.
+
+Roles are `Role.OFFLINE_AI`, `Role.ONLINE_HOST` and `Role.ONLINE_CLIENT`. Only authoritative roles own a `TurnManager`. Only offline mode constructs an opponent and pausable AI timer. A client has no complete state, internal rule IDs, match seed, rule engine or AI instance.
+
+| Method | Contract |
+| --- | --- |
+| `start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, difficulty: int, profile: AIProfile = null, player_id: int = 0) -> void` | Closes the previous session, builds rules/AI, publishes a local view and coordinates opening/AI timing; explicit deck belongs to the chosen local seat |
+| `start_host(provider: MultiplayerProvider, definitions: Dictionary, match_seed: int, config: MatchConfig, decks: Array, match_id: String) -> void` | Starts authoritative host rules with two lobby-validated decks and waits for initial client acknowledgement |
+| `start_client(provider: MultiplayerProvider, definitions: Dictionary, config: MatchConfig, match_id: String) -> void` | Binds provider, expected authority, catalog, configuration and match; waits for the initial snapshot |
+| `submit_action(action: Dictionary) -> bool` | Requires an action from `available_actions`; validates/translates locally or queues one client request; client success means queued, with confirmation arriving later |
+| `surrender() -> void` | Submits concession for the local seat when session input is enabled |
+| `close() -> void` | Stops pending AI, disconnects authority/provider signals, closes the provider and clears views and pending requests |
+
+| Public field/property | Meaning |
+| --- | --- |
+| `role: Role` | Current coordination role |
+| `local_player: int` | Logical seat |
+| `view: Dictionary` | Current observer-specific snapshot |
+| `computer_delay: float = 0.6` | Seconds before a scheduled offline AI action |
+| `revision: int = 0` | Snapshot revision |
+| `input_enabled: bool` | Session active/started, no pending request, nonempty view, opening complete and no winner |
+| `available_actions: Array` | Current view's actions when input is enabled, otherwise `[]` |
+
+Use the legal-action array to determine turn-specific controls: `input_enabled` also allows concession during an opponent turn. Signals are `view_updated()`, `action_rejected(reason: String)`, `match_finished(winner: int)` and `match_interrupted(reason: String)`. A winner is a logical seat, not a visual side.
+
+Each accepted action refreshes views, increments revision and checks whether to schedule AI. Offline pause freezes the timer. Closing/restarting cancels old work before releasing it. Opening duration is `OPENING_DURATION = 2.5` seconds. Response timeout is `RESPONSE_TIMEOUT = 15.0` seconds.
+
+### Offline session example
+
+Attach this to a Node in a project scene. It loads current JSON definitions and settings, starts Normal AI and automatically ends each local turn after the dice reveal:
+
+```gdscript
+extends Node
+
+var session := MatchSession.new()
+
+func _ready() -> void:
+	add_child(session)
+	var definitions: Dictionary = {}
+	for card_name in ["resource", "soldier", "guardian", "bolt"]:
+		definitions[card_name] = JSON.parse_string(
+			FileAccess.get_file_as_string("res://data/cards/%s.json" % card_name))
+	session.start_offline(definitions, 42,
+		load("res://data/match_config.tres"), {}, 1,
+		load("res://data/ai_profile.tres"))
+
+func _process(_delta: float) -> void:
+	var action := {"type": "end"}
+	if session.available_actions.has(action):
+		session.submit_action(action)
+
+func _exit_tree() -> void:
+	session.close()
+```
+
+For UI actions involving cards, take the complete dictionary from `available_actions` instead of constructing internal card IDs. The supplied board demonstrates selection, drop validation and target controls.
+
+## AI API and behavior
+
+Sources: [AI implementations](https://github.com/blkdmr/OpenTCG/tree/main/game/ai).
+
+`OpponentAI extends RefCounted` has `profile: AIProfile` and a local `RandomNumberGenerator` named `rng`. Override `choose_action(observation: MatchState, legal_actions: Array) -> Dictionary`. The base implementation returns the first legal action or `{}`. All strategies receive public information and their own hand, never deck order or opponent hand definitions.
+
+- `EasyAI` chooses a seeded random legal action, including passing.
+- `NormalAI` simulates each immediate action on a copied observation and selects the highest evaluation.
+- `HardAI` expands its own-turn actions breadth first under `search_depth` and `search_budget`. Default limits are three actions and 128 simulated states per decision. `visited: int` records the number visited. It does not search the opponent's future turn or predict hidden cards.
+
+Evaluation is own minus opposing weighted material: life, hand count, maximum energy, available energy and each board unit's attack plus health. Terminal wins/losses score +10000/-10000. Session AI randomness uses `match_seed + 1`; the board's `computer_delay` changes timing without changing the strategy.
+
+## Views, protocol and privacy
+
+Source: [MatchProtocol](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_protocol.gd), extending `RefCounted`.
+
+Constants are `VERSION = 2`, `MAX_MESSAGE_BYTES = 64 * 1024` and `FIRST_TOKEN = 0x40000000`. Opaque integer tokens are randomly assigned in `0x40000000..0x7fffffff` when cards become visible. Keep one projection instance per observer per match so mappings remain stable and independent across perspectives.
+
+| Method | Contract |
+| --- | --- |
+| `build_view(rules: MatchRules, player_id: int, revision: int) -> Dictionary` | Produces a filtered observer snapshot |
+| `internal_action(action: Dictionary) -> Dictionary` | Authority-only translation of an action already checked against current visible actions |
+| `configuration(config: MatchConfig) -> Dictionary` | Static; returns public match settings |
+| `content_fingerprint(definitions: Dictionary, config: MatchConfig) -> String` | Static; fingerprints catalog/configuration for compatibility; excludes chosen decks |
+| `encode_view(view: Dictionary) -> PackedByteArray` | Static; validates and serializes a bounded snapshot; empty bytes on rejection |
+| `decode_view(data: PackedByteArray) -> Dictionary` | Static; validates decoded plain snapshot; `{}` on rejection |
+| `encode_message(type: String, match_id: String, request_id: int, revision: int, payload: Dictionary) -> PackedByteArray` | Static; validates and serializes a bounded envelope |
+| `decode_message(data: PackedByteArray) -> Dictionary` | Static; validates envelope before lobby/session handling; `{}` on rejection |
+| `is_valid_deck(cards: Variant) -> bool` | Static; checks a dictionary of nonempty string names to positive integer counts |
+| `is_valid_message(message: Variant) -> bool` | Static; validates envelope and type-specific payload |
+| `is_valid_view(view: Variant) -> bool` | Static; validates snapshot shape, values, zones, card fields and action references |
+
+Serialization uses `var_to_bytes` and `bytes_to_var` with object deserialization disabled. View and envelope byte limits are 64 KiB.
+
+A view contains exactly these top-level fields: `version`, `revision`, `local_player`, `settings`, `active_player`, `phase`, `turn`, `winner`, `opening`, `opening_rolls`, `players`, `cards` and `actions`.
+
+Each of the two player dictionaries exposes `life`, `energy`, `max_energy`, `deck_count`, `hand_count`, `hand`, `board`, `resources` and `discard`. The local hand has visible tokens; the opponent hand array is empty, with only its count supplied. There is no deck array or deck order.
+
+`cards` maps tokens to visible dictionaries with token-valued `id`. The projection permits `name`, `title`, `type`, `cost`, `owner`, `ready`, `attack`, `health`, `damage`, `effect_text` and `flavour_text` as applicable. It does not include artwork paths, starter quantities, internal IDs or hidden definitions. `actions` uses tokens for card/target IDs, preserving `-1` for the opposing player. The board creates anonymous back nodes with no hidden name, definition, illustration or internal identity.
+
+Envelopes contain `version`, `type`, `match_id`, `request_id`, `revision` and `payload`. Lobby types are `hello`, `deck`, `ready` and `lobby_state`. Session types are `start`, `action`, `surrender`, `update`, `reject`, `resync_request` and `finished`.
+
+The authority validates provider-supplied sender identity, room membership, match ID, request/revision and action legality. Requests are deduplicated. Stale revisions receive rejection with the complete current filtered view. Only one client request may be pending. After 15 seconds without response, resynchronization is requested; another 15 seconds without response interrupts the match. Resynchronization invalidates unprocessed pending intent. Snapshots replace previous views; presentation must not apply a transition again as a separate event. There is no turn timer.
+
+## Multiplayer provider, lobby and GD-Sync
+
+Sources: [provider contract](https://github.com/blkdmr/OpenTCG/blob/main/game/multiplayer/multiplayer_provider.gd), [lobby](https://github.com/blkdmr/OpenTCG/blob/main/game/multiplayer/lobby.gd), [GD-Sync adapter](https://github.com/blkdmr/OpenTCG/blob/main/game/multiplayer/providers/gdsync_provider.gd).
+
+### MultiplayerProvider extends Node
+
+State fields are `local_id: int = -1`, `host_id: int = -1`, `members: Array[int] = []` and `room_code: String = ""`. Provider identities are separate from logical seats.
+
+Implement `connect_service() -> void`, `create_room(code: String) -> void`, `join_room(code: String) -> void`, `close_admission() -> void`, `send_message(recipient_id: int, data: PackedByteArray) -> bool` and `close() -> void`. Delivery must be reliable and targeted, and received sender identities must come from the service. The base class is a contract, not a working transport.
+
+Signals are `connected()`, `room_created(code: String)`, `room_creation_failed(collision: bool, reason: String)`, `room_joined(code: String)`, `members_changed()`, `message_received(sender_id: int, data: PackedByteArray)` and `interrupted(reason: String)`.
+
+### MatchLobby
+
+The lobby controller shares `DeckLibrary` and `MatchSession`. Its public operations are `setup(provider, session, library, config)`, `create_room()`, `join_room(code)`, `select_deck(index)`, `toggle_ready()`, `start_match()`, `leave()` and `close()`. Signals are `match_started()` and `closed()`. `ready_players` stores the two Ready flags and `can_start` indicates whether the host may start.
+
+Room codes contain eight characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, with at most three collision attempts. The lobby compares protocol/catalog/configuration compatibility, validates deck quantities and playability, and requires both participants Ready. Changing a deck cancels that participant's Ready. Invalid drafts block readiness without closing the room.
+
+Only the guest sends its private deck to the host authority. The host does not send its deck composition to the guest. The host closes admission before starting; the session takes over the provider and requires the first snapshot acknowledgement before enabling play.
+
+Choose Play online, create a room and share the code, or join with a friend's code. Choose decks, confirm Ready on both sides, then let the creator start. Disconnection, service loss or unexpected host change interrupts an unfinished match without persistent results or AI fallback.
+
+### GD-Sync configuration and lifecycle
+
+The supplied board configures `online_provider_scene` to `game/multiplayer/providers/gdsync_provider.tscn`. `open_online(provider: MultiplayerProvider)` also accepts explicit integration/test providers. `tests/simulated_provider.gd` is test-only.
+
+1. Obtain the owner-supplied GD-Sync 1.0.2 SDK in `addons/GD-Sync/`.
+2. Create/sign in to a GD-Sync project and obtain a public/private client key pair. Both participants use the same project and client pair.
+3. Copy `game/multiplayer/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill the values:
+
+```ini
+[keys]
+publicKey="YOUR_PROJECT_PUBLIC_KEY"
+privateKey="YOUR_PROJECT_PRIVATE_KEY"
+```
+
+Alternatively set `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` in the running editor/game process environment. Keep real keys out of logs, commits, `project.godot` and source archives. Missing configuration reports `Online play is not configured in this build` without SDK initialization. Run matching game versions, card definitions and settings on both participants.
+
+`/root/GDSync` remains an empty Node offline. Connecting attaches the SDK script/controllers, sets protected mode and exposes `/root/GDSync/OpenTCGProtocol` for application messages. The adapter uses reliable targeted `call_func_on()` delivery and SDK sender identity, normalized membership and a three-second room-creation cooldown. Closing stops service/retries, disables/frees controllers and restores the inert autoload. Do not enable the vendor editor plugin: it would replace this lazy runtime.
+
+The dependency guide pins supplied SDK files in `docs/dependencies/gdsync-1.0.2.sha256` and records compatibility patches for logger lifecycle, local disconnection and local client IDs under `docs/patches/`. Review these before SDK upgrades. GD-Sync has its own license; distribution review remains the project owner's responsibility.
+
+## Shared component API
+
+Sources: [core source](https://github.com/blkdmr/OpenTCG/tree/main/core), [API guide](https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md).
+
+### CardFrameworkSettings extends RefCounted
+
+Constants are accessed directly without an autoload:
+
+| Constant | Type | Value |
+| --- | --- | --- |
+| `ANIMATION_MOVE_SPEED` | float | 2000.0 |
+| `ANIMATION_HOVER_DURATION` | float | 0.10 |
+| `ANIMATION_HOVER_SCALE` | float | 1.1 |
+| `ANIMATION_HOVER_ROTATION` | float | 0.0 |
+| `PHYSICS_HOVER_DISTANCE` | float | 10.0 |
+| `PHYSICS_CARD_HOVER_DISTANCE` | float | 30.0 |
+| `VISUAL_DRAG_Z_OFFSET` | int | 1000 |
+| `VISUAL_PILE_Z_INDEX` | int | 3000 |
+| `VISUAL_SENSOR_Z_INDEX` | int | -1000 |
+| `VISUAL_OUTLINE_Z_INDEX` | int | 1200 |
+| `LAYOUT_DEFAULT_CARD_SIZE` | Vector2 | Vector2(150, 210) |
+| `LAYOUT_STACK_GAP` | int | 8 |
+| `LAYOUT_MAX_STACK_DISPLAY` | int | 6 |
+| `LAYOUT_MAX_HAND_SIZE` | int | 10 |
+| `LAYOUT_MAX_HAND_SPREAD` | int | 700 |
+| `DEBUG_OUTLINE_COLOR` | Color | Color(1, 0, 0, 1) |
+| `DEBUG_PREVIEW_COLOR` | Color | Color(0.2, 0.6, 1.0, 0.3) |
+
+Movement speed is pixels per second; hover duration is seconds. Core layout defaults are separate from game match limits.
+
+### CardManager extends Control (@tool)
+
+The shared orchestrator instantiates the configured factory, assigns card size, preloads data, registers containers, routes drag/drop and records movement history. Place it before the card containers in scene-tree order, as in the supplied board. Containers can be nested under UI layout nodes and need not be direct children of the manager. Runtime discovery uses scene-root registration with parent lookup support.
+
+Exported properties are `card_size: Vector2 = Vector2(150, 210)`, `card_factory_scene: PackedScene` and `debug_mode: bool = false`. Public data includes `card_factory: CardFactory`, `card_container_dict: Dictionary` and `history: Array[HistoryElement]`. `CARD_ACCEPT_TYPE` is `"card"`.
+
+- `undo() -> void`: pops the last movement and restores cards through the source container with saved indices.
+- `reset_history() -> void`: clears movement history.
+
+Underscore-prefixed registration/drop/history methods are framework internals. Movement history is presentation/container movement history, not match-rule rollback. The current manager exposes undo and reset; it has no public redo method.
+
+### CardFactory extends Node (@tool)
+
+Base factory data is `preloaded_cards` (a dictionary cache) and `card_size: Vector2`. Implement `create_card(card_name: String, target: CardContainer) -> Card` and `preload_card_data() -> void` in a concrete factory. `CardManager` calls preload during initialization.
+
+### JsonCardFactory extends CardFactory (@tool)
+
+Exports `default_card_scene: PackedScene`, `card_asset_dir: String`, `card_info_dir: String` and `back_image: Texture2D`. The default scene must instantiate a `Card` subclass. `create_card(card_name, target)` returns a card or null when creation is rejected/fails. It reads `{card_info_dir}/{card_name}.json`, loads `{card_asset_dir}/{front_image}`, assigns data/size/faces and adds the instance to the target's `Cards` child and collection.
+
+`preload_card_data() -> void` scans JSON files and caches entries as `preloaded_cards[card_name] = {"info": definition, "texture": front_texture}`. Creation uses the cache when present and otherwise loads on demand. The factory stores arbitrary metadata; game rules interpret it. Keep `name` and `front_image` in definitions and configure real data/texture paths.
+
+### Card extends DraggableObject
+
+Exports `card_name: String`, `card_size: Vector2 = Vector2(150, 210)`, `front_image: Texture2D`, `back_image: Texture2D`, `show_front: bool = true`, `front_face_texture: TextureRect` and `back_face_texture: TextureRect`. Runtime fields are `card_info: Dictionary` and `card_container: CardContainer`. Static counters are `hovering_card_count` and `holding_card_count`.
+
+- `set_faces(front_face: Texture2D, back_face: Texture2D) -> void`: assigns both textures.
+- `return_card() -> void`: asks its container for the current target pose and returns to that slot, accounting for layout changes.
+- `check_and_set_textures() -> void`: resolves default face texture nodes when custom references are not supplied.
+- `set_holding() -> void`: legacy holding entrypoint using the state machine.
+- `get_string() -> String`: returns the card identifier for debugging.
+
+Default face references are `$FrontFace/TextureRect` and `$BackFace/TextureRect`; assign custom nodes for another scene structure. Card movement completion forwards to the owning container's callback. Use inherited `change_state()` for interaction-state transitions.
+
+### CardContainer extends Control (@tool)
+
+The base for hands/piles manages card membership, movement and drop sensors. Exports `enable_drop_zone = true`, `sensor_size: Vector2`, `sensor_position: Vector2`, `sensor_texture: Texture` and `sensor_visibility = false`. Unset sensor size follows card size. Runtime references include `unique_id: int`, `cards_node: Control`, `card_manager: CardManager`, `drop_zone: DropZone` and `debug_mode: bool`. Subclasses use `_held_cards: Array[Card]` for layout.
+
+| Method | Contract |
+| --- | --- |
+| `add_card(card: Card, index: int = -1) -> void` | Adds membership at an index; `-1` appends |
+| `remove_card(card: Card) -> bool` | Removes membership and reports success |
+| `get_card_count() -> int` | Current held count |
+| `has_card(card: Card) -> bool` | Membership test |
+| `clear_cards() -> void` | Clears/frees cards and resets the container |
+| `check_card_can_be_dropped(cards: Array) -> bool` | Checks drop enablement, mouse location and acceptance |
+| `get_partition_index() -> int` | Drop partition under the pointer, or `-1` |
+| `shuffle() -> void` | Fisher-Yates shuffle and visual refresh |
+| `move_cards(cards: Array, index: int = -1, with_history: bool = true) -> bool` | Validates and moves cards into the receiving container, optionally recording history |
+| `undo(cards: Array, from_indices: Array = []) -> void` | Restores cards, preserving original indices when provided |
+| `hold_card(card: Card) -> void` | Enters holding interaction |
+| `release_holding_cards()` | Releases held drag cards and forwards drop processing |
+| `update_card_ui() -> void` | Refreshes node order, layering, positions, then per-card state |
+| `get_target_pose_for(card: Card) -> Dictionary` | Current slot `{position: Vector2, rotation: float}`; `{}` for unknown cards/base implementation |
+| `get_string() -> String` | Debug description |
+
+Subclass hooks are `_card_can_be_added(cards: Array) -> bool`, `_update_target_positions() -> void`, `_update_card_states() -> void`, `_update_target_z_index() -> void`, `on_card_move_done(card: Card)` and `on_card_pressed(card: Card)`. Base acceptance returns true. Positions and sensor geometry belong in `_update_target_positions`; `show_front` and interaction flags belong in `_update_card_states`. Deferred layout refresh after parent Container sorting intentionally reapplies positions without changing external game-owned interaction state. Sensor calculations use global positions for nested layouts.
+
+### Pile extends CardContainer (@tool)
+
+`PileDirection` values are `UP`, `DOWN`, `LEFT` and `RIGHT`. Defaults are `stack_display_gap = 8`, `max_stack_display = 6`, `card_face_up = true`, `layout = PileDirection.UP`, `allow_card_movement = true`, `restrict_to_top_card = true` and `align_drop_zone_with_top_card = true`.
+
+`get_top_cards(n: int) -> Array` returns up to n cards, newest/top first, without removing them. Display limits hide lower cards without deleting logical members. `get_target_pose_for(card)` supplies the current slot for returns.
+
+### Hand extends CardContainer (@tool)
+
+`HandAnchor` values are `CENTER`, `LEFT` and `RIGHT`. Defaults are `max_hand_size = 10`, `max_hand_spread = 700`, `card_face_up = true`, `card_hover_distance = 30`, `hand_anchor = HandAnchor.CENTER`, `align_drop_zone_size_with_current_hand_size = true` and `swap_only_on_reorder = false`. `hand_rotation_curve: Curve` and `hand_vertical_curve: Curve` control the fan.
+
+The layout box width is `max_hand_spread + card_width`. Cards redistribute symmetrically within this fixed box. Anchor selects whether the node's global position aligns with the box center, left edge or right edge; it does not change the distribution inside the box. Rotated bounds may differ slightly from this anchor box.
+
+- `get_random_cards(n: int) -> Array`: samples cards without removing them.
+- `move_cards(cards: Array, index: int = -1, with_history: bool = true) -> bool`: supports internal reorder and optional swap mode, using base movement for external cards.
+- `swap_card(card: Card, index: int) -> void`: swaps with the target index.
+- `get_target_pose_for(card: Card) -> Dictionary`: returns the current fan slot.
+
+### DraggableObject extends Control
+
+`DraggableState` values are `IDLE`, `HOVERING`, `HOLDING` and `MOVING`. Allowed transitions are IDLE to HOVERING/HOLDING/MOVING, HOVERING to IDLE/HOLDING/MOVING, HOLDING to IDLE/MOVING, and MOVING to IDLE.
+
+Exports are `moving_speed: int = 2000`, `can_be_interacted_with: bool = true`, `hover_distance: int = 10`, `hover_scale: float = 1.1`, `hover_rotation: float = 0.0` and `hover_duration: float = 0.10`. `current_state` records interaction state. `is_pressed` and `is_holding` are legacy fields; use state transitions for new behavior.
+
+- `change_state(new_state: DraggableState) -> bool`: applies a permitted transition.
+- `move(target_destination: Vector2, degree: float) -> void`: moves to a global destination and rotates using Tween animation. Despite the parameter name, rotation is in radians, matching the Godot `rotation` property: `card.move(Vector2(100, 200), deg_to_rad(15.0))`.
+- `return_to_original() -> void`: returns to the stored position/rotation.
+- `_on_move_done() -> void` and `_can_start_hovering() -> bool`: subclass hooks.
+
+MOVING ignores input until completion. Hovering uses scale/rotation/position tweens and drag raises z-index.
+
+### DropZone extends Control
+
+Provides sensor detection and optional vertical/horizontal partitions. Properties include `sensor_size`, `sensor_position`, legacy debug `sensor_texture`/`sensor_visible`, `sensor_outline_visible`, `accept_types`, `vertical_partition` and `horizontal_partition`. Partition arrays contain global coordinates.
+
+- `init(parent: Node, accept_types: Array = [])`: initializes sensor and debug controls.
+- `check_mouse_is_in_drop_zone() -> bool`: pointer hit test.
+- `set_sensor(size: Vector2, position: Vector2, texture: Texture, visible: bool)`: assigns sensor configuration.
+- `set_sensor_size_flexibly(size: Vector2, position: Vector2)`: changes size/position while retaining the stored configuration.
+- `return_sensor_size()`: restores stored sensor size/position.
+- `change_sensor_position_with_offset(offset: Vector2)`: adjusts sensor offset.
+- `set_vertical_partitions(positions: Array)` and `set_horizontal_partitions(positions: Array)`: define partition lines.
+- `get_vertical_layers() -> int` and `get_horizontal_layers() -> int`: partition index under the pointer, or `-1` when outside a valid partition.
+
+Containers normally instantiate/configure their own DropZone. Use `sensor_outline_visible` for debugging; texture/visibility debug properties are retained for compatibility.
+
+### HistoryElement extends Object
+
+Stores `from: CardContainer`, `to: CardContainer`, `cards: Array` and `from_indices: Array`. `get_string() -> String` reports source, destination, card names and indices. Saved indices let container undo restore non-consecutive moves precisely.
+
+## Shared component usage examples
+
+### Create and deal cards
+
+For a separate table scene, place a configured CardManager before sibling Pile/Hand nodes. Create a JsonCardFactory scene with `default_card_scene = res://core/card.tscn`, `card_asset_dir = res://assets/cards` and `card_info_dir = res://data/cards`, and assign it to the manager. Instantiate `core/pile.tscn` and `core/hand.tscn` for their configured resources. Attach this script to the parent after setting node names:
+
+```gdscript
+extends Control
+
+@onready var manager: CardManager = $CardManager
+@onready var deck: Pile = $Deck
+@onready var hand: Hand = $Hand
+
+func _ready() -> void:
+	deck.card_face_up = false
+	for i in range(8):
+		manager.card_factory.create_card("soldier", deck)
+	deck.shuffle()
+	hand.move_cards(deck.get_top_cards(5), -1, false)
+```
+
+This demonstrates shared visual containers with movement history disabled for the deal. Gameplay decks, shuffling and turn actions in the supplied duel remain owned by MatchRules/MatchSession.
+
+### Customize an existing pile
+
+```gdscript
+class_name LimitedPile
+extends Pile
+
+@export var capacity: int = 4
+
+func _card_can_be_added(cards: Array) -> bool:
+	return get_card_count() + cards.size() <= capacity
+
+func on_card_pressed(card: Card) -> void:
+	print(card.card_name)
+```
+
+For a new container layout, implement the position/state hooks separately. For a new factory, implement the base creation/preload contract and ensure creation registers cards with the target; the supplied JsonCardFactory is the working reference.
+
+### Configure a hand fan
+
+For an existing Hand, curves use Vector2 points:
+
+```gdscript
+hand.hand_anchor = Hand.HandAnchor.CENTER
+hand.hand_rotation_curve = Curve.new()
+hand.hand_rotation_curve.min_value = -20.0
+hand.hand_rotation_curve.max_value = 20.0
+hand.hand_rotation_curve.add_point(Vector2(0.0, -20.0))
+hand.hand_rotation_curve.add_point(Vector2(1.0, 20.0))
+hand.hand_vertical_curve = Curve.new()
+hand.hand_vertical_curve.max_value = 50.0
+hand.hand_vertical_curve.add_point(Vector2(0.0, 0.0))
+hand.hand_vertical_curve.add_point(Vector2(0.5, 50.0))
+hand.hand_vertical_curve.add_point(Vector2(1.0, 0.0))
+hand.update_card_ui()
+```
+
+## Validation and troubleshooting
+
+Import fresh checkouts before running scripts so global types and artwork are registered. Use the documented Godot 4.7.2 baseline. No external test framework is required.
+
+```sh
+godot --headless --path . --editor --quit
+godot --headless --path . --quit-after 120 game/board/main.tscn
+godot --headless --path . --script tests/test_duel.gd
+godot --headless --path . --script tests/test_duel_scene.gd
+godot --headless --path . --script tests/test_decks.gd
+godot --headless --path . --script tests/test_ui_layout.gd
+godot --headless --path . --script tests/test_match_session.gd
+godot --headless --path . --script tests/test_multiplayer.gd
+python3 scripts/test-gdsync.py --godot godot
+```
+
+Runners print completion/failure markers and exit nonzero on failed checks. Check logs for `SCRIPT ERROR`, `Parse Error` and `ERROR:` as well, because script errors may accompany a zero process exit. The rules runner supports `-- --verify-failure` to deliberately test its failure exit contract.
+
+Coverage includes rule legality/costs/combat/deck-out/overdraw, deterministic automated games, AI, card conservation, scene input/drop/restart behavior, deck persistence, UI layout, session lifecycle, both player perspectives, hidden information, snapshot validation and provider-independent lobby/protocol behavior. The real SDK helper launches separate processes for full play, surrender, disconnection and refused late admission using local transport; it also checks restoration of inert offline runtime.
+
+To test cloud relay after configuring client keys:
+
+```sh
+python3 scripts/test-gdsync.py --godot godot --cloud
+```
+
+Local transport tests do not establish cloud connectivity or quotas. Before distributing online builds, test exported Windows/Linux peers across different networks, interruption behavior and actual dashboard traffic/quota. The repository guides record these as pending acceptance work.
+
+Open the graphical editor to inspect previews, resizing, artwork, actual mouse dragging, hover/graveyard details and menus. Headless editor opening checks `@tool` script initialization but does not replace visual inspection.
+
+- Missing cards: check `card_info_dir`, `card_asset_dir`, JSON syntax, `name`, `front_image` and actual imported texture paths.
+- Missing global types/artwork: import the project first; persistent errors after reopening fail verification.
+- Drops not working: check `enable_drop_zone`, acceptance rules, sensor dimensions and global positioning under UI Containers.
+- Hand return/layout problems: query current target poses and keep interaction state out of position-only hooks.
+- Large decks: preload factory data and cap `Pile.max_stack_display`.
+- Missing online configuration: use the ignored key file or environment variables and keep the SDK plugin disabled.
+
+## Packaging, exports and GitHub Pages
+
+From the repository root:
+
+```sh
+python3 scripts/package-itch.py
+```
+
+This creates `release/OpenTCG.zip`, `release/SHA256SUMS.txt` and release screenshots. It packages the editable project, core/game/data/assets, available addon files, docs, tests, export presets and SDK setup/test helpers. It excludes the real GD-Sync key file, website sources and GitHub configuration. Test the ZIP from a fresh extraction by importing and repeating the scene, regressions and SDK checks. Preserve root/core notices and artwork/font/dependency credits. Packaging does not publish.
+
+Versioned source archives use `./scripts/create-release.sh X.Y.Z` or `.\scripts\create-release.ps1 X.Y.Z`, producing `releases/OpenTCG-vX.Y.Z-full.zip` without tagging/pushing/publishing.
+
+`scripts/setup-godot.py` installs matching official engine/templates and checks release SHA-256 metadata. CI pins Godot 4.7.2 on Ubuntu and Windows, runs regression and SDK tests, exports both desktop targets and smoke-tests the runner's native build. Native export commands are:
+
+```sh
+mkdir -p build/linux build/windows
+godot --headless --path . --export-release Linux build/linux/OpenTCG.x86_64
+godot --headless --path . --export-release OpenTCG build/windows/OpenTCG.exe
+```
+
+Native export presets include JSON, notices and a locally provided GD-Sync `keys.cfg`; source archives always exclude that real key file. Configure native distribution intentionally. The SDK helper runs source scripts with the editor executable; it is not a native-release test.
+
+The website has no HTML generator or Node dependencies. Edit static files in `site/` directly. `.github/workflows/pages.yml` runs on pushes to `main` or manual dispatch, validates that both LLM documents are nonempty, uploads all of `site/` with `actions/upload-pages-artifact`, then deploys in a separate GitHub Pages job. Pages must use GitHub Actions as its source.
+
+Because both text files sit at the artifact root, deployment publishes:
+
+- [Concise reference](https://blkdmr.github.io/OpenTCG/llms.txt)
+- [Full technical documentation](https://blkdmr.github.io/OpenTCG/llms-full.txt)
+
+For local preview, run `python3 -m http.server 8000 --directory site` and open `/llms.txt` or `/llms-full.txt` on that server. These files are maintained directly, not generated by source packaging. Update them when the relevant documentation, APIs or defaults change.
+
+## License and attribution
+
+- OpenTCG framework code: [MIT license](https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md), copyright 2026 Alessio Russo. Commercial use is permitted; retain copyright and license notices.
+- Foundation: Card Framework 1.4.0 by Hyunjoon Park and contributors, with its [original MIT notice](https://github.com/blkdmr/OpenTCG/blob/main/core/LICENSE) preserved.
+- Original playing-card artwork: [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
+- UI font: [BoldPixels by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); retain its [font attribution](https://github.com/blkdmr/OpenTCG/blob/main/assets/font/README.md). The font keeps its own license.
+- GD-Sync 1.0.2 retains its supplied separate license in `addons/GD-Sync/LICENSE`. Review distribution terms before release; it is not covered by the framework's MIT license.
+- The README credits earlier inspiration from Simple Card Pile UI and Rosetta Code FreeCell deals. `docs/CHANGELOG.md` records upstream Card Framework history; historical addon/example paths there do not describe the current project layout.

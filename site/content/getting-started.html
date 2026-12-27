@@ -1,0 +1,21 @@
+<h1>Getting started with OpenTCG</h1>
+<p class="lede">Use OpenTCG as a Godot 4 card game template: import the complete project, play the included duel, then edit the cards, rules and table directly.</p>
+<h2>1. Import the source project</h2>
+<p>Download the source from <a href="https://blkdmr.itch.io/opentcg">itch.io</a> or clone the <a href="https://github.com/blkdmr/OpenTCG">GitHub repository</a>. Extract downloads into a writable folder. In the Godot Project Manager, import <code>project.godot</code> and wait for asset import to finish.</p>
+<p>Use <strong>Godot 4.7 or newer, standard GDScript edition</strong>. The repository's verified development baseline is Godot 4.7.2 stable. You do not need the .NET edition. The supplied offline AI does not require an account, API keys or an active connection.</p>
+<h2>2. Play the included card battle</h2>
+<p>Press <strong>F5</strong> to run <code>game/board/main.tscn</code>. Choose Easy, Normal or Hard and select <strong>Start match</strong>. Play resources, summon units, cast direct-damage spells and advance to combat or end your turn.</p>
+<p>Hover face-up cards to inspect their text and stats. Click either graveyard to browse discarded cards. Escape opens the pause menu; the result screen lets you play again or return to the menu.</p>
+<h2>3. Make one small change</h2>
+<p>Open <code>data/cards/soldier.json</code>, change its <code>title</code>, <code>cost</code> or <code>attack</code>, then run again. The factory reads JSON definitions from <code>data/cards/</code>. Follow the <a href="card-creation.html">card creation tutorial</a> to add a separate card without replacing the starter.</p>
+<h2>4. Choose what to customize next</h2>
+<ul>
+  <li><strong>Deck composition:</strong> open Manage decks in the menu. The <a href="deck-builder.html">deck builder guide</a> explains saving, selection and validation.</li>
+  <li><strong>Match settings:</strong> edit <code>data/match_config.tres</code> in the Inspector for life, opening hand, hand limit, creature capacity and energy cap. The example board has space for up to four creatures per side.</li>
+  <li><strong>AI:</strong> tune <code>data/ai_profile.tres</code>; opponent strategies live in <code>game/ai/</code>.</li>
+  <li><strong>Appearance:</strong> edit <code>game/cards/battle_card.tscn</code>, <code>game/board/main.tscn</code> and <code>game/ui/duel_theme.tres</code>.</li>
+  <li><strong>Rules:</strong> change <code>game/match/match_rules.gd</code>, then update legal actions, presentation and tests together.</li>
+</ul>
+<h2>5. Verify the project</h2>
+<p>Run a match after each change. Confirm the card face, selection, valid and invalid drops, an AI turn and restart behavior. For headless commands, use the repository's <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md">testing guide</a>.</p>
+<p>The <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/GETTING_STARTED.md">full customization walkthrough</a> covers factories, artwork and scene organization. Online setup is separate: read the <a href="faq.html#multiplayer">multiplayer requirements</a> before using Play online.</p>

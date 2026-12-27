@@ -1,0 +1,18 @@
+<h1>Use the OpenTCG deck builder</h1>
+<p class="lede">The included Godot deck builder lets players compose decks from the JSON card catalog. It is a pre-match deck editor with local storage, ready to adapt to your own trading card game.</p>
+<h2>Create a deck and find cards</h2>
+<p>Open <strong>Manage decks</strong> from the main menu. Create a new deck, rename one or duplicate an existing list. Search by card title and filter the catalog by Unit, Spell or Resource. Select a card to inspect its stats, effect and flavour text, then add or remove copies.</p>
+<figure><img src="assets/optimized/deck-management.webp" srcset="assets/optimized/deck-management-640.webp 640w, assets/optimized/deck-management.webp 1280w" sizes="(max-width: 860px) calc(100vw - 48px), 812px" alt="OpenTCG deck editor with a searchable card catalog, Guardian details and starter deck copy counts" width="1280" height="720" loading="lazy" decoding="async"></figure>
+<h2>Select a playable deck</h2>
+<p>Choose <strong>Use this deck</strong> to select the deck for your next offline match. The CPU keeps the JSON-defined starter deck. Drafts can be saved before they are playable.</p>
+<p>The current <code>DeckLibrary</code> requires enough cards for the opening hand plus the first draw, and rejects unavailable card names. It does not impose a universal TCG deck size, rarity system or copy limit. Add those rules to the validation logic if your game needs them.</p>
+<h2>Understand local saves</h2>
+<p>Decks and the active selection are stored in <code>user://decks.json</code>, in Godot's application data directory on the player's device. Changes save automatically. This is local storage, not a cloud collection or account system.</p>
+<p>On first launch, the starter deck is assembled from each card definition's <code>copies</code> value. Once players have custom decks, changing JSON starter quantities does not rewrite those saved lists. Use the editor to add a <a href="card-creation.html">new card</a> to an existing deck.</p>
+<h2>Customize the editor</h2>
+<ul>
+  <li><code>game/decks/deck_library.gd</code> owns the deck model, local save format and playable-deck validation.</li>
+  <li><code>game/decks/deck_manager.gd</code> connects the catalog, search, filters and editing controls.</li>
+  <li><code>game/decks/deck_manager.tscn</code> defines the editor layout.</li>
+</ul>
+<p>For online matches, both players select their decks in the lobby and confirm Ready. The host checks compatibility before starting. Read the <a href="faq.html#multiplayer">online setup requirements</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md">multiplayer implementation notes</a>.</p>

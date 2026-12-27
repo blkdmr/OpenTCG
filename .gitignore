@@ -15,3 +15,6 @@ site/assets/font/
 site/assets/resource.svg
 site/assets/soldier.svg
 site/assets/cpu-avatar.svg
+
+# Local Lighthouse CI reports
+.lighthouseci/

@@ -1,0 +1,16 @@
+<h1>OpenTCG FAQ</h1>
+<h2>Which Godot version do I need?</h2>
+<p>Use Godot 4.7 or newer, standard GDScript edition. The verified development baseline and desktop CI use Godot 4.7.2 stable. The original Card Framework's older requirements do not describe the complete OpenTCG project. Start with the <a href="getting-started.html">setup guide</a>.</p>
+<h2>Can I use the framework commercially?</h2>
+<p>The framework code is MIT licensed, including commercial use. Retain the root and core copyright and license notices. The supplied GD-Sync SDK, BoldPixels font and artwork retain their own licenses; the font is CC BY-SA 4.0 and the Kenney playing-card artwork is CC0. Review the <a href="https://github.com/blkdmr/OpenTCG#license-and-credits">license and credits</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md">dependency notes</a> before distribution.</p>
+<h2>Does offline play need an account or connection?</h2>
+<p>No. Easy, Normal and Hard AI matches remain available without network access, service initialization or client keys. Import the source project and run it in Godot to play the supplied duel.</p>
+<h2 id="multiplayer">Is multiplayer included?</h2>
+<p>The repository includes friendly one-on-one multiplayer, a room lobby, shared online board and a supplied GD-Sync adapter. Cloud play requires your own GD-Sync project client keys. Simulated peers and separate processes through the SDK's local transport have been tested; cloud relay and Windows/Linux matches across different networks still require validation.</p>
+<p>The Git repository tracks the adapter, but the locally supplied vendor SDK is currently ignored by Git. Confirm that your download contains <code>addons/GD-Sync/</code> before configuring online play. Follow the repository's <a href="https://github.com/blkdmr/OpenTCG#configure-gd-sync">GD-Sync configuration steps</a>. Keep the vendor editor plugin disabled: OpenTCG activates the SDK when connecting online. A lost connection interrupts the match; reconnection and host migration are not implemented. Review current service quotas separately before distributing an online build.</p>
+<h2>Does adding a JSON field create a new effect?</h2>
+<p>No. The factory loads data, while the example rules implement resources, units and direct-damage spells. New mechanics need legal actions and resolution in the rule engine, plus presentation, AI and test changes where applicable. The <a href="card-creation.html">card creation guide</a> explains the boundary.</p>
+<h2>Is this a complete collectible-card platform?</h2>
+<p>OpenTCG provides reusable card interactions and one editable duel with a <a href="deck-builder.html">local deck editor</a>. Campaign progression, a generic card-effect system, online accounts and a cloud collection are not included. The movement history supports undo and redo for framework card movements; it is not a full competitive-match rollback system.</p>
+<h2>Where should I report an issue or contribute?</h2>
+<p>Use the <a href="https://github.com/blkdmr/OpenTCG/issues">GitHub issue tracker</a> with reproduction steps, your Godot version and relevant logs without keys or private data. Browse the <a href="documentation.html">documentation</a> and <a href="changelog.html">development history</a> before proposing a change.</p>

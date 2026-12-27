@@ -6,7 +6,7 @@ AI opponents, friendly one-on-one multiplayer, customizable game rules, and reus
 
 <img src="assets/logo.png" alt="OpenTCG pixel art logo" width="128">
 
-**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/)
+**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/documentation.html)
 
 ![The included turn-based card duel](docs/screenshots/duel.png)
 
@@ -68,7 +68,7 @@ res://
 `-- site/                 # Static website source
 ```
 
-`core/` contains the Card Framework components used by OpenTCG: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. All code is part of this project; there is no addon installation step.
+`core/` contains the Card Framework components used by OpenTCG: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. The shared components need no addon installation; online play has separate SDK requirements below.
 
 `game/` contains the example game that you are expected to change. Its rules and state have no scene references. `TurnManager` accepts actions from both the UI and the AI, and the board displays the resulting state. The core components have no dependency on `game/`, `data/` or the supplied artwork.
 
@@ -99,7 +99,7 @@ The multiplayer implementation is included, but cloud play requires your own GD-
 ### Configure GD-Sync
 
 1. Create or sign in to a [GD-Sync account](https://www.gd-sync.com/) and generate a public/private client key pair in **API Keys**, as described in the [official configuration guide](https://www.gd-sync.com/docs/getting-started). Use the same GD-Sync project and key pair for both participants.
-2. The SDK is already included in `addons/GD-Sync/`. Keep its Godot editor plugin **disabled**: OpenTCG initializes it only when connecting online.
+2. The integration expects GD-Sync 1.0.2 in `addons/GD-Sync/`. This directory is currently ignored by Git, so a fresh clone does not include the vendor SDK. Use the owner-supplied SDK or a release that explicitly includes it. Keep its Godot editor plugin **disabled**: OpenTCG initializes it only when connecting online.
 3. Copy [game/multiplayer/gdsync_keys.example.cfg](game/multiplayer/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and replace the empty values with your project's client keys:
 
    ```ini

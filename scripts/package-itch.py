@@ -11,7 +11,7 @@ release = ROOT / "release"
 release.mkdir(exist_ok=True)
 archive = release / "OpenTCG.zip"
 files = [ROOT / name for name in (
-    "project.godot", "export_presets.cfg", "README.md", "LICENSE.md", "MULTIPLAYER.md",
+    "project.godot", "export_presets.cfg", "README.md", "LICENSE.md",
     "scripts/test-gdsync.py", "scripts/setup-godot.py",
 )]
 for directory in ("core", "game", "data", "assets", "addons", "docs", "tests"):

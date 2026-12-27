@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="MJuLi1cqDaoFFMUGBB7pBGkxQXiZum21VPdzL2Wy28s" />
+  <meta name="theme-color" content="#140d18">
+  <meta name="description" content="Import OpenTCG in Godot 4.7+, play your first offline AI duel, edit a card and find the scenes and settings to customize your card game.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/getting-started.html">
+  <meta property="og:title" content="Getting Started with OpenTCG - Godot 4 Card Game Template">
+  <meta property="og:description" content="Import OpenTCG in Godot 4.7+, play your first offline AI duel, edit a card and find the scenes and settings to customize your card game.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blkdmr.github.io/OpenTCG/getting-started.html">
+  <meta property="og:site_name" content="OpenTCG">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Getting Started with OpenTCG - Godot 4 Card Game Template">
+  <meta name="twitter:description" content="Import OpenTCG in Godot 4.7+, play your first offline AI duel, edit a card and find the scenes and settings to customize your card game.">
+  <meta name="twitter:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta name="twitter:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <title>Getting Started with OpenTCG - Godot 4 Card Game Template</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <!-- search-engine-verification: insert the real Google or Bing meta tag here. -->
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://blkdmr.github.io/OpenTCG/#website",
+      "url": "https://blkdmr.github.io/OpenTCG/",
+      "name": "OpenTCG",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://blkdmr.github.io/OpenTCG/getting-started.html#webpage",
+      "url": "https://blkdmr.github.io/OpenTCG/getting-started.html",
+      "name": "Getting Started with OpenTCG - Godot 4 Card Game Template",
+      "description": "Import OpenTCG in Godot 4.7+, play your first offline AI duel, edit a card and find the scenes and settings to customize your card game.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://blkdmr.github.io/OpenTCG/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://blkdmr.github.io/OpenTCG/getting-started.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://blkdmr.github.io/OpenTCG/getting-started.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://blkdmr.github.io/OpenTCG/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://blkdmr.github.io/OpenTCG/documentation.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Getting started with OpenTCG",
+          "item": "https://blkdmr.github.io/OpenTCG/getting-started.html"
+        }
+      ]
+    }
+  ]
+}</script>
+  <link rel="preload" href="assets/BoldPixels.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="OpenTCG home"><img src="logo.webp" alt="" width="56" height="56"><span>OpenTCG</span></a>
+      <button class="navtoggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="./#features">Features</a>
+        <a href="./#setup">Setup</a>
+        <a href="documentation.html">Docs</a>
+        <a class="ghbtn" href="https://github.com/blkdmr/OpenTCG">GitHub</a>
+        <a class="dlbtn" href="https://blkdmr.itch.io/opentcg">Get it on itch.io</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap guide">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> / <a href="documentation.html">Documentation</a> / <span aria-current="page">Getting started with OpenTCG</span></nav>
+
+<h1>Getting started with OpenTCG</h1>
+<p class="lede">Use OpenTCG as a Godot 4 card game template: import the complete project, play the included duel, then edit the cards, rules and table directly.</p>
+<h2>1. Import the source project</h2>
+<p>Download the source from <a href="https://blkdmr.itch.io/opentcg">itch.io</a> or clone the <a href="https://github.com/blkdmr/OpenTCG">GitHub repository</a>. Extract downloads into a writable folder. In the Godot Project Manager, import <code>project.godot</code> and wait for asset import to finish.</p>
+<p>Use <strong>Godot 4.7 or newer, standard GDScript edition</strong>. The repository's verified development baseline is Godot 4.7.2 stable. You do not need the .NET edition. The supplied offline AI does not require an account, API keys or an active connection.</p>
+<h2>2. Play the included card battle</h2>
+<p>Press <strong>F5</strong> to run <code>game/board/main.tscn</code>. Choose Easy, Normal or Hard and select <strong>Start match</strong>. Play resources, summon units, cast direct-damage spells and advance to combat or end your turn.</p>
+<p>Hover face-up cards to inspect their text and stats. Click either graveyard to browse discarded cards. Escape opens the pause menu; the result screen lets you play again or return to the menu.</p>
+<h2>3. Make one small change</h2>
+<p>Open <code>data/cards/soldier.json</code>, change its <code>title</code>, <code>cost</code> or <code>attack</code>, then run again. The factory reads JSON definitions from <code>data/cards/</code>. Follow the <a href="card-creation.html">card creation tutorial</a> to add a separate card without replacing the starter.</p>
+<h2>4. Choose what to customize next</h2>
+<ul>
+  <li><strong>Deck composition:</strong> open Manage decks in the menu. The <a href="deck-builder.html">deck builder guide</a> explains saving, selection and validation.</li>
+  <li><strong>Match settings:</strong> edit <code>data/match_config.tres</code> in the Inspector for life, opening hand, hand limit, creature capacity and energy cap. The example board has space for up to four creatures per side.</li>
+  <li><strong>AI:</strong> tune <code>data/ai_profile.tres</code>; opponent strategies live in <code>game/ai/</code>.</li>
+  <li><strong>Appearance:</strong> edit <code>game/cards/battle_card.tscn</code>, <code>game/board/main.tscn</code> and <code>game/ui/duel_theme.tres</code>.</li>
+  <li><strong>Rules:</strong> change <code>game/match/match_rules.gd</code>, then update legal actions, presentation and tests together.</li>
+</ul>
+<h2>5. Verify the project</h2>
+<p>Run a match after each change. Confirm the card face, selection, valid and invalid drops, an AI turn and restart behavior. For headless commands, use the repository's <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md">testing guide</a>.</p>
+<p>The <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/GETTING_STARTED.md">full customization walkthrough</a> covers factories, artwork and scene organization. Online setup is separate: read the <a href="faq.html#multiplayer">multiplayer requirements</a> before using Play online.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span class="mono">OpenTCG - open-source card game framework for Godot</span>
+      <span class="links">
+        <a href="documentation.html">Documentation</a>
+        <a href="card-creation.html">Card creation</a>
+        <a href="deck-builder.html">Deck builder</a>
+        <a href="faq.html">FAQ</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="https://github.com/blkdmr/OpenTCG">Source</a>
+        <a href="https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md">MIT license</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // collapsible navbar: the hamburger toggles it; a link tap or Escape closes it
+    (function () {
+      var bar = document.querySelector("header.bar");
+      var btn = bar.querySelector(".navtoggle");
+      function set(open) {
+        bar.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      btn.addEventListener("click", function () { set(!bar.classList.contains("open")); });
+      bar.querySelectorAll("nav a").forEach(function (a) {
+        a.addEventListener("click", function () { set(false); });
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    })();
+  </script>
+</body>
+</html>

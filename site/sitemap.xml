@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/</loc>
+  </url>
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/documentation.html</loc>
+  </url>
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/getting-started.html</loc>
+  </url>
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/card-creation.html</loc>
+  </url>
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/deck-builder.html</loc>
+  </url>
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/faq.html</loc>
+  </url>
+  <url>
+    <loc>https://blkdmr.github.io/OpenTCG/changelog.html</loc>
+  </url>
+</urlset>

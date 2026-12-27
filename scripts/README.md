@@ -6,7 +6,7 @@ From the repository root, with Python 3 (standard library only):
 python3 scripts/package-itch.py
 ```
 
-This produces `release/OpenTCG.zip`, `release/SHA256SUMS.txt`, release screenshots, and the website's screenshots, artwork and font. Website downloads link to [itch.io](https://blkdmr.itch.io/opentcg); the archive is not copied into the site.
+This produces `release/OpenTCG.zip`, `release/SHA256SUMS.txt` and release screenshots. The website is maintained directly in `site/` and does not use this script. Website downloads link to [itch.io](https://blkdmr.itch.io/opentcg); the archive is not copied into the site.
 
 The archive contains the editable Godot project: `project.godot`, `export_presets.cfg`, `core/`, `game/`, `data/`, `assets/`, `addons/`, `docs/`, `tests/`, the SDK test/setup helpers, the multiplayer plan, and the README with licenses and credits. Godot `.uid` and `.import` sidecars are preserved. Website sources, GitHub configuration, packaging scripts, Git metadata, Godot caches and temporary files are excluded. The supplied GD-Sync addon and notices are included. Its real `keys.cfg` is always excluded; the configuration example contains no credentials. Native exports include a local key file only when the project owner deliberately provides one.
 

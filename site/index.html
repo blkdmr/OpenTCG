@@ -30,7 +30,61 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
   <link rel="sitemap" type="application/xml" href="sitemap.xml">
   <!-- search-engine-verification: insert the real Google or Bing meta tag here. -->
-  <!-- structured-data -->
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://blkdmr.github.io/OpenTCG/#website",
+      "url": "https://blkdmr.github.io/OpenTCG/",
+      "name": "OpenTCG",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://blkdmr.github.io/OpenTCG/#webpage",
+      "url": "https://blkdmr.github.io/OpenTCG/",
+      "name": "OpenTCG - Godot Card Game Framework & TCG Template",
+      "description": "Build a Godot trading card game with OpenTCG: an open-source TCG framework with a playable card battle system, deck builder, JSON cards and offline AI.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://blkdmr.github.io/OpenTCG/#website"
+      },
+      "mainEntity": {
+        "@id": "https://blkdmr.github.io/OpenTCG/#software"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://blkdmr.github.io/OpenTCG/#software",
+      "name": "OpenTCG",
+      "url": "https://blkdmr.github.io/OpenTCG/",
+      "description": "Build a Godot trading card game with OpenTCG: an open-source TCG framework with a playable card battle system, deck builder, JSON cards and offline AI.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, Linux",
+      "softwareRequirements": "Godot 4.7+ (standard GDScript edition)",
+      "license": "https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md",
+      "isAccessibleForFree": true,
+      "downloadUrl": "https://blkdmr.itch.io/opentcg",
+      "softwareHelp": "https://blkdmr.github.io/OpenTCG/documentation.html",
+      "image": "https://blkdmr.github.io/OpenTCG/social-preview.png",
+      "screenshot": "https://blkdmr.github.io/OpenTCG/assets/optimized/duel.webp"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://blkdmr.github.io/OpenTCG/#source",
+      "name": "OpenTCG source code",
+      "codeRepository": "https://github.com/blkdmr/OpenTCG",
+      "programmingLanguage": "GDScript",
+      "runtimePlatform": "Godot 4.7+",
+      "codeSampleType": "full solution",
+      "license": "https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md",
+      "targetProduct": {
+        "@id": "https://blkdmr.github.io/OpenTCG/#software"
+      }
+    }
+  ]
+}</script>
   <link rel="preload" href="assets/BoldPixels.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>

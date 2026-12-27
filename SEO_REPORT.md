@@ -2,6 +2,16 @@
 
 Audit date: 2026-12-27. Website: <https://blkdmr.github.io/OpenTCG/>. Repository: <https://github.com/blkdmr/OpenTCG>. Audience: international Godot/card-game developers; all public copy is English.
 
+## Current deployment: static files in site/
+
+After the initial SEO implementation, the owner requested simpler maintenance. All eight complete HTML pages, the seven-URL sitemap, styles, optimized assets and font attribution are now committed directly in `site/`. Edit those files and publish that directory unchanged through the existing GitHub Pages workflow.
+
+The Python site builder/checker, content fragments, Lighthouse configuration and SEO workflow have been removed. Source packaging no longer writes website files. There are no website build dependencies or automatic SEO gates. Update `site/sitemap.xml` manually when adding or removing pages. Existing metadata, structured data, graphics and the owner's verification tags are preserved.
+
+The static files were checked once during this simplification: eight HTML pages, seven sitemap URLs and 207 local references pass; browser checks at 390px and 1440px pass. Source packaging leaves `site/` unchanged. The existing editor/main scene, six game regression runners and four real-SDK local scenarios also pass in the configured working copy. These checks do not add any deployment step or retained site-check script.
+
+The audit and measurements below describe the original SEO work; references to its generated output and CI checks are historical. The current editing and publishing procedure is in [site/README.md](site/README.md).
+
 ## 1. Initial situation
 
 The published homepage returned HTTP 200. It already had an English HTML language attribute, a descriptive title and meta description, basic Open Graph tags, SVG favicon, semantic header/nav/main/section/footer elements, one H1, ordered H2/H3 headings, a skip link, focus styles, responsive navigation, image dimensions, lazy loading below the hero, reduced-motion support and a locally preloaded font. Those facilities were retained and extended.
@@ -82,7 +92,7 @@ Verified claims include the JSON factory paths, three AI implementations, deck s
 
 GitHub Pages controls HTTP compression and cache headers. No ineffective `.htaccess`, custom-header file or CDN service was added. Critical CSS is already small; a JavaScript framework, font provider, service worker, AVIF pipeline or additional minifier was not justified.
 
-## 4. Files created and modified
+## 4. Files created and modified in the initial SEO implementation
 
 Modified:
 
@@ -146,13 +156,11 @@ INP was not measured as a field metric. TBT is a lab responsiveness measure, not
 - `python3 scripts/test-gdsync.py --godot /usr/local/bin/godot`: match, surrender, disconnect and late-admission scenarios pass using the real SDK's local transport, including inert offline autoload checks. This is not cloud-relay verification.
 - `git diff --check` passes.
 
-The full W3C Nu HTML service redirected POST requests with HTTP 307 to its incident page; validator.nu also failed. W3C confirms its validators are suspended during an [infrastructure incident](https://status.w3.org/incidents/rldclvrkyfxb). Structural local HTML checks pass, but **a complete hosted Nu validation is still pending**. The workflow exposes this as an optional manual check, rather than making deployment depend on an unavailable service.
+The full W3C Nu HTML service redirected POST requests with HTTP 307 to its incident page; validator.nu also failed. W3C confirms its validators are suspended during an [infrastructure incident](https://status.w3.org/incidents/rldclvrkyfxb). Structural local HTML checks pass, but **a complete hosted Nu validation is still pending**. The previous workflow exposed this as an optional check. That workflow has since been removed; hosted HTML validation can be performed manually when desired.
 
-### Automation
+### Current deployment and checks
 
-PRs and relevant main pushes run deterministic checks plus Lighthouse CI. Weekly Monday 06:17 UTC runs also check external links. Manual dispatch can enable external checks and hosted Nu validation independently. Performance budgets: >=91 performance, 100 accessibility/SEO, >=95 best practices, LCP <=2.5 s, CLS <=0.1 and TBT <=200 ms. Reports stay in GitHub artifacts; no paid or public temporary Lighthouse service is used. Node 22.19+ and pinned Lighthouse CI 0.18.0 are check-only tools authorized by the owner.
-
-The Pages build always checks the generated HTML, links, metadata and sitemap before upload. Lighthouse runs in the separate SEO workflow. Requiring that check through branch protection is an owner setting, not a setting changed by this PR.
+The website is published directly from `site/`. Automatic SEO/Lighthouse checks and the site build step were removed at the owner's request. The earlier metrics remain audit evidence, not required deployment gates. Pages uses only checkout, configuration, artifact upload and deployment. The game workflow remains separate.
 
 ## 6. Remaining issues and external presentation
 
@@ -187,7 +195,7 @@ Do not confuse it with upstream [Card Framework 3616](https://godotengine.org/as
 ## 7. Google Search Console and Bing setup
 
 1. In [Google Search Console](https://search.google.com/search-console), add the **URL-prefix property** `https://blkdmr.github.io/OpenTCG/`. Use that exact case, HTTPS and trailing slash. You cannot publish your own DNS verification for GitHub's shared `github.io` domain.
-2. Select **HTML tag** verification. Copy Google's real complete `google-site-verification` meta element. Paste it at the named verification comment in the head of `site/index.html`. Do not insert a placeholder token. The builder preserves the tag. Submit a PR, deploy after review, inspect the published source and select Verify. Keep the tag permanently.
+2. Select **HTML tag** verification. Copy Google's real complete `google-site-verification` meta element. Paste it in the head of `site/index.html`, preserving the existing real verification tag unless replacing it intentionally. Do not insert a placeholder token. Submit a PR, deploy after review, inspect the published source and select Verify. Keep the tag permanently.
 3. Submit `https://blkdmr.github.io/OpenTCG/sitemap.xml` in Sitemaps. Expect 7 indexable URLs, not a guaranteed 7 indexed pages.
 4. Use URL Inspection on the homepage and guide URLs. Check the live response, allowed indexing and selected canonical. Request indexing for the homepage/docs hub after deployment. Investigate exclusions before creating more pages.
 5. Monitor Performance weekly: queries, pages, countries, devices, impressions, clicks, CTR and average position. Save monthly exports and compare comparable 28-day windows. Treat branded and non-branded discovery separately.
@@ -210,14 +218,12 @@ Keep canonical landing pages stable. Prefer tested walkthroughs, source-linked e
 
 ## 9. Maintenance from a smartphone
 
-1. Open Search Console in the phone browser weekly. Review the last 28 days, query/page changes, indexing exclusions and sitemap status. Use desktop view if a table is hidden. Check Bing on the same cadence.
-2. Open the repository's **Actions > Check website SEO and performance**. Run the workflow manually to get Lighthouse results without installing tools on the phone. Enable external links when needed; enable Nu only after the validator service recovers. Inspect the failed step and download the report artifact through the browser if necessary.
-3. For a text correction, use GitHub's mobile web editor on `site/content/<guide>.html` or `site/index.html`. Create a branch/PR and wait for checks. Change guide titles/descriptions in `scripts/build-site.py` when needed. Do not edit generated `build/` files or add a project-subpath robots file.
-4. Open the published site in portrait and landscape. Test the menu, docs, download/source links and a guide. Share previews may remain cached after an image change; check the real image URL before assuming the metadata is broken.
-5. Review the PR diff and Actions results before the owner merges. The normal Pages workflow publishes the generated sitemap automatically. Recheck its URL after deployment and use URL Inspection for significant content changes.
-6. Monthly, save Search Console exports and compare GitHub/itch.io dashboard trends. Keep Godot version, licensing, feature scope and download contents aligned across platforms. External listing edits remain a separate owner-approved action.
-7. Screenshot/font changes require regenerating their committed optimized copies using the commands in [site/README.md](site/README.md#refresh-optimized-assets); request that work through a PR when working only from a phone. Deployment itself needs no local image converter.
+1. Edit `site/index.html` or a guide's complete `site/<name>.html` file using GitHub's web editor. Titles, descriptions, canonical URLs and structured data are in that page's head.
+2. If adding or removing a page, update `site/sitemap.xml` and its navigation links. Keep `404.html` out of the sitemap. Shared navigation/footer changes must be applied to the other HTML pages as needed.
+3. Create a PR and review the diff. After the owner merges it, **Publish OpenTCG website** uploads `site/` and deploys it without generating or checking the content. No Python or Node commands are needed.
+4. Check the published menu, guides, images and download/source links on the phone. For larger changes, a manual PageSpeed or HTML validation check is optional.
+5. Review Search Console/Bing indexing and query trends periodically. Preserve the real verification tags and submit the static sitemap. Root robots rules remain managed separately.
 
 ## Delivery status
 
-Changes are committed on `seo/github-pages` and [pull request #1](https://github.com/blkdmr/OpenTCG/pull/1) is open for review. The [GitHub-hosted SEO check](https://github.com/blkdmr/OpenTCG/actions/runs/52088192066) passed, including the fresh Pages artifact, all Lighthouse budgets and report upload. The existing [game workflow](https://github.com/blkdmr/OpenTCG/actions/runs/52088192032) fails in its regression step; the clean-checkout SDK failure was reproduced and is documented above. Local game checks pass when the supplied SDK is present. No merge, production deployment, external listing edit or verification submission was performed.
+The original SEO changes were merged through [pull request #1](https://github.com/blkdmr/OpenTCG/pull/1). This follow-up restores a self-contained static `site/` directory while preserving those SEO improvements. No game code or external listing is changed, and this follow-up does not merge or deploy itself.

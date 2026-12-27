@@ -10,7 +10,6 @@ release/*.zip
 release/SHA256SUMS.txt
 release/screenshots/
 site/downloads/
-site/assets/screenshots/
 site/assets/font/
 site/assets/resource.svg
 site/assets/soldier.svg

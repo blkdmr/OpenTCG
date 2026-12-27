@@ -88,7 +88,7 @@ Modified:
 
 - `.github/workflows/pages.yml`: build/check the complete generated artifact before deployment.
 - `.gitignore`: ignore local Lighthouse output.
-- `README.md`: add the public documentation/tutorial link.
+- `README.md`: add the public documentation/tutorial link and clarify the SDK requirement for fresh clones.
 - `scripts/package-itch.py`: fix the missing file that blocked Pages.
 - `site/index.html`: metadata, verified copy, source/docs links and responsive images.
 - `site/style.css`: compressed font, accessible links and guide styling using the existing design.
@@ -120,9 +120,9 @@ Three mobile runs per measured URL; medians shown. Both baseline and updated sit
 | LCP | 0.902 s | 0.901 s |
 | CLS | 0 | 0 |
 | Total Blocking Time | 0 ms | 0 ms |
-| Lighthouse total-byte-weight | 958,345 bytes | 427,641 bytes |
+| Lighthouse total-byte-weight | 958,345 bytes | 427,679 bytes |
 
-The measurable improvement is accessibility and **530,704 fewer transferred bytes (55.4%)**. LCP was already good in this test, so the sub-millisecond median difference is not meaningful. Lighthouse SEO was already 100 despite the missing sitemap/canonical and broken social image: the score does not cover the whole audit.
+The measurable improvement is accessibility and **530,666 fewer transferred bytes (55.4%)**. LCP was already good in this test, so the sub-millisecond median difference is not meaningful. Lighthouse SEO was already 100 despite the missing sitemap/canonical and broken social image: the score does not cover the whole audit.
 
 | New page | Performance / Accessibility / Best practices / SEO | Median LCP | CLS / TBT |
 | --- | --- | ---: | --- |
@@ -161,8 +161,8 @@ The Pages build always checks the generated HTML, links, metadata and sitemap be
 3. Root robots configuration belongs in the separate user-site repository. Its current 404 is not a crawl block. No project-level file can replace it.
 4. Retry hosted Nu validation when W3C restores service; test deployed URLs in Schema.org Validator and Google Rich Results Test. Do not invent a review to remove Google's app rich-result warning.
 5. Recheck real mobile PageSpeed/CrUX after deployment and over subsequent 28-day periods. CDN behavior and visitors' devices/networks differ from the local lab.
-6. Existing repository issue outside SEO scope: `/addons/` is ignored and `git ls-files addons` is empty, although the working directory includes GD-Sync. A fresh public checkout therefore does not include that locally supplied SDK. Website generation passes without it, but clean-checkout online/game CI and distribution claims need an explicit SDK provisioning/licensing decision. No vendor files, credentials or game dependencies were changed for SEO.
-7. Some existing contributor/release references point to absent `release/README.md` or `scripts/README.md`; the website maintenance guide no longer depends on those missing files. Restore release documentation separately before a distribution release.
+6. Existing repository issue outside SEO scope: `/addons/` is ignored and `git ls-files addons` is empty, although the working directory includes GD-Sync. A fresh public checkout therefore does not include that locally supplied SDK. The unchanged game CI fails in its regression step; a local clean-checkout reproduction reaches `test_multiplayer.gd` and fails with 299 checks / 1 failure because `addons/GD-Sync/Scripts/KeyStore.gd` is missing. All preceding game runners pass after editor import/reopen. Website generation passes without the SDK. README and website copy now explain its availability requirement; actual provisioning/licensing remains an owner decision. No vendor files, credentials or game dependencies were changed for SEO.
+7. An existing contributor release instruction points to absent `release/README.md`; `scripts/README.md` exists. The website maintenance guide no longer depends on the missing file. Restore that release documentation separately before a distribution release.
 
 ### GitHub
 
@@ -220,4 +220,4 @@ Keep canonical landing pages stable. Prefer tested walkthroughs, source-linked e
 
 ## Delivery status
 
-Changes are organized into separate packaging, website, CI and documentation commits on `seo/github-pages`. The pull request is prepared for review; no merge or production deployment is performed by this task. Remote CI results will be recorded after the branch is pushed and the PR is opened.
+Changes are committed on `seo/github-pages` and [pull request #1](https://github.com/blkdmr/OpenTCG/pull/1) is open for review. The [GitHub-hosted SEO check](https://github.com/blkdmr/OpenTCG/actions/runs/52088192066) passed, including the fresh Pages artifact, all Lighthouse budgets and report upload. The existing [game workflow](https://github.com/blkdmr/OpenTCG/actions/runs/52088192032) fails in its regression step; the clean-checkout SDK failure was reproduced and is documented above. Local game checks pass when the supplied SDK is present. No merge, production deployment, external listing edit or verification submission was performed.

@@ -21,10 +21,14 @@ jobs:
       - uses: actions/checkout@v6
       - name: Package source and prepare website assets
         run: python3 scripts/package-itch.py
+      - name: Build and validate static HTML and SEO files
+        run: |
+          python3 scripts/build-site.py
+          python3 scripts/check-site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: build/pages/OpenTCG
 
   deploy:
     needs: build

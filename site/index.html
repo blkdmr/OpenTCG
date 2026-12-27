@@ -4,14 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#140d18">
-  <meta name="description" content="Build 2D card games with Godot and OpenTCG. An MIT-licensed framework with pixel art, a deck editor, JSON-driven cards and a playable duel against three AI difficulties.">
-  <meta property="og:title" content="OpenTCG - Open-source Card Game Framework for Godot">
-  <meta property="og:description" content="Your cards. Your rules. A Godot framework with a playable duel, deck editor, pixel art and fully editable source. MIT licensed.">
+  <meta name="description" content="Build a Godot trading card game with OpenTCG: an open-source TCG framework with a playable card battle system, deck builder, JSON cards and offline AI.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/">
+  <meta property="og:title" content="OpenTCG - Godot Card Game Framework &amp; TCG Template">
+  <meta property="og:description" content="Build a Godot trading card game with OpenTCG: an open-source TCG framework with a playable card battle system, deck builder, JSON cards and offline AI.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://blkdmr.github.io/card-game-template/assets/screenshots/duel.png">
-  <title>OpenTCG - Open-source Card Game Framework for Godot</title>
+  <meta property="og:url" content="https://blkdmr.github.io/OpenTCG/">
+  <meta property="og:site_name" content="OpenTCG">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OpenTCG - Godot Card Game Framework &amp; TCG Template">
+  <meta name="twitter:description" content="Build a Godot trading card game with OpenTCG: an open-source TCG framework with a playable card battle system, deck builder, JSON cards and offline AI.">
+  <meta name="twitter:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta name="twitter:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <title>OpenTCG - Godot Card Game Framework &amp; TCG Template</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/font/BoldPixels.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <!-- search-engine-verification: insert the real Google or Bing meta tag here. -->
+  <!-- structured-data -->
+  <link rel="preload" href="assets/BoldPixels.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,12 +38,13 @@
 
   <header class="bar">
     <div class="wrap">
-      <a class="brand" href="./" aria-label="OpenTCG home"><img src="favicon.svg" alt="" width="56" height="56"><span>OpenTCG</span></a>
+      <a class="brand" href="./" aria-label="OpenTCG home"><img src="logo.webp" alt="" width="56" height="56"><span>OpenTCG</span></a>
       <button class="navtoggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span></button>
       <nav id="nav" aria-label="Main navigation">
-        <a href="#features">Features</a>
-        <a href="#setup">Setup</a>
-        <a class="ghbtn" href="https://github.com/blkdmr/card-game-template">GitHub</a>
+        <a href="./#features">Features</a>
+        <a href="./#setup">Setup</a>
+        <a href="documentation.html">Docs</a>
+        <a class="ghbtn" href="https://github.com/blkdmr/OpenTCG">GitHub</a>
         <a class="dlbtn" href="https://blkdmr.itch.io/opentcg">Get it on itch.io</a>
       </nav>
     </div>
@@ -36,9 +56,9 @@
         <div class="hero-intro">
           <div>
             <div class="eyebrow">Open-source card game framework for Godot 4.7+</div>
-            <h1 id="hero-title">Your cards. Your rules. <span class="fg">Built in Godot.</span></h1>
+            <h1 id="hero-title">Your cards. Your rules. <span class="fg">A Godot card game framework.</span></h1>
             <p class="lede">
-              OpenTCG gives you reusable cards, hands, piles and drag-and-drop out of
+              OpenTCG is an open-source TCG framework with reusable cards, hands, piles and drag-and-drop out of
               the box, plus a playable duel with a deck builder, three AI difficulties
               and a complete pixel art interface. Start with the included cards,
               then make the artwork, rules and table your own.
@@ -49,12 +69,12 @@
             </div>
             <div class="badges">
               <span>MIT licensed</span>
-              <span>GDScript, no plugins</span>
+              <span>Offline AI, no account needed</span>
               <span>JSON card definitions</span>
               <span>Built-in deck editor</span>
             </div>
           </div>
-          <img class="hero-logo" src="favicon.svg" alt="OpenTCG pixel art card with crossed swords" width="256" height="256">
+          <img class="hero-logo" src="logo.webp" alt="OpenTCG pixel art card with crossed swords" width="256" height="256">
         </div>
 
         <div class="stage">
@@ -63,7 +83,7 @@
             <span class="title">OpenTCG / the included card duel</span>
             <span class="path">game/board/main.tscn</span>
           </div>
-            <img src="assets/screenshots/duel.png" alt="The current OpenTCG table with pixel art cards, player and CPU avatars, separate deck and graveyard piles, and turn controls." width="1920" height="1024" fetchpriority="high">
+            <img src="assets/optimized/duel.webp" srcset="assets/optimized/duel-640.webp 640w, assets/optimized/duel.webp 1920w" sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1200px) calc(100vw - 48px), 1152px" alt="The current OpenTCG table with pixel art cards, player and CPU avatars, separate deck and graveyard piles, and turn controls." width="1920" height="1024" fetchpriority="high">
         </div>
       </div>
     </section>
@@ -71,7 +91,7 @@
     <section id="features" aria-labelledby="features-title">
       <div class="wrap">
         <div class="eyebrow">Four building blocks, one framework</div>
-        <h2 class="section-title" id="features-title">Less setup, more game design</h2>
+        <h2 class="section-title" id="features-title">A Godot card battle system you can customize</h2>
         <div class="tasks">
           <div class="task">
             <h3>Cards that feel like cards</h3>
@@ -79,7 +99,7 @@
             <div class="ex">card.move(target_position, rotation_degrees)</div>
           </div>
           <div class="task">
-            <h3>A duel system you can build on</h3>
+            <h3>A playable Godot TCG framework</h3>
             <p>Turns, energy, creatures, spells, combat and three AI strategies. The match rules are kept apart from the scene that displays them.</p>
             <div class="ex">game/match/turn_manager.gd</div>
           </div>
@@ -111,35 +131,35 @@
               <h3>Choose your challenge</h3>
               <p>Start from the branded main menu, choose Easy, Normal or Hard, and bring your selected deck to the table. Pause, resume or surrender, then play again from the result screen.</p>
             </div>
-            <figure><img src="assets/screenshots/menu.png" alt="The pixel art OpenTCG main menu with the project logo, difficulty selection, Start match and Manage decks buttons." width="1920" height="1024" loading="lazy" decoding="async"></figure>
+            <figure><img src="assets/optimized/menu.webp" srcset="assets/optimized/menu-640.webp 640w, assets/optimized/menu.webp 1920w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="The pixel art OpenTCG main menu with the project logo, difficulty selection, Start match and Manage decks buttons." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Build your decks</h3>
               <p>Inspect cards, adjust copy counts, and create, rename or duplicate decks. Changes are saved locally.</p>
             </div>
-            <figure><img src="assets/screenshots/deck-management.png" alt="Deck management showing the card catalog, Guardian stats and effects, and the starter deck composition." width="1280" height="720" loading="lazy" decoding="async"></figure>
+            <figure><img src="assets/optimized/deck-management.webp" srcset="assets/optimized/deck-management-640.webp 640w, assets/optimized/deck-management.webp 1280w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="Deck management showing the card catalog, Guardian stats and effects, and the starter deck composition." width="1280" height="720" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Find your next card</h3>
               <p>Search by name, filter by card type, and choose the deck to bring into your next match.</p>
             </div>
-            <figure><img src="assets/screenshots/deck-filters.png" alt="The catalog filtered to Guardian units alongside a custom Guardian deck, ready to be selected for a match." width="1280" height="720" loading="lazy" decoding="async"></figure>
+            <figure><img src="assets/optimized/deck-filters.webp" srcset="assets/optimized/deck-filters-640.webp 640w, assets/optimized/deck-filters.webp 1280w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="The catalog filtered to Guardian units alongside a custom Guardian deck, ready to be selected for a match." width="1280" height="720" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Play the duel</h3>
               <p>Play resources, summon units, cast spells and attack. Avatar panels show life and energy, the CPU avatar becomes a legal attack target, and unavailable cards are dimmed until you can use them.</p>
             </div>
-            <figure><img src="assets/screenshots/card-details.png" alt="The current duel with pixel art units, player avatars and a card inspector showing stats, effect and flavour text." width="1920" height="1024" loading="lazy" decoding="async"></figure>
+            <figure><img src="assets/optimized/card-details.webp" srcset="assets/optimized/card-details-640.webp 640w, assets/optimized/card-details.webp 1920w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="The current duel with pixel art units, player avatars and a card inspector showing stats, effect and flavour text." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
               <h3>Keep track of every card</h3>
               <p>Hover a face-up card to read its stats, effect and flavour text. Open either graveyard to browse discarded cards and inspect them while the match continues.</p>
             </div>
-            <figure><img src="assets/screenshots/graveyard.png" alt="The graveyard browser beside a card's details, with the current table visible behind the panels." width="1920" height="1024" loading="lazy" decoding="async"></figure>
+            <figure><img src="assets/optimized/graveyard.webp" srcset="assets/optimized/graveyard-640.webp 640w, assets/optimized/graveyard.webp 1920w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="The graveyard browser beside a card's details, with the current table visible behind the panels." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
         </div>
       </div>
@@ -148,11 +168,12 @@
     <section id="cards" aria-labelledby="cards-title">
       <div class="wrap">
         <div class="eyebrow">Card data</div>
-        <h2 class="section-title" id="cards-title">A new card is just a JSON file</h2>
+        <h2 class="section-title" id="cards-title">Create cards with JSON and your artwork</h2>
         <p class="section-sub">
           The configured factory reads every definition in <code>data/cards/</code>
           and pairs it with its artwork. Add a file, point it at an image, and the
-          card shows up in the catalog.
+          card shows up in the catalog. New mechanics also need rule and AI changes.
+          <a href="card-creation.html">Follow the card creation tutorial</a>.
         </p>
         <div class="code">
           <div class="stage-head">
@@ -168,7 +189,7 @@
   <span class="k">"damage"</span>: <span class="n">3</span>,
   <span class="k">"effect_text"</span>: <span class="s">"Deal 3 damage to an enemy unit or the opposing player."</span>,
   <span class="k">"flavour_text"</span>: <span class="s">"For a heartbeat, the sky forgets to be quiet."</span>,
-  <span class="k">"front_image"</span>: <span class="s">"bolt.svg"</span>
+  <span class="k">"front_image"</span>: <span class="s">"../src/bolt.svg"</span>
 }</code></pre>
         </div>
       </div>
@@ -181,14 +202,15 @@
         <h2 class="section-title" id="req-title">What you get, and what you need</h2>
         <div class="spec">
           <div class="row"><div class="k">Engine</div><div class="v"><strong>Godot 4.7 or newer</strong>, standard GDScript edition</div></div>
-          <div class="row"><div class="k">Plugins</div><div class="v">None. No third-party plugins or paid assets</div></div>
+          <div class="row"><div class="k">Dependencies</div><div class="v">Offline AI needs no account or network. Online play uses the supplied GD-Sync SDK and your own project keys</div></div>
           <div class="row"><div class="k">Included</div><div class="v">The full source project, playable duel, deck editor, pixel art, scenes, setup guide and API reference</div></div>
-          <div class="row"><div class="k">License</div><div class="v"><strong>MIT</strong> for the code, usable in commercial games; keep the copyright and license notice</div></div>
+          <div class="row"><div class="k">License</div><div class="v"><strong>MIT</strong> for the code, usable in commercial games; retain notices and the separate artwork, font and SDK licenses</div></div>
        </div>
         <div class="callout">
           The duel supports resources, creatures and direct-damage spells.
-          Multiplayer, campaign progression and additional card effects are
-          yours to implement on top of the shared components.
+          Friendly multiplayer is implemented with GD-Sync; cloud relay and cross-network
+          validation remain open. Campaign progression and a generic card-effect system
+          are not included. <a href="faq.html">Read the requirements and limitations</a>.
         </div>
       </div>
     </section>
@@ -197,6 +219,7 @@
       <div class="wrap">
         <div class="eyebrow">Your first deal</div>
         <h2 class="section-title" id="setup-title">Open it, play it, change what you want</h2>
+        <p class="section-sub">Use this Godot 4 card game template as an editable project. <a href="getting-started.html">Read the full setup guide</a>.</p>
         <div class="steps">
           <div class="step"><div class="n"></div><div class="body"><p>Get OpenTCG from <a href="https://blkdmr.itch.io/opentcg">the itch.io page</a> and extract the source project to a writable folder.</p></div></div>
           <div class="step"><div class="n"></div><div class="body"><p>In the Godot 4.7+ Project Manager, import <code>project.godot</code> and let the editor finish importing the assets.</p></div></div>
@@ -212,7 +235,7 @@
         <p>Free and open source. Get the project on itch.io, or browse and fork it on GitHub.</p>
         <div class="cta">
           <a class="btn primary" href="https://blkdmr.itch.io/opentcg">Download on itch.io</a>
-          <a class="btn secondary" href="https://github.com/blkdmr/card-game-template">Open the repository</a>
+          <a class="btn secondary" href="https://github.com/blkdmr/OpenTCG">Open the repository</a>
         </div>
       </div>
     </section>
@@ -222,8 +245,13 @@
     <div class="wrap">
       <span class="mono">OpenTCG - open-source card game framework for Godot</span>
       <span class="links">
-        <a href="https://github.com/blkdmr/card-game-template">Source</a>
-        <a href="https://github.com/blkdmr/card-game-template/blob/main/LICENSE.md">MIT license</a>
+        <a href="documentation.html">Documentation</a>
+        <a href="card-creation.html">Card creation</a>
+        <a href="deck-builder.html">Deck builder</a>
+        <a href="faq.html">FAQ</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="https://github.com/blkdmr/OpenTCG">Source</a>
+        <a href="https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md">MIT license</a>
       </span>
     </div>
   </footer>

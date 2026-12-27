@@ -6,7 +6,7 @@ AI opponents, friendly one-on-one multiplayer, customizable game rules, and reus
 
 <img src="assets/logo.png" alt="OpenTCG pixel art logo" width="128">
 
-**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/)
+**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/documentation.html)
 
 ![The included turn-based card duel](docs/screenshots/duel.png)
 

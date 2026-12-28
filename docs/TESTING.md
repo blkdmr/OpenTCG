@@ -7,6 +7,7 @@ Use Godot **4.7.2 stable**. No external test framework is added.
 ```bash
 godot --headless --path . --editor --quit
 godot --headless --path . --quit-after 120 game/board/main.tscn
+godot --headless --path . --script tests/test_enemy_ai.gd
 godot --headless --path . --script tests/test_duel.gd
 godot --headless --path . --script tests/test_duel_scene.gd
 godot --headless --path . --script tests/test_decks.gd
@@ -17,7 +18,7 @@ godot --headless --path . --script tests/test_multiplayer.gd
 
 Import fresh checkouts before running scripts so global types and artwork are registered. Runners print completion markers and exit nonzero on failed checks. Also reject `SCRIPT ERROR`, `Parse Error` and `ERROR:` in logs: Godot may return zero after script failures. Use process timeouts for asynchronous tests.
 
-The rules runner covers 40,922 checks, the session/privacy runner 254 and the multiplayer runner 268 with no configured cloud keys. Scene/deck/layout runners preserve input, focus, layout, JSON loading, deck editing, inspectors, graveyards, AI difficulties and profiles, delay, pause, surrender, restart and menu lifecycle. Privacy tests cover both seats, hidden zones, tokens, snapshots and malformed data. The simulated provider covers duplicates, stale requests, one pending request, initial acknowledgement, 15+15 second resynchronization/interruption, compatibility, Ready, codes and equivalent rule transitions. The real adapter's missing-configuration path also preserves the inert offline runtime.
+The enemy runner covers configuration validation/discovery, tactical minimax, consecutive actions by both seats, determinism, budgets, style tuning, useful-result scoring and unknown draws/overdraw/deck-out. The rules, session/privacy and multiplayer runners cover gameplay and authority with no configured cloud keys. Scene/deck/layout runners preserve input, focus, layout, JSON loading, deck editing, inspectors, graveyards, configurable enemies, delay, pause, surrender, restart and menu lifecycle. Privacy tests cover both seats, hidden zones, tokens, snapshots and malformed data. The simulated provider covers duplicates, stale requests, one pending request, initial acknowledgement, 15+15 second resynchronization/interruption, compatibility, Ready, codes and equivalent rule transitions. The real adapter's missing-configuration path also preserves the inert offline runtime.
 
 ## Real SDK processes
 
@@ -41,7 +42,7 @@ Headless editor loading checks `@tool` scripts and scene initialization. Run the
 
 ## Desktop builds and CI
 
-`export_presets.cfg` preserves the Windows `OpenTCG` preset and adds `Linux`. Both include JSON, the root/core license, credits and GD-Sync's license. A deliberately configured local SDK `keys.cfg` is included in native exports but never in source archives.
+`export_presets.cfg` preserves the Windows `OpenTCG` preset and adds `Linux`. Both include JSON, raw enemy CSV/INI data, the root/core license, credits and GD-Sync's license. A deliberately configured local SDK `keys.cfg` is included in native exports but never in source archives.
 
 Install matching official engine/templates with `python3 scripts/setup-godot.py`; the helper verifies published SHA-256 metadata. CI pins 4.7.2 for Ubuntu and Windows, runs regression and real SDK tests, exports both targets and smoke-tests the runner's native build. The GitHub workflow is configured but has not been executed remotely by this task.
 
@@ -56,9 +57,9 @@ Both native builds are generated locally; the Linux executable starts successful
 
 ## Source packaging
 
-Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and repeat the main scene, regressions and SDK helper there. The archive includes the addon, presets, notices, docs, tests, SDK setup/test helpers and an empty configuration example. Verify that real keys, Godot caches and generated native builds are absent.
+Run the regressions and SDK helper in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices and an empty configuration example. Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that `docs/`, `scripts/`, `tests/`, `addons/`, real keys, Godot caches and generated native builds are absent. Offline play must work without the SDK; online play requires installing and configuring GD-Sync separately.
 
-This fresh-extraction procedure passed on Linux on 2026-12-24: editor reopening, main scene, all six regression runners and all four real SDK local-transport scenarios. The local working project's native exports and Linux startup also passed. Validation logs are kept locally in `build/validation/` and are excluded from source packaging.
+This fresh-extraction procedure passed on Linux on 2026-12-24: editor reopening, main scene, all then-existing regression runners and all four real SDK local-transport scenarios. The local working project's native exports and Linux startup also passed. Validation logs are kept locally in `build/validation/` and are excluded from source packaging.
 
 ## Troubleshooting
 

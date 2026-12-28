@@ -114,7 +114,7 @@
             <h1 id="hero-title">Your cards. Your rules. <span class="fg">A Godot card game framework.</span></h1>
             <p class="lede">
               OpenTCG is an open-source TCG framework with reusable cards, hands, piles and drag-and-drop out of
-              the box, plus a playable duel with a deck builder, three AI difficulties
+              the box, plus a playable duel with a deck builder, configurable AI opponents
               and a complete pixel art interface. Start with the included cards,
               then make the artwork, rules and table your own.
             </p>
@@ -155,7 +155,7 @@
           </div>
           <div class="task">
             <h3>A playable Godot TCG framework</h3>
-            <p>Turns, energy, creatures, spells, combat and three AI strategies. The match rules are kept apart from the scene that displays them.</p>
+            <p>Turns, energy, creatures, spells, combat and configurable minimax enemies. The match rules are kept apart from the scene that displays them.</p>
             <div class="ex">game/match/turn_manager.gd</div>
           </div>
           <div class="task">
@@ -186,7 +186,7 @@
               <h3>Choose your challenge</h3>
               <p>Start from the branded main menu, choose Easy, Normal or Hard, and bring your selected deck to the table. Pause, resume or surrender, then play again from the result screen.</p>
             </div>
-            <figure><img src="assets/optimized/menu.webp" srcset="assets/optimized/menu-640.webp 640w, assets/optimized/menu.webp 1920w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="The pixel art OpenTCG main menu with the project logo, difficulty selection, Start match and Manage decks buttons." width="1920" height="1024" loading="lazy" decoding="async"></figure>
+            <figure><img src="assets/optimized/menu.webp" srcset="assets/optimized/menu-640.webp 640w, assets/optimized/menu.webp 1920w" sizes="(max-width: 760px) calc(100vw - 72px), 640px" alt="The pixel art OpenTCG main menu with the project logo, enemy selection, Start match and Manage decks buttons." width="1920" height="1024" loading="lazy" decoding="async"></figure>
           </div>
           <div class="flow-step">
             <div>
@@ -278,7 +278,7 @@
         <div class="steps">
           <div class="step"><div class="n"></div><div class="body"><p>Get OpenTCG from <a href="https://blkdmr.itch.io/opentcg">the itch.io page</a> and extract the source project to a writable folder.</p></div></div>
           <div class="step"><div class="n"></div><div class="body"><p>In the Godot 4.7+ Project Manager, import <code>project.godot</code> and let the editor finish importing the assets.</p></div></div>
-          <div class="step"><div class="n"></div><div class="body"><p>Press <strong>F5</strong>, choose a difficulty and press <strong>Start match</strong>. Open <strong>Manage decks</strong> to customize your deck.</p></div></div>
+          <div class="step"><div class="n"></div><div class="body"><p>Press <strong>F5</strong>, choose an enemy and press <strong>Start match</strong>. Open <strong>Manage decks</strong> to customize your deck.</p></div></div>
           <div class="step"><div class="n"></div><div class="body"><p>Edit <code>data/cards/</code> for card data and <code>data/match_config.tres</code> for match settings, then play again.</p></div></div>
         </div>
       </div>

@@ -52,6 +52,8 @@ func get_legal_actions() -> Array:
 	var enemy: Dictionary = state.players[1 - state.active_player]
 	if state.phase == "main":
 		for id in player.hand:
+			if not state.cards.has(id):
+				continue
 			var card: Dictionary = state.cards[id]
 			if card.type == "resource":
 				if not state.resource_played and player.max_energy < state.settings.energy:

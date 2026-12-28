@@ -13,7 +13,7 @@ flowchart TD
     Session --> Turns[TurnManager]
     Turns --> Rules[MatchRules]
     Rules --> State[Complete MatchState]
-    Session -->|observation and legal actions| AI[Existing AI strategies]
+    Session -->|observation and legal actions| AI[Configurable EnemyAI minimax]
     AI -->|internal action| Session
     Session --> Projection[MatchProtocol projection and snapshot codec]
     Session --> Provider[MultiplayerProvider contract]

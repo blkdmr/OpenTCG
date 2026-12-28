@@ -5,7 +5,7 @@ Status as of 2026-12-24. **Implemented** identifies code; **Verified** identifie
 | Phase | Implementation | Verification |
 | --- | --- | --- |
 | 0 — Baseline and adoption | Godot 4.7.2 and supplied SDK 1.0.2; owner authorized implementation | Source manifest and compatibility patches recorded; offline baseline and SDK process tests pass. Cloud quota/account checks remain external. |
-| 1 — Shared offline session | One session and rule engine; preserved AI strategies/profiles, seed, delay, pause, restart and results | Rules, scene, deck, layout and session runners pass; SDK entry remains inert until connecting. |
+| 1 — Shared offline session | One session and rule engine; configurable minimax enemies, seed, delay, pause, restart and results | Rules, scene, deck, layout and session runners pass; SDK entry remains inert until connecting. |
 | 2 — Common view and privacy | Observer-specific snapshots, opaque tokens, anonymous backs and local legal actions | Both perspectives, serialization, hidden fields, malformed inputs and equivalent transitions covered. |
 | 3 — Lobby | Configured GD-Sync adapter; private codes, immediate creator admission, cooldown/collision retries, fingerprints, decks and Ready | Simulation tests and real SDK local rooms pass. SDK participant/host ordering is normalized before application admission. |
 | 4 — Online board | Host/client paths use one board; requests, acknowledgements, deduplication, stale rejection, resynchronization and interruption | Real SDK processes complete matches, surrender, disconnect and reject late admission; results/revisions agree and SDK shutdown restores offline AI. |

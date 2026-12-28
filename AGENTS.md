@@ -38,8 +38,8 @@ CardManager (root orchestrator, move history)
 - `game/board/` — main scene, UI and game-specific zones
 - `game/cards/` — card view and configured JSON factory
 - `game/match/` — editable state, rules and turn flow
-- `game/ai/` — opponent strategies and AI profile type
-- `data/` — JSON card definitions and match/AI resources
+- `game/ai/` — configurable minimax opponent
+- `data/` — JSON card definitions, enemy CSV/INI files and match resources
 - `assets/` — one shared artwork collection and project icons
 - `docs/` — `GETTING_STARTED.md`, `API.md`, `CHANGELOG.md`, `index.md`
 - `scripts/` — source packaging (`package-itch.py`) and versioned release scripts
@@ -141,6 +141,7 @@ func _ready():
 ## Validation Before Marking Work Done
 
 - Run `game/board/main.tscn`, `tests/test_duel.gd` and `tests/test_duel_scene.gd`
+- Run `tests/test_enemy_ai.gd` for enemy discovery, configuration validation and minimax regressions.
 - Run `tests/test_decks.gd`, `tests/test_ui_layout.gd` and `tests/test_match_session.gd`
 - Run `tests/test_multiplayer.gd` for the provider-independent lobby, protocol and shared online board.
 - Run `python3 scripts/test-gdsync.py` for separate-process tests through the actual SDK. Offline entry must leave the `GDSync` autoload without a script or child controllers.

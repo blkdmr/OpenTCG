@@ -25,7 +25,7 @@ var available_actions: Array:
 		return view.actions if input_enabled else []
 
 var _turn_manager: TurnManager
-var _opponent: OpponentAI
+var _opponent: EnemyAI
 var _projection: MatchProtocol
 var _ai_timer: Timer
 var _active: bool = false
@@ -46,8 +46,12 @@ var _resync_sent: bool = false
 var _opening_elapsed: float = 0.0
 
 ## Starts a local match without constructing or initializing a network provider.
-func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, difficulty: int, profile: AIProfile = null, player_id: int = 0) -> void:
+func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: EnemyAI, player_id: int = 0) -> bool:
 	close()
+	var error := enemy.validation_error(definitions, config.starting_hand)
+	if error != "":
+		action_rejected.emit(error)
+		return false
 	role = Role.OFFLINE_AI
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	local_player = player_id
@@ -56,12 +60,9 @@ func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig
 	_turn_manager = TurnManager.new()
 	add_child(_turn_manager)
 	_turn_manager.action_resolved.connect(_on_action_resolved)
-	_turn_manager.rules.start(definitions, match_seed, config, deck if local_player == 0 else {}, deck if local_player == 1 else {})
+	_turn_manager.rules.start(definitions, match_seed, config, deck if local_player == 0 else enemy.deck, deck if local_player == 1 else enemy.deck)
 	_turn_manager.rules.state.opening = true
-	_opponent = [EasyAI.new(), NormalAI.new(), HardAI.new()][difficulty]
-	if profile != null:
-		_opponent.profile = profile
-	_opponent.rng.seed = match_seed + 1
+	_opponent = enemy
 	_ai_timer = Timer.new()
 	_ai_timer.one_shot = true
 	_ai_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -71,6 +72,7 @@ func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig
 	_started = true
 	_publish()
 	_schedule_ai()
+	return true
 
 ## Starts the authoritative online match after the lobby validates both decks.
 func start_host(provider: MultiplayerProvider, definitions: Dictionary, match_seed: int, config: MatchConfig, decks: Array, match_id: String) -> void:

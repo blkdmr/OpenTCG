@@ -44,7 +44,7 @@ The project uses the GL Compatibility renderer. `project.godot` sets a 1920 by 1
 
 ## Included features and limits
 
-Shared components support dragging, drop detection, fanned hands, stacked piles, shuffling, front/back faces, animated movement and movement undo. The example supplies resources, energy, units, direct-damage spells, combat, three AI difficulties, deck management, card details, graveyard browsing, pause, surrender and replay. Menus support keyboard navigation.
+Shared components support dragging, drop detection, fanned hands, stacked piles, shuffling, front/back faces, animated movement and movement undo. The example supplies resources, energy, units, direct-damage spells, combat, three configurable example enemies, deck management, card details, graveyard browsing, pause, surrender and replay. Menus support keyboard navigation.
 
 One board and rule engine serve offline AI and online host/client sessions. Online support includes a private two-player room lobby, compatibility checks, validated decks, Ready confirmation, host authority, filtered snapshots and a GD-Sync provider.
 
@@ -60,12 +60,12 @@ The project is an editable starting implementation. Campaign progression, generi
 | `game/cards/` | Card views, anonymous hidden cards and configured JSON factory |
 | `game/decks/` | Catalog/deck editor and persistent deck library |
 | `game/match/` | Logical state, rules, turn manager, match session, protocol and configuration type |
-| `game/ai/` | Opponent interface, Easy/Normal/Hard strategies and AI profile type |
+| `game/ai/` | Configurable minimax opponent |
 | `game/multiplayer/` | Lobby, provider contract, inert runtime scene and service-specific adapters |
 | `game/ui/duel_theme.tres` | Menu and HUD theme |
 | `data/cards/*.json` | Definitions and starter-deck quantities |
 | `data/match_config.tres` | Match configuration resource |
-| `data/ai_profile.tres` | AI profile resource |
+| `data/enemies/` | Per-enemy CSV decks and INI behavior settings |
 | `assets/src/` | Duel artwork, frames and editable artwork sources |
 | `assets/cards/` | Original playing-card artwork |
 | `assets/font/` | UI font and attribution |
@@ -148,7 +148,7 @@ To implement a new effect, extend both legal-action generation and resolution in
 
 ## Match and AI settings
 
-Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_config.gd), [AIProfile](https://github.com/blkdmr/OpenTCG/blob/main/game/ai/ai_profile.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/game/board/main.gd).
+Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_config.gd), [EnemyAI](https://github.com/blkdmr/OpenTCG/blob/main/game/ai/enemy_ai.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/game/board/main.gd).
 
 Edit `data/match_config.tres` in the Inspector. It uses `MatchConfig extends Resource`:
 
@@ -162,19 +162,38 @@ Edit `data/match_config.tres` in the Inspector. It uses `MatchConfig extends Res
 
 The supplied board has space for up to four units per side. The rules expose settings as `life`, `opening`, `hand`, `board` and `energy`.
 
-Edit `data/ai_profile.tres`, using `AIProfile extends Resource`:
+Each folder in `data/enemies/` has a `deck.csv` and `behavior.ini`. Duplicate the Normal folder, including its `deck.csv.import` sidecar, edit it and restart. The menu discovers valid folders in folder-name order, selecting Normal initially or the first valid enemy when Normal is absent. Invalid enemies are excluded with file-specific errors; offline start is disabled with a visible message when none remain.
 
-| Property | Type | Default |
-| --- | --- | --- |
-| `life_weight` | float | 5.0 |
-| `board_weight` | float | 2.0 |
-| `hand_weight` | float | 1.0 |
-| `resource_weight` | float | 3.0 |
-| `energy_weight` | float | 0.5 |
-| `search_depth` | int | 3; Inspector range 1..3 |
-| `search_budget` | int | 128; Inspector range 1..128 |
+```csv
+card_id,copies
+resource,8
+soldier,4
+guardian,4
+bolt,4
+```
 
-The board exports `config: MatchConfig`, `ai_profile: AIProfile`, `computer_delay: float = 0.6`, `match_seed: int = 0` and `online_provider_scene: PackedScene`. At the board level, zero requests a fresh random offline seed; nonzero reproduces the deal and opening dice. Direct `MatchRules.start()` and `MatchSession.start_offline()` calls use the supplied seed. Delay controls presentation timing separately from AI strategy. Difficulty indices are Easy `0`, Normal `1` and Hard `2`.
+CSV IDs refer to JSON definitions, not individual match cards. IDs must exist and appear once; quantities must be positive integers. The deck must contain at least `starting_hand + 1` cards. Invalid decks never silently fall back to starter data.
+
+```ini
+[enemy]
+name="Normal"
+description="Balances board development and survival."
+
+[search]
+depth=4
+node_budget=1024
+
+[style]
+unit_combat=0
+spell_removal=0
+direct_damage=0
+board_development=0
+```
+
+All sections/fields are required. Presentation strings must be nonempty, search values positive integers, and style intensities integers from 0 to 100. Easy uses depth 2 / budget 128, Normal 4 / 1024, Hard 8 / 4096; their decks and neutral styles are identical. Depth counts simulated actions, including phase changes and turn endings. The budget counts all simulations across iterative depths per decision. Keep CSV imports set to **Keep File (exported as is)** using the supplied sidecars. Both desktop presets include raw enemy CSV/INI files, including new folders.
+Style intensities are independent: 0 adds no preference, 50 is medium, 100 is strong. All enemies share material values: life 5, board attack plus current health 2, hand count 1, maximum energy 3, available energy 0.5. Useful gain is positive material change after costs and losses, accumulated per category along a branch and capped at 10. The leaf style bonus is 0.5 × sum(intensity / 100 × capped gain), at most 20 overall. Resource plays, phase changes and opposing actions earn no bonus. Terminal wins/losses override style; immediate wins found at the root return immediately. Old [evaluation] INIs must migrate. Selectable characters (combat/removal/direct/development): Easy - Rook 100/0/0/30, Easy - Ember 10/0/100/20, Normal - Mira 0/100/10/40, Normal - Alder 30/10/0/100, Hard - Vex 10/100/80/20, Hard - Bastion 100/20/10/100. All share the starter deck and use their difficulty tier's search limits. The three neutral opponents remain available.
+
+The board exports `config: MatchConfig`, `computer_delay: float = 0.6`, `match_seed: int = 0` and `online_provider_scene: PackedScene`. Zero generates a fresh offline seed; nonzero reproduces the deal and opening dice. Direct rules/session calls use their supplied seed. Delay controls presentation timing separately from search.
 
 ## Deck library and persistence API
 
@@ -284,7 +303,7 @@ Roles are `Role.OFFLINE_AI`, `Role.ONLINE_HOST` and `Role.ONLINE_CLIENT`. Only a
 
 | Method | Contract |
 | --- | --- |
-| `start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, difficulty: int, profile: AIProfile = null, player_id: int = 0) -> void` | Closes the previous session, builds rules/AI, publishes a local view and coordinates opening/AI timing; explicit deck belongs to the chosen local seat |
+| `start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: EnemyAI, player_id: int = 0) -> bool` | Closes the previous session, validates the enemy, builds rules/AI, publishes a local view and coordinates opening/AI timing; the human deck belongs to the local seat and enemy deck to the other. Invalid configuration emits action_rejected and returns false with no active match |
 | `start_host(provider: MultiplayerProvider, definitions: Dictionary, match_seed: int, config: MatchConfig, decks: Array, match_id: String) -> void` | Starts authoritative host rules with two lobby-validated decks and waits for initial client acknowledgement |
 | `start_client(provider: MultiplayerProvider, definitions: Dictionary, config: MatchConfig, match_id: String) -> void` | Binds provider, expected authority, catalog, configuration and match; waits for the initial snapshot |
 | `submit_action(action: Dictionary) -> bool` | Requires an action from `available_actions`; validates/translates locally or queues one client request; client success means queued, with confirmation arriving later |
@@ -321,8 +340,9 @@ func _ready() -> void:
 		definitions[card_name] = JSON.parse_string(
 			FileAccess.get_file_as_string("res://data/cards/%s.json" % card_name))
 	session.start_offline(definitions, 42,
-		load("res://data/match_config.tres"), {}, 1,
-		load("res://data/ai_profile.tres"))
+		load("res://data/match_config.tres"), {},
+		EnemyAI.new("res://data/enemies/normal/deck.csv",
+			"res://data/enemies/normal/behavior.ini"))
 
 func _process(_delta: float) -> void:
 	var action := {"type": "end"}
@@ -339,13 +359,13 @@ For UI actions involving cards, take the complete dictionary from `available_act
 
 Sources: [AI implementations](https://github.com/blkdmr/OpenTCG/tree/main/game/ai).
 
-`OpponentAI extends RefCounted` has `profile: AIProfile` and a local `RandomNumberGenerator` named `rng`. Override `choose_action(observation: MatchState, legal_actions: Array) -> Dictionary`. The base implementation returns the first legal action or `{}`. All strategies receive public information and their own hand, never deck order or opponent hand definitions.
+`EnemyAI extends RefCounted` is constructed with `EnemyAI.new(deck_csv_path, behavior_ini_path)`. It loads `display_name`, `description`, `deck`, `style`, `depth` and `node_budget`. `validation_error(definitions, starting_hand)` returns an empty string when valid, otherwise a file-specific error. `EnemyAI.discover(definitions, starting_hand, directory = "res://data/enemies")` returns `enemies` and `errors` arrays in folder-name order.
 
-- `EasyAI` chooses a seeded random legal action, including passing.
-- `NormalAI` simulates each immediate action on a copied observation and selects the highest evaluation.
-- `HardAI` expands its own-turn actions breadth first under `search_depth` and `search_budget`. Default limits are three actions and 128 simulated states per decision. `visited: int` records the number visited. It does not search the opponent's future turn or predict hidden cards.
+`choose_action(observation: MatchState, legal_actions: Array) -> Dictionary` uses deterministic minimax with alpha-beta pruning and iterative deepening, simulating copied observations with the actual `MatchRules`. It returns one of the supplied actions, or `{}` for an empty list. `visited: int` and `completed_depth: int` report the most recent decision's total simulations and last fully completed depth. An incomplete iteration retains the previous completed result; if depth one is incomplete, the best immediate action already evaluated is used. Ties follow stable supplied action order. Maximizing/minimizing follows the active seat, preserving the role across consecutive actions in that turn.
 
-Evaluation is own minus opposing weighted material: life, hand count, maximum energy, available energy and each board unit's attack plus health. Terminal wins/losses score +10000/-10000. Session AI randomness uses `match_seed + 1`; the board's `computer_delay` changes timing without changing the strategy.
+Evaluation uses common internal material values and bounded useful-result style bonuses as described above. Terminal wins/losses score positive/negative infinity, ahead of material and style. A winning root action returns immediately; completed_depth can remain zero.
+
+Observations contain public cards and the enemy's current hand, with placeholders and counts for hidden zones. Future draws, including the enemy's, remain unknown. Unknown cards cannot generate play actions; visible opposing units can attack, change phase and pass. Full hands and deck exhaustion follow the shared rules. Limited depth and this public-board model mean search only considers visible responses reached within its horizon, without predicting hidden spells or units. `computer_delay` changes presentation timing separately.
 
 ## Views, protocol and privacy
 

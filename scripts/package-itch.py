@@ -11,13 +11,13 @@ release = ROOT / "release"
 release.mkdir(exist_ok=True)
 archive = release / "OpenTCG.zip"
 files = [ROOT / name for name in (
-    "project.godot", "export_presets.cfg", "README.md", "LICENSE.md",
-    "scripts/test-gdsync.py", "scripts/setup-godot.py",
+    "project.godot", "export_presets.cfg", "LICENSE.md",
 )]
-for directory in ("core", "game", "data", "assets", "addons", "docs", "tests"):
+for directory in ("core", "game", "data", "assets"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
+    output.write(ROOT / "RELEASE.md", "OpenTCG/README.md")
     for path in sorted(files):
         if path.suffix == ".tmp" or path.relative_to(ROOT).as_posix().casefold() == "addons/gd-sync/keys.cfg":
             continue

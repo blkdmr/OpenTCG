@@ -50,7 +50,73 @@ If you move data or artwork to another directory, update these properties. Keep 
 
 Edit `data/match_config.tres` in the Inspector to change life, opening hand, hand limit, creature capacity and energy cap. The example scene has space for up to four creatures per side.
 
-Edit `data/ai_profile.tres` for evaluation weights and search limits. Opponent strategies live in `game/ai/` and receive public information plus their own hand. They submit actions through the same rules as the human player.
+Each folder in `data/enemies/` defines an opponent through `deck.csv` and `behavior.ini`. Duplicate `data/enemies/normal/` (including `deck.csv.import`) into a new folder, change the name and description in its INI, then restart the game. The menu discovers valid folders in alphabetical folder order and initially selects Normal, or the first valid enemy if Normal is absent. Invalid enemies are excluded with a file-specific error; offline start is disabled with a visible message if none remain.
+
+The CSV uses JSON definition IDs, rather than individual match-card IDs:
+
+```csv
+card_id,copies
+resource,8
+soldier,4
+guardian,4
+bolt,4
+```
+
+IDs must exist in `data/cards/`, appear once, and have positive integer quantities. The deck must contain at least `starting_hand + 1` cards. An invalid deck never silently becomes the starter deck.
+
+```ini
+[enemy]
+name="Normal"
+description="Balances board development and survival."
+
+[search]
+depth=4
+node_budget=1024
+
+[style]
+unit_combat=0
+spell_removal=0
+direct_damage=0
+board_development=0
+```
+
+All sections and fields above are required. Name and description must be nonempty strings, depth and budget positive integers, and style intensities integers from 0 to 100.
+
+| Field | What it controls | Meaning of the Normal value |
+| --- | --- | --- |
+| `depth` | How far ahead a sequence can be explored | `4`: at most four actions, such as play a card, enter combat, attack, attack. This is not four turns. |
+| `node_budget` | How much total search work one decision may use | `1024`: at most 1,024 simulated actions across all branches and iterative depths, rather than 1,024 actions in each branch. The budget can stop search before the requested depth is completed. |
+| `unit_combat` | Preference for useful attacks against units | `0`: no additional preference. |
+| `spell_removal` | Preference for useful spell damage against units | `0`: no additional preference. |
+| `direct_damage` | Preference for damage to the opposing player, through attacks or spells | `0`: no additional preference. |
+| `board_development` | Preference for useful unit deployment, excluding resources | `0`: no additional preference. |
+
+Style intensities are independent: 0 adds no preference, 50 is medium, and 100 is strong. They do not need to sum to 100 and never forbid legal actions. All four fields are required; older INIs using only `[evaluation]` must migrate to `[style]`.
+
+All enemies share a material evaluation: life × 5, board attack plus current health × 2, hand count × 1, maximum energy × 3, and available energy × 0.5, subtracting opposing material. Hand counts include unknown cards without inspecting their identities.
+
+For each simulated AI action, useful gain is the positive material change after all costs and losses. Each action belongs to one style category. Phase changes, resource plays and opposing actions earn no style bonus. Gains accumulate separately along each search branch, capped at 10 per category. The leaf bonus is `0.5 × sum(intensity / 100 × capped_gain)`: at most 5 per category and 20 overall. A favorable style may accept a limited material sacrifice, but never overrides terminal wins or losses. Zero-effect spells, unfavorable trades and overkill earn no extra credit. An action without a bonus can still be part of a winning combination.
+
+The offline opponent menu also includes six characters. All use the same starter deck; their difficulty determines search depth and budget.
+
+| Character | Difficulty | unit_combat | spell_removal | direct_damage | board_development |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Rook | Easy | 100 | 0 | 0 | 30 |
+| Ember | Easy | 10 | 0 | 100 | 20 |
+| Mira | Normal | 0 | 100 | 10 | 40 |
+| Alder | Normal | 30 | 10 | 0 | 100 |
+| Vex | Hard | 10 | 100 | 80 | 20 |
+| Bastion | Hard | 100 | 20 | 10 | 100 |
+
+Easy, Normal and Hard remain available as neutral opponents. Select a character from the opponent dropdown before starting an offline match.
+
+To make search stronger, increase depth and give it enough budget to finish deeper iterations. Increasing depth alone may have no effect when the budget is already exhausted. Neither setting changes the evaluation preferences.
+
+All enemies use `EnemyAI` minimax with alpha-beta pruning and iterative deepening. Easy uses depth 2 / 128 nodes, Normal 4 / 1024, and Hard 8 / 4096; their decks and neutral styles are identical. Depth counts individual actions, including phase changes and ending a turn. Consecutive actions by the same seat keep the same maximizing/minimizing role. The node budget counts all simulated actions across iterative depths per decision. Search uses the last completed depth; if even depth one is incomplete, it uses the best immediate action already evaluated. Ties follow stable action order. An immediate victory found at the root returns immediately; `completed_depth` may therefore remain zero. Visible forced losses take priority over style within the completed search; unexplored branches and hidden responses are not guaranteed.
+
+Search copies the public observation and uses the real `MatchRules`. It sees the enemy's current hand and visible opposing units, but never guesses the player's hidden hand or either deck order. Future draws, including the enemy's, remain unknown and cannot be played in simulation. Counts, overdraw and deck-out still follow the rules. Limited depth and this public-board model mean the enemy only considers visible responses reached by its search, without predicting hidden spells or units.
+
+Keep CSV files set to **Keep File (exported as is)** in Godot's Import dock, rather than importing them as translations. The supplied `deck.csv.import` sidecars configure this. Windows and Linux export filters include enemy CSV and INI files as raw data; new enemy folders use the same filters.
 
 The main scene uses `match_seed = 0` for a fresh random AI match; set a nonzero value to reproduce the deal and opening dice. The higher die determines the first player in both modes. `computer_delay` controls AI presentation timing. See [the game guide](../game/README.md) for all example controls and rules.
 

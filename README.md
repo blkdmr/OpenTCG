@@ -16,24 +16,24 @@ AI opponents, friendly one-on-one multiplayer, customizable game rules, and reus
 - **A playable duel:** resources, energy, units, direct-damage spells and combat, with Easy, Normal and Hard AI opponents.
 - **Deck management:** a searchable card catalog, card-type filters, editable copy counts and decks saved locally on your device.
 - **Card inspection:** hover a face-up card to read its stats, effect and flavour text; browse either graveyard to inspect discarded cards.
-- **A complete match flow:** difficulty selection, pause and surrender, victory and defeat screens, replay and keyboard navigation through menus.
-- **Editable data and source:** JSON card definitions, Godot resources for match and AI settings, scenes, tests, a setup guide and an API reference.
+- **A complete match flow:** enemy selection, pause and surrender, victory and defeat screens, replay and keyboard navigation through menus.
+- **Editable data and source:** JSON card definitions, Godot match resources and CSV/INI enemy settings, scenes, tests, a setup guide and an API reference.
 
 ## Start here
 
 1. [Download OpenTCG from itch.io](https://blkdmr.itch.io/opentcg) and extract the source project, or clone this repository.
 2. Import `project.godot` in **Godot 4.7+**, standard GDScript edition.
 3. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
-4. Choose **Easy**, **Normal** or **Hard** in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. Press **Escape** to pause and choose **Resume** or **Surrender**; the result screen lets you play again or return to the menu.
+4. Choose an enemy in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. Press **Escape** to pause and choose **Resume** or **Surrender**; the result screen lets you play again or return to the menu.
 5. Edit a definition in `data/cards/` and run again to see the change.
 
 OpenTCG provides reusable card components and one playable example. The duel's energy, combat and creature rules are a starting implementation you can edit or replace.
 
-Open **Manage decks** from the menu to create, rename, duplicate or delete decks, search the card catalog and add or remove copies. Changes save automatically on your device. Choose **Use this deck** to select your match deck; the CPU keeps the starter deck. Drafts need enough cards for the opening hand and first draw before they can be played.
+Open **Manage decks** from the menu to create, rename, duplicate or delete decks, search the card catalog and add or remove copies. Changes save automatically on your device. Choose **Use this deck** to select your match deck; the CPU uses the selected enemy's configured deck. Drafts need enough cards for the opening hand and first draw before they can be played.
 
 | Choose your challenge | Build your deck |
 | --- | --- |
-| ![Main menu with difficulty selection and match controls](docs/screenshots/menu.png) | ![Deck management with the card catalog, Guardian details and starter deck composition](docs/screenshots/deck-management.png) |
+| ![Main menu with enemy selection and match controls](docs/screenshots/menu.png) | ![Deck management with the card catalog, Guardian details and starter deck composition](docs/screenshots/deck-management.png) |
 
 During a match, avatar panels show each player's life, energy, deck and hand counts. Hover cards to inspect them, scroll long descriptions with the mouse wheel, and click either graveyard pile to browse its cards. The CPU avatar lights up when it is a legal target for your selected card.
 
@@ -51,12 +51,12 @@ res://
 |   |-- cards/            # Card view and configured JSON factory
 |   |-- decks/            # Card catalog, deck editor and local deck storage
 |   |-- match/            # State, rules, turn flow and match configuration type
-|   |-- ai/               # Opponent strategies and AI configuration type
+|   |-- ai/               # Configurable minimax opponent
 |   `-- ui/               # Shared menu and HUD theme
 |-- data/
 |   |-- cards/            # JSON card definitions and starter deck copies
 |   |-- match_config.tres # Life, hand size, board capacity and energy limit
-|   `-- ai_profile.tres   # AI weights and search limits
+|   `-- enemies/          # Per-enemy deck.csv and behavior.ini
 |-- assets/               # Project logo and player avatars
 |   |-- src/              # Pixel art cards, frames and editable artwork sources
 |   |-- font/             # BoldPixels font and attribution
@@ -78,7 +78,7 @@ res://
 | --- | --- |
 | Card names, costs, stats, damage, effect and flavour text, and starter deck copies | `data/cards/*.json` |
 | Life, opening hand, hand limit, creature capacity and energy cap | `data/match_config.tres` |
-| AI weights and search limits | `data/ai_profile.tres` |
+| Enemy decks, names, descriptions, styles and search limits | `data/enemies/*/deck.csv` and `behavior.ini` |
 | Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
 | Table layout and controls | `game/board/main.tscn` and `main.gd` alongside it |
 | Menu and HUD colors, panels and buttons | `game/ui/duel_theme.tres` |
@@ -91,6 +91,14 @@ res://
 Start with [the customization walkthrough](docs/GETTING_STARTED.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
 
 The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Campaign progression and a generic card-effect system are not included.
+
+## AI enemies
+
+Each enemy lives in `data/enemies/<enemy>/`: `deck.csv` lists `card_id,copies`, while `behavior.ini` defines its name, description, search limits and style. Duplicate a supplied folder, including `deck.csv.import`, and edit these files to add an opponent without changing code. Valid enemies appear automatically in the opening menu. Easy, Normal and Hard remain available alongside six characters with different styles.
+
+All enemies share deterministic minimax with alpha-beta pruning and iterative deepening, using the same rules as human players. Easy uses depth 2 with a budget of 128 simulations, Normal depth 4 / 1,024 simulations and Hard depth 8 / 4,096 simulations. Depth counts individual actions, including phase changes and ending a turn; the simulation budget is shared across all search iterations. The AI sees its current hand and the public board, without guessing hidden cards or future draws.
+
+Four independent style intensities from 0 to 100 favor useful unit combat, spell removal, direct damage and board development. These preferences reward gains after costs and losses, never forbid legal actions and never override terminal wins or losses. Playing against AI works entirely offline.
 
 ## Play online
 
@@ -117,21 +125,10 @@ The real key file is ignored by Git. Keep keys out of `project.godot`, logs, com
 
 Choose **Play online**, create a room and share its eight-character code. Your friend joins with that code, both players select their decks and confirm Ready, then the creator starts. Online menus block local input without stopping the opponent. A lost connection interrupts the match; there is no reconnection or host migration.
 
-### Verify cloud play
-
-After configuring the keys, run the real SDK tests through the cloud service from the repository root:
-
-```bash
-python3 scripts/test-gdsync.py --godot godot --cloud
-```
-
-Use the path to your Godot executable if it is not on `PATH`. Running without `--cloud` tests the SDK's local transport only. Before release, also test two exported builds on different networks, including a Windows/Linux pair, confirm disconnection behavior, and check the actual free quota and relay traffic in the GD-Sync dashboard. See [testing](docs/TESTING.md) and [dependency configuration](docs/DEPENDENCIES.md) for details.
-
 ## License and credits
 
 - **Framework code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
 - **Online dependency:** GD-Sync 1.0.2 retains its [own license](addons/GD-Sync/LICENSE). See [configuration and dependency details](docs/DEPENDENCIES.md); the project owner is responsible for reviewing distribution terms before release.
 - **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved.
-- **Original playing-card artwork:** [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
 - **Font:** [BoldPixels Font by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The font retains its own license.
 - **Earlier inspiration:** [Simple Card Pile UI](https://github.com/insideout-andrew/simple-card-pile-ui) and [Rosetta Code FreeCell deals](https://rosettacode.org/wiki/Deal_cards_for_FreeCell).

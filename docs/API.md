@@ -1022,7 +1022,7 @@ For a working implementation, see the editable game in `game/` and its [rules an
 
 | API | Contract |
 | --- | --- |
-| `start_offline(definitions, match_seed, config, deck, difficulty, profile = null, player_id = 0)` | Close the previous session, create the authoritative rules and existing AI strategy, publish the local view and schedule AI if it owns the current turn. Difficulty indices are Easy/Normal/Hard (`0`/`1`/`2`). |
+| `start_offline(definitions, match_seed, config, deck, enemy: EnemyAI, player_id = 0) -> bool` | Close the previous session, validate the enemy against the catalog and opening hand size, create authoritative rules, publish the local view and schedule AI. The human deck follows `player_id`; `enemy.deck` goes to the other seat. Returns false and emits `action_rejected` for invalid configuration, leaving the session inactive. |
 | `start_host(provider, definitions, match_seed, config, decks, match_id)` | Initialize authoritative host rules with both lobby-validated decks and require the initial acknowledgement. |
 | `start_client(provider, definitions, config, match_id)` | Bind the expected host and match without creating rules or AI. |
 | `role: Role` | `OFFLINE_AI`, `ONLINE_HOST` or `ONLINE_CLIENT`. |
@@ -1045,3 +1045,20 @@ Rules roll a six-sided die for each logical seat, reroll ties and begin with the
 `MultiplayerProvider` defines `connect_service()`, `create_room(code)`, `join_room(code)`, `close_admission()`, `send_message(recipient_id, data)` and `close()`, with connection, room, membership, verified-sender message and interruption signals. A production adapter must implement the contract; the base class is not a usable transport. `MatchLobby` shares `DeckLibrary`, validates compatibility and readiness, then hands the provider to the existing session. The board's `online_provider_scene` is configured to `game/multiplayer/providers/gdsync_provider.tscn`. The adapter loads SDK 1.0.2 only on connection and restores an inert `GDSync` autoload on shutdown. Configure client keys through the supplied example or runtime environment; never put service dependencies into rules or `core/`. `open_online(provider)` supports explicit integration and tests.
 
 See [architecture](ARCHITECTURE.md), [verification](TESTING.md) and [online implementation status](MULTIPLAYER.md).
+
+## Configurable enemies
+
+`EnemyAI` in `game/ai/enemy_ai.gd` is the single offline opponent implementation.
+
+| API | Contract |
+| --- | --- |
+| `EnemyAI.new(deck_csv_path: String, behavior_ini_path: String)` | Read an enemy's CSV deck and INI presentation, search limits and style intensities. |
+| `validation_error(definitions: Dictionary, starting_hand: int) -> String` | Return an empty string when valid, otherwise a file-specific configuration error. Requires known, unique definition IDs, positive integer quantities and at least `starting_hand + 1` cards. |
+| `EnemyAI.discover(definitions, starting_hand, directory = "res://data/enemies") -> Dictionary` | Return `enemies` and `errors` arrays, scanning subfolders in folder-name order and excluding invalid configurations. |
+| `choose_action(observation: MatchState, legal_actions: Array) -> Dictionary` | Return a supplied legal action, or `{}` for an empty list. Deterministic minimax uses copied observations and `MatchRules`, alpha-beta pruning and iterative deepening. |
+| `display_name`, `description`, `deck`, `style`, `depth`, `node_budget` | Loaded configuration. Style contains four required integer intensities from 0 to 100: `unit_combat`, `spell_removal`, `direct_damage`, `board_development`. Depth counts actions; budget counts simulated actions across all iterative depths per decision. |
+| `visited: int`, `completed_depth: int` | Simulations performed and last fully completed depth for the most recent decision. |
+
+Evaluation is enemy minus player material with common internal values: life 5, board attack plus current health 2, hand count 1, maximum energy 3 and available energy 0.5. Each simulated AI action earns its category's style bonus only for positive net material gain after costs and losses. Gains accumulate per branch, capped at 10 per category; the leaf bonus is `0.5 × sum(intensity / 100 × capped gain)`, at most 20 overall. Resources, phase changes and opposing actions earn no bonus. Terminal scores are positive/negative infinity, overriding material and style. A winning root action returns immediately, so `completed_depth` may remain zero. The active seat determines maximizing/minimizing at each node, so multiple actions in the same turn keep the same role. Incomplete searches use the last completed iteration; if depth one is incomplete, they choose the best immediate action already evaluated. Strict score comparisons preserve stable tie order. No guarantee applies to threats outside the completed search.
+
+`MatchRules.get_observation()` preserves hidden placeholders and zone counts. Legal-action generation ignores hand cards without definitions, so both seats can draw unknown cards, overdraw and exhaust decks during search without inventing identities. Opposing visible units can attack, change phase and pass. Depth and public information limit prediction: unknown spells and units cannot be played, and future enemy draws also remain unknown. See the [enemy configuration walkthrough](GETTING_STARTED.md#3-tune-the-starting-game) for file formats and validation.

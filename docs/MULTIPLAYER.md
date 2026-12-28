@@ -4,7 +4,7 @@
 
 ## Session and privacy
 
-`MatchSession` has `OFFLINE_AI`, `ONLINE_HOST` and `ONLINE_CLIENT` roles. Offline mode retains existing AI strategies/profiles, seed, delay and pause without constructing a provider. The host owns the same rules and randomness. Clients have no `TurnManager`, AI, internal card IDs, seed or complete state.
+`MatchSession` has `OFFLINE_AI`, `ONLINE_HOST` and `ONLINE_CLIENT` roles. Offline mode retains configurable minimax enemies, seed, delay and pause without constructing a provider. The host owns the same rules and randomness. Clients have no `TurnManager`, AI, internal card IDs, seed or complete state.
 
 The shared view contains public cards, the observer's hand, public stats, deck/hand counts, turn, phase, result and local legal actions. Opaque tokens remain stable within one observer's match, independently of definitions and shuffle order. Anonymous backs have no real card name, definition or artwork. Both logical seats use the same inspector, selection, dragging, graveyards and results.
 

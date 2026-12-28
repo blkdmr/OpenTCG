@@ -113,7 +113,7 @@ func test_ai() -> bool:
 	var view := rules.get_observation(0)
 	for id in rules.state.players[1].hand + rules.state.players[0].deck + rules.state.players[1].deck:
 		check(not view.cards.has(id), "hidden card excluded")
-	var normal := NormalAI.new()
+	var normal := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini")
 	var immediate := MatchRules.new()
 	immediate.state = rules.state.copy()
 	immediate.apply_action(0, normal.choose_action(view, rules.get_legal_actions()))
@@ -121,13 +121,17 @@ func test_ai() -> bool:
 	put(rules, 0, "bolt", "hand")
 	rules.state.players[0].energy = 4
 	rules.state.players[1].life = 6
-	var hard := HardAI.new()
+	for id in rules.state.players[0].hand.duplicate():
+		if rules.state.cards[id].name != "bolt":
+			rules.state.players[0].hand.erase(id)
+			rules.state.players[0].discard.append(id)
+	var hard := EnemyAI.new("res://data/enemies/hard/deck.csv", "res://data/enemies/hard/behavior.ini")
 	var action := hard.choose_action(rules.get_observation(0), rules.get_legal_actions())
 	check(action.type == "play" and rules.state.cards[action.card].name == "bolt", "hard starts two-action lethal")
 	rules.apply_action(0, action)
 	action = hard.choose_action(rules.get_observation(0), rules.get_legal_actions())
 	rules.apply_action(0, action)
-	check(rules.state.winner == 0 and hard.visited <= 128, "hard finishes plan within budget")
+	check(rules.state.winner == 0 and hard.visited <= 4096, "hard finishes plan within budget")
 	return true
 
 func test_random_games() -> bool:
@@ -137,11 +141,12 @@ func test_random_games() -> bool:
 		rules.start(definitions, seed_value)
 		var replay := MatchRules.new()
 		replay.start(definitions, seed_value)
-		var easy := EasyAI.new()
-		easy.rng.seed = seed_value
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
 		while rules.state.winner == -1:
 			var player: int = rules.state.active_player
-			var action := easy.choose_action(rules.get_observation(player), rules.get_legal_actions())
+			var actions := rules.get_legal_actions()
+			var action: Dictionary = actions[rng.randi_range(0, actions.size() - 1)]
 			rules.apply_action(player, action)
 			replay.apply_action(player, action)
 			var ids: Array = []

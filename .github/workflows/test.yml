@@ -30,11 +30,11 @@ jobs:
           set -euo pipefail
           "$GODOT_EXECUTABLE" --headless --path . --editor --quit > import.log 2>&1
           "$GODOT_EXECUTABLE" --headless --path . --editor --quit > editor.log 2>&1
-          for test in duel duel_scene decks ui_layout match_session multiplayer; do
+          for test in enemy_ai duel duel_scene decks ui_layout match_session multiplayer; do
             "$GODOT_EXECUTABLE" --headless --path . --script "tests/test_$test.gd" > "$test.log" 2>&1
             grep -q "0 failures" "$test.log"
           done
-          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' editor.log duel.log duel_scene.log decks.log ui_layout.log match_session.log multiplayer.log; then exit 1; fi
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' editor.log enemy_ai.log duel.log duel_scene.log decks.log ui_layout.log match_session.log multiplayer.log; then exit 1; fi
       - name: Test real GD-Sync processes
         run: python -u scripts/test-gdsync.py --godot "$GODOT_EXECUTABLE"
       - name: Export both desktop builds

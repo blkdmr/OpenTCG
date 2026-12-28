@@ -95,17 +95,17 @@ func test_session() -> bool:
 	root.add_child(session)
 	session.computer_delay = 0.02
 	var config := MatchConfig.new()
-	var profile := AIProfile.new()
+	var enemy := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini")
 	var rejections: Array = []
 	session.action_rejected.connect(func(reason: String) -> void: rejections.append(reason))
-	for difficulty in range(3):
-		session.start_offline(definitions, 3, config, {}, difficulty, profile)
+	for folder in ["easy", "normal", "hard"]:
+		enemy = EnemyAI.new("res://data/enemies/%s/deck.csv" % folder, "res://data/enemies/%s/behavior.ini" % folder)
+		session.start_offline(definitions, 3, config, {}, enemy)
 		check(session.view.opening and not session.input_enabled and session.available_actions.is_empty() and session._ai_timer.is_stopped(), "opening dice block moves and AI decisions")
 		check(not session.submit_action({"type": "end"}) and session.revision == 0, "a turn cannot end during the dice scene")
 		session._process(MatchSession.OPENING_DURATION)
 		check(not session.view.opening and session.input_enabled, "the dice scene completes before gameplay starts")
-		check(session._opponent.get_script() == [EasyAI, NormalAI, HardAI][difficulty], "difficulty selects the existing strategy")
-		check(session._opponent.profile == profile, "custom AI profile is preserved")
+		check(session._opponent == enemy, "session uses the configured enemy instance")
 		var before := var_to_str(session._turn_manager.rules.state.players)
 		check(not session.submit_action({"type": "play", "card": 0, "target": -1}), "internal IDs cannot be submitted by the board")
 		check(session.revision == 1 and before == var_to_str(session._turn_manager.rules.state.players), "rejection leaves the match unchanged")
@@ -136,11 +136,11 @@ func test_session() -> bool:
 		await create_timer(0.06).timeout
 		check(session.view.winner == 1 and session.revision == revision and session._ai_timer.is_stopped(), "surrender cancels pending AI work")
 	check(not rejections.is_empty(), "invalid actions emit rejection signals")
-	session.start_offline(definitions, 3, config, {}, 1)
+	session.start_offline(definitions, 3, config, {}, enemy)
 	var initial := var_to_str(session._turn_manager.rules.state.players)
 	session._process(MatchSession.OPENING_DURATION)
 	session.submit_action({"type": "end"})
-	session.start_offline(definitions, 3, config, {}, 1)
+	session.start_offline(definitions, 3, config, {}, enemy)
 	await create_timer(0.06).timeout
 	check(initial == var_to_str(session._turn_manager.rules.state.players) and session.revision == 0, "restart cancels old waits and preserves seeded rules")
 	session._process(MatchSession.OPENING_DURATION)
@@ -148,7 +148,7 @@ func test_session() -> bool:
 	session.close()
 	await create_timer(0.06).timeout
 	check(session.view.is_empty() and session._turn_manager == null and session._ai_timer == null, "leaving releases authority and pending AI work")
-	session.start_offline(definitions, 3, config, {"resource": 8}, 1, null, 1)
+	session.start_offline(definitions, 3, config, {"resource": 8}, enemy, 1)
 	check(session.local_player == 1 and session.view.players[1].hand_count == 5, "local player may occupy the second seat")
 	check(session._ai_timer.is_stopped(), "the opening AI turn waits for the dice scene")
 	session._process(MatchSession.OPENING_DURATION)
@@ -161,7 +161,21 @@ func test_session() -> bool:
 	for card in session._turn_manager.rules.state.cards.values():
 		if card.owner == 1:
 			check(card.name == "resource", "custom human deck follows the local seat")
-	session.start_offline(definitions, 1, config, {}, 1)
+	var configured := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini")
+	configured.deck = {"bolt": 7}
+	for player in range(2):
+		check(session.start_offline(definitions, 3, config, {"resource": 8}, configured, player), "valid enemy configuration starts from either seat")
+		var counts := [0, 0]
+		for card in session._turn_manager.rules.state.cards.values():
+			counts[card.owner] += 1
+			check(card.name == ("resource" if card.owner == player else "bolt"), "configured enemy and human decks follow their respective seats")
+		check(counts[player] == 8 and counts[1 - player] == 7, "neither deck silently falls back to the catalog defaults")
+	configured.deck = {"unavailable": 8}
+	check(not session.start_offline(definitions, 3, config, {}, configured), "session rejects an enemy deck outside the catalog")
+	check(session.view.is_empty() and session._turn_manager == null and rejections.back().contains("unknown card ID"), "invalid enemy leaves offline authority inactive and emits its configuration error")
+	configured.deck = {"bolt": 5}
+	check(not session.start_offline(definitions, 3, config, {}, configured) and rejections.back().contains("at least 6"), "session rejects an enemy deck too small for the opening")
+	session.start_offline(definitions, 1, config, {}, enemy)
 	check(session.view.active_player == 1 and session._ai_timer.is_stopped(), "AI may win the opening roll but waits for its reveal")
 	session._process(MatchSession.OPENING_DURATION)
 	check(not session._ai_timer.is_stopped(), "AI begins after winning the opening roll")

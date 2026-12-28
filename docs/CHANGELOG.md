@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] — OpenTCG distribution
 
 ### Added
+- Folder-based enemy CSV decks and INI behavior settings, automatic menu discovery, validation and raw-data desktop export support.
+- Deterministic minimax with alpha-beta pruning, iterative deepening, shared action budgets and public-information simulation, with tactical and configuration regressions.
 - Supplied GD-Sync 1.0.2 adapter, lazy runtime activation, protected targeted protocol endpoint, configuration example and key-safe source packaging.
 - Real SDK process tests for complete matches, surrender, disconnection, late admission and rapid session cancellation; documented SDK compatibility patches.
 - Matching Godot 4.7.2 setup and desktop CI, native Linux/Windows builds, corrected Windows icon reference and Linux headless smoke verification.
@@ -20,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - itch.io source packaging script, store copy, release instructions, and refreshed runtime screenshots of all three examples.
 
 ### Changed
+- Replace Easy/Normal/Hard strategy classes and AIProfile with `EnemyAI`; offline sessions accept an enemy instance and apply its configured deck to the opposing seat.
 - Present OpenTCG as an open-source Godot framework for card games, built on Card Framework 1.4.0.
 - Use OpenTCG branding across the website, Godot UI, documentation and source packages.
 - Keep card backs plain purple without images in Godot and on the website.

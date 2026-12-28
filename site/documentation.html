@@ -108,7 +108,7 @@
   <li><a href="deck-builder.html">Deck builder</a>: search the catalog, save a playable deck and understand the local storage format.</li>
 </ol>
 <h2>Features and architecture</h2>
-<p>The <a href="./#features">framework features</a> include reusable hands and piles, card animation and movement history, a playable card battle system, three offline AI difficulties and a deck editor. OpenTCG keeps shared interactions in <code>core/</code> and game-specific behavior in <code>game/</code>.</p>
+<p>The <a href="./#features">framework features</a> include reusable hands and piles, card animation and movement history, a playable card battle system, configurable offline minimax enemies and a deck editor. OpenTCG keeps shared interactions in <code>core/</code> and game-specific behavior in <code>game/</code>.</p>
 <p>The board reads filtered <code>MatchSession</code> views and submits actions. The match rules resolve legal actions; the board does not maintain a second rules implementation. Offline AI and online play use the same board and rule engine.</p>
 <ul>
   <li><a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md">Component API reference</a>: CardManager, Card, CardContainer, Hand, Pile and factories.</li>

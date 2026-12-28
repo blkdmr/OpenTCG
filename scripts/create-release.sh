@@ -52,19 +52,29 @@ echo ""
 echo "Step 1: Creating full project archive..."
 
 # Create full project zip excluding unnecessary files
+rm -f "$OUTPUT_FILE"
 zip -r "$OUTPUT_FILE" . \
     -x ".git/*" \
     -x ".godot/*" \
     -x ".taskmaster/*" \
     -x ".vscode/*" \
     -x ".env" \
+    -x "README.md" \
+    -x "RELEASE.md" \
+    -x "docs/*" \
+    -x "scripts/*" \
+    -x "tests/*" \
+    -x "addons/*" \
     -x "releases/*" \
-    -x "release/*.zip" \
-    -x "release/SHA256SUMS.txt" \
-    -x "release/screenshots/*" \
+    -x "release/*" \
     -x "site/downloads/*" \
     -x "site/assets/screenshots/*" \
     -x ".claude/*"
+
+README_DIR=$(mktemp -d)
+trap 'rm -rf "$README_DIR"' EXIT
+cp RELEASE.md "$README_DIR/README.md"
+zip -j "$OUTPUT_FILE" "$README_DIR/README.md"
 
 echo "✓ Created: $OUTPUT_FILE"
 
@@ -95,13 +105,6 @@ if unzip -l "$OUTPUT_FILE" | grep -q "data/"; then
     echo "  ✓ data/ found"
 else
     echo "  ✗ data/ missing!"
-    exit 1
-fi
-
-if unzip -l "$OUTPUT_FILE" | grep -q "docs/"; then
-    echo "  ✓ docs/ found"
-else
-    echo "  ✗ docs/ missing!"
     exit 1
 fi
 

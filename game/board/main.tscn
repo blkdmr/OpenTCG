@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://dk6rb7lhv1ef6" path="res://core/pile.tscn" id="5"]
 [ext_resource type="Script" uid="uid://bdiejsd2kvm7e" path="res://game/board/duel_zone.gd" id="6"]
 [ext_resource type="Resource" path="res://data/match_config.tres" id="8"]
-[ext_resource type="Resource" path="res://data/ai_profile.tres" id="9"]
 [ext_resource type="Script" uid="uid://dmvc407fti7px" path="res://game/board/turn_hand.gd" id="10"]
 [ext_resource type="Theme" uid="uid://b6kicxb1q61q0" path="res://game/ui/duel_theme.tres" id="11"]
 [ext_resource type="Texture2D" uid="uid://dcypbn5nblp6h" path="res://assets/logo.svg" id="12"]
@@ -64,7 +63,6 @@ grow_vertical = 2
 theme = ExtResource("11")
 script = ExtResource("1")
 config = ExtResource("8")
-ai_profile = ExtResource("9")
 online_provider_scene = ExtResource("16")
 
 [node name="CardManager" parent="." unique_id=1653751258 instance=ExtResource("2")]
@@ -881,7 +879,7 @@ layout_mode = 2
 [node name="DifficultyTitle" type="Label" parent="UI/MainMenu/Center/Panel/Column" unique_id=1671274654]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CHOOSE YOUR DIFFICULTY"
+text = "CHOOSE YOUR OPPONENT"
 
 [node name="Difficulty" type="OptionButton" parent="UI/MainMenu/Center/Panel/Column" unique_id=1695786780]
 unique_name_in_owner = true

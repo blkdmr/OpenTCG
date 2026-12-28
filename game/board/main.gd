@@ -6,7 +6,6 @@ extends Control
 		if session != null:
 			session.computer_delay = value
 @export var config: MatchConfig
-@export var ai_profile: AIProfile
 ## Zero generates a fresh seed for every match against the AI.
 @export var match_seed: int = 0
 @export var online_provider_scene: PackedScene
@@ -22,6 +21,7 @@ var match_active: bool = false
 var surrendered: bool = false
 var skip_attack_warning: bool = false
 var deck_library := DeckLibrary.new()
+var enemies: Array = []
 var _lobby: MatchLobby
 var _online_provider: MultiplayerProvider
 
@@ -40,14 +40,10 @@ func _ready() -> void:
 	%OnlineButton.pressed.connect(_on_online_pressed)
 	zones = [[$PlayerDeck, $PlayerHand, $PlayerBoard, $PlayerResources, $PlayerGraveyard], [$ComputerDeck, $ComputerHand, $ComputerBoard, $ComputerResources, $ComputerGraveyard]]
 	resized.connect(_on_table_resized)
-	%Difficulty.add_item("Easy")
-	%Difficulty.add_item("Normal")
-	%Difficulty.add_item("Hard")
-	%Difficulty.select(1)
-	_on_difficulty_selected(1)
 	var definitions := {}
 	for card_name in card_manager.card_factory.preloaded_cards:
 		definitions[card_name] = card_manager.card_factory.preloaded_cards[card_name].info
+	_load_enemies(definitions)
 	var deck_error := deck_library.load_decks(definitions, config.starting_hand)
 	%DeckManager.setup(deck_library, card_manager.card_factory.preloaded_cards)
 	%DeckManager.closed.connect(_show_menu)
@@ -63,7 +59,7 @@ func _on_table_resized() -> void:
 			container.update_card_ui.call_deferred()
 
 func _on_new_game_pressed() -> void:
-	if deck_library.validation_error(deck_library.decks[deck_library.active_deck].cards) != "":
+	if enemies.is_empty() or deck_library.validation_error(deck_library.decks[deck_library.active_deck].cards) != "":
 		return
 	_close_card_details()
 	_close_graveyard()
@@ -77,14 +73,14 @@ func _on_new_game_pressed() -> void:
 	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
 	match_active = true
 	surrendered = false
-	%MatchDifficulty.text = "Difficulty: " + %Difficulty.get_item_text(%Difficulty.selected)
+	%MatchDifficulty.text = "Opponent: " + enemies[%Difficulty.selected].display_name
 	selected = -1
 	views.clear()
 	for side in zones:
 		for container in side:
 			container.clear_cards()
 	session.computer_delay = computer_delay
-	session.start_offline(deck_library.definitions, randi() if match_seed == 0 else match_seed, config, deck_library.decks[deck_library.active_deck].cards, %Difficulty.selected, ai_profile)
+	session.start_offline(deck_library.definitions, randi() if match_seed == 0 else match_seed, config, deck_library.decks[deck_library.active_deck].cards, enemies[%Difficulty.selected])
 
 func _show_menu() -> void:
 	_close_card_details()
@@ -121,7 +117,7 @@ func _update_active_deck() -> void:
 	var deck: Dictionary = deck_library.decks[deck_library.active_deck]
 	%ActiveDeck.text = "Deck: " + deck.name
 	var error := deck_library.validation_error(deck.cards)
-	%NewGameButton.disabled = error != ""
+	%NewGameButton.disabled = error != "" or enemies.is_empty()
 	if error != "":
 		%ActiveDeck.text += "\n" + error
 
@@ -129,12 +125,26 @@ func _on_manage_decks_pressed() -> void:
 	%MainMenu.hide()
 	%DeckManager.open()
 
+func _load_enemies(definitions: Dictionary, directory: String = "res://data/enemies") -> void:
+	var discovered := EnemyAI.discover(definitions, config.starting_hand, directory)
+	enemies = discovered.enemies
+	for error in discovered.errors:
+		push_error(error)
+	%Difficulty.clear()
+	var selected_enemy := 0
+	for i in range(enemies.size()):
+		%Difficulty.add_item(enemies[i].display_name)
+		if enemies[i].display_name == "Normal":
+			selected_enemy = i
+	%Difficulty.disabled = enemies.is_empty()
+	if enemies.is_empty():
+		%DifficultyDescription.text = "No valid enemies are available. Check data/enemies configuration."
+	else:
+		%Difficulty.select(selected_enemy)
+		_on_difficulty_selected(selected_enemy)
+
 func _on_difficulty_selected(index: int) -> void:
-	%DifficultyDescription.text = [
-		"Learn the basics against an opponent with unpredictable moves.",
-		"A balanced challenge: your opponent evaluates each move.",
-		"Test your strategy against an opponent that plans several moves ahead.",
-	][index]
+	%DifficultyDescription.text = enemies[index].description
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
@@ -201,7 +211,7 @@ func _on_match_finished(winner: int) -> void:
 	%ResultMessage.text = "You have conquered the table." if winner == session.local_player else "Your opponent has won this round."
 	if surrendered:
 		%ResultMessage.text = "You surrendered. You can try again whenever you like."
-	%ResultSummary.text = "%s · Turn %d\nLife remaining: you %d · opponent %d" % ["Online match" if session.role != MatchSession.Role.OFFLINE_AI else "Difficulty: " + %Difficulty.get_item_text(%Difficulty.selected), state.turn, maxi(0, state.players[session.local_player].life), maxi(0, state.players[1 - session.local_player].life)]
+	%ResultSummary.text = "%s · Turn %d\nLife remaining: you %d · opponent %d" % ["Online match" if session.role != MatchSession.Role.OFFLINE_AI else "Opponent: " + enemies[%Difficulty.selected].display_name, state.turn, maxi(0, state.players[session.local_player].life), maxi(0, state.players[1 - session.local_player].life)]
 	%HUD.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	%ResultScreen.show()
 	if session.role == MatchSession.Role.OFFLINE_AI:
@@ -304,7 +314,7 @@ func _render() -> void:
 	for player in range(2):
 		var prefix := "Player" if player == 0 else "Computer"
 		var data: Dictionary = state.players[session.local_player if player == 0 else 1 - session.local_player]
-		get_node("%" + prefix + "Info").text = "%s\nLife %d\nEnergy %d/%d" % ["YOU" if player == 0 else ("CPU" if session.role == MatchSession.Role.OFFLINE_AI else "OPPONENT"), maxi(0, data.life), data.energy, data.max_energy]
+		get_node("%" + prefix + "Info").text = "%s\nLife %d\nEnergy %d/%d" % ["YOU" if player == 0 else (enemies[%Difficulty.selected].display_name if session.role == MatchSession.Role.OFFLINE_AI else "OPPONENT"), maxi(0, data.life), data.energy, data.max_energy]
 		get_node("%" + prefix + "Cards").text = "Deck %d   ·   Hand %d" % [data.deck_count, data.hand_count]
 		get_node("%" + prefix + "GraveyardLabel").text = "GRAVEYARD · %d" % data.discard.size()
 		var life_bar: ProgressBar = get_node("%" + prefix + "Life")

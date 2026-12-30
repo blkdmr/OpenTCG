@@ -15,7 +15,7 @@ OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes,
 
 ## Requirements and scope
 
-- Godot 4.7+ standard GDScript edition; the documented development and CI baseline is Godot 4.7.2 stable.
+- Godot 4.7+ standard GDScript edition; the documented development baseline is Godot 4.7.2 stable.
 - Import `project.godot` and press F5 to run `res://game/board/main.tscn`.
 - Offline AI requires no account, client keys or network connection.
 - Cloud multiplayer requires the separately supplied GD-Sync 1.0.2 SDK and project client keys. The SDK directory is ignored by Git and is absent from a fresh clone. Keep the vendor editor plugin disabled.

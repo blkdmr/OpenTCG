@@ -40,11 +40,11 @@ Cloud relay, dashboard quota and different-network Windows/Linux tests were not 
 
 Headless editor loading checks `@tool` scripts and scene initialization. Run the graphical editor to inspect previews, resizing, artwork, actual mouse dragging, inspector/graveyards and both menu modes. Check local online menus keep receiving opponent updates. Friendly host authority allows the host to inspect both hands; reconnection and host migration are not supported.
 
-## Desktop builds and CI
+## Desktop builds
 
 `export_presets.cfg` preserves the Windows `OpenTCG` preset and adds `Linux`. Both include JSON, raw enemy CSV/INI data, the root/core license, credits and GD-Sync's license. A deliberately configured local SDK `keys.cfg` is included in native exports but never in source archives.
 
-Install matching official engine/templates with `python3 scripts/setup-godot.py`; the helper verifies published SHA-256 metadata. CI pins 4.7.2 for Ubuntu and Windows, runs regression and real SDK tests, exports both targets and smoke-tests the runner's native build. The GitHub workflow is configured but has not been executed remotely by this task.
+Install matching official engine/templates with `python3 scripts/setup-godot.py`; the helper verifies published SHA-256 metadata.
 
 ```bash
 mkdir -p build/linux build/windows

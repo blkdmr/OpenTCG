@@ -30,7 +30,7 @@ Repository paths below are relative to the project root. Godot's `res://` refers
 
 ## Requirements and first run
 
-Use Godot 4.7+ standard GDScript edition. The documented development baseline and CI engine/template version is Godot 4.7.2 stable. Shared components are included in `core/` and need no addon installation. Offline AI needs no account, client keys, network connection or provider initialization. Python 3 is used by optional packaging, engine setup and SDK test helpers; those helpers use the standard library.
+Use Godot 4.7+ standard GDScript edition. The documented development baseline is Godot 4.7.2 stable. Shared components are included in `core/` and need no addon installation. Offline AI needs no account, client keys, network connection or provider initialization. Python 3 is used by optional packaging, engine setup and SDK test helpers; those helpers use the standard library.
 
 1. Download the source project from [itch.io](https://blkdmr.itch.io/opentcg), or clone the repository.
 2. Import `project.godot` in Godot and wait for asset import.
@@ -685,7 +685,7 @@ This creates `release/OpenTCG.zip`, `release/SHA256SUMS.txt` and release screens
 
 Versioned source archives use `./scripts/create-release.sh X.Y.Z` or `.\scripts\create-release.ps1 X.Y.Z`, producing `releases/OpenTCG-vX.Y.Z-full.zip` without tagging/pushing/publishing.
 
-`scripts/setup-godot.py` installs matching official engine/templates and checks release SHA-256 metadata. CI pins Godot 4.7.2 on Ubuntu and Windows, runs regression and SDK tests, exports both desktop targets and smoke-tests the runner's native build. Native export commands are:
+`scripts/setup-godot.py` installs matching official engine/templates and checks release SHA-256 metadata. Native export commands are:
 
 ```sh
 mkdir -p build/linux build/windows

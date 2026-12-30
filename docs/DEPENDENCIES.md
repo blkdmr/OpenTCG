@@ -2,7 +2,7 @@
 
 ## Pinned baseline
 
-- **Godot 4.7.2 stable**, executable `4.7.2.stable.official.ed1daf0bf`, is the development baseline. Desktop presets and CI use matching 4.7.2 export templates. `scripts/setup-godot.py` downloads official assets and checks the SHA-256 metadata published with the release before installation.
+- **Godot 4.7.2 stable**, executable `4.7.2.stable.official.ed1daf0bf`, is the development baseline. Desktop presets use matching 4.7.2 export templates. `scripts/setup-godot.py` downloads official assets and checks the SHA-256 metadata published with the release before installation.
 - **Card Framework 1.4.0** remains in `core/`; preserve the root/core license and artwork/font credits.
 - **GD-Sync 1.0.2**, supplied by the project owner in `addons/GD-Sync/`, is integrated for online sessions. Its files are pinned in [gdsync-1.0.2.sha256](dependencies/gdsync-1.0.2.sha256). The supplied sources differ from the earlier upstream evaluation; no unverified upstream commit is assigned to them.
 

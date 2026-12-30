@@ -6,7 +6,7 @@ AI opponents, friendly one-on-one multiplayer, customizable game rules, and reus
 
 <img src="assets/logo.png" alt="OpenTCG pixel art logo" width="128">
 
-**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/guide/)
+**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](docs/guide/index.md)
 
 ![The included turn-based card duel](docs/screenshots/duel.png)
 
@@ -40,6 +40,24 @@ During a match, avatar panels show each player's life, energy, deck and hand cou
 | Inspect cards in play | Browse the graveyard |
 | --- | --- |
 | ![Card inspector showing a Soldier's current stats, effect and flavour text](docs/screenshots/card-details.png) | ![CPU graveyard with a resolved Bolt and its details](docs/screenshots/graveyard.png) |
+
+## Read the guide
+
+The user guide is in `docs/guide/`. You can read the Markdown files directly, or turn them
+into a searchable website on your computer. With [uv](https://docs.astral.sh/uv/):
+
+```sh
+uvx --from zensical==0.1.8 zensical serve
+```
+
+Without uv, in a Python virtual environment:
+
+```sh
+pip install -r docs/requirements.txt
+zensical serve
+```
+
+Then open <http://localhost:8000/>.
 
 ## Project structure
 

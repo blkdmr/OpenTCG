@@ -1,11 +1,10 @@
-# User guide website, built from docs/guide/ into site/guide/.
-# Preview: uvx --from zensical==0.1.8 zensical serve
+# User guide, built locally from docs/guide/ into docs/site/.
+# Read it with: uvx --from zensical==0.1.8 zensical serve
 [project]
 site_name = "OpenTCG Guide"
 site_description = "Build a 2D trading card game in Godot 4 with OpenTCG."
-site_url = "https://blkdmr.github.io/OpenTCG/guide/"
 docs_dir = "docs/guide"
-site_dir = "site/guide"
+site_dir = "docs/site"
 repo_url = "https://github.com/blkdmr/OpenTCG"
 repo_name = "blkdmr/OpenTCG"
 edit_uri = "edit/main/docs/guide/"

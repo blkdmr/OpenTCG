@@ -2,11 +2,173 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>This page has moved - OpenTCG</title>
-  <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/guide/cards/">
-  <meta http-equiv="refresh" content="0; url=guide/cards/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="MJuLi1cqDaoFFMUGBB7pBGkxQXiZum21VPdzL2Wy28s" />
+  <meta name="theme-color" content="#140d18">
+  <meta name="description" content="Create a card in OpenTCG with a JSON definition, artwork and combat stats. Learn which effects the Godot card battle system implements and how to extend it.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/card-creation.html">
+  <meta property="og:title" content="Create JSON Cards in OpenTCG - Godot Card Game Tutorial">
+  <meta property="og:description" content="Create a card in OpenTCG with a JSON definition, artwork and combat stats. Learn which effects the Godot card battle system implements and how to extend it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blkdmr.github.io/OpenTCG/card-creation.html">
+  <meta property="og:site_name" content="OpenTCG">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Create JSON Cards in OpenTCG - Godot Card Game Tutorial">
+  <meta name="twitter:description" content="Create a card in OpenTCG with a JSON definition, artwork and combat stats. Learn which effects the Godot card battle system implements and how to extend it.">
+  <meta name="twitter:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta name="twitter:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <title>Create JSON Cards in OpenTCG - Godot Card Game Tutorial</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <!-- search-engine-verification: insert the real Google or Bing meta tag here. -->
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://blkdmr.github.io/OpenTCG/#website",
+      "url": "https://blkdmr.github.io/OpenTCG/",
+      "name": "OpenTCG",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://blkdmr.github.io/OpenTCG/card-creation.html#webpage",
+      "url": "https://blkdmr.github.io/OpenTCG/card-creation.html",
+      "name": "Create JSON Cards in OpenTCG - Godot Card Game Tutorial",
+      "description": "Create a card in OpenTCG with a JSON definition, artwork and combat stats. Learn which effects the Godot card battle system implements and how to extend it.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://blkdmr.github.io/OpenTCG/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://blkdmr.github.io/OpenTCG/card-creation.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://blkdmr.github.io/OpenTCG/card-creation.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://blkdmr.github.io/OpenTCG/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://blkdmr.github.io/OpenTCG/documentation.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Create cards in OpenTCG",
+          "item": "https://blkdmr.github.io/OpenTCG/card-creation.html"
+        }
+      ]
+    }
+  ]
+}</script>
+  <link rel="preload" href="assets/BoldPixels.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p>This page has moved to the <a href="guide/cards/">OpenTCG guide</a>.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="OpenTCG home"><img src="logo.webp" alt="" width="56" height="56"><span>OpenTCG</span></a>
+      <button class="navtoggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="./#features">Features</a>
+        <a href="./#setup">Setup</a>
+        <a href="documentation.html">Docs</a>
+        <a class="ghbtn" href="https://github.com/blkdmr/OpenTCG">GitHub</a>
+        <a class="dlbtn" href="https://blkdmr.itch.io/opentcg">Get it on itch.io</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap guide">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> / <a href="documentation.html">Documentation</a> / <span aria-current="page">Create cards in OpenTCG</span></nav>
+
+<h1>Create cards in OpenTCG</h1>
+<p class="lede">The OpenTCG Godot card game framework loads card definitions from JSON. Add a card using an existing type first, then extend the rules when you need a new mechanic.</p>
+<h2>1. Copy a definition with a unique name</h2>
+<p>Copy <code>data/cards/soldier.json</code> to <code>data/cards/scout.json</code>. Give the new card a unique <code>name</code> matching its filename without the extension. This unit example reuses the supplied Soldier artwork:</p>
+<div class="code"><pre><code>{
+  "name": "scout",
+  "title": "Scout",
+  "type": "unit",
+  "cost": 1,
+  "copies": 2,
+  "attack": 1,
+  "health": 2,
+  "effect_text": "A light unit for the front line.",
+  "flavour_text": "First to the field.",
+  "front_image": "../src/soldier.svg"
+}</code></pre></div>
+<p><code>name</code> and <code>front_image</code> are required by the shared factory. In the starter game, <code>copies</code> determines starter deck quantities. Saved custom decks keep their own copy counts; add the new card in <a href="deck-builder.html">Manage decks</a> when using one.</p>
+<h2>2. Connect artwork and inspect the card</h2>
+<p>The configured factory uses <code>res://data/cards</code> for definitions and <code>res://assets/cards</code> for artwork. A <code>front_image</code> path is relative to that artwork directory: <code>../src/soldier.svg</code> points to the supplied illustration in <code>assets/src/</code>.</p>
+<p>For your own artwork, put an exported image in <code>assets/cards/</code> and set its filename in the definition. The editable Aseprite sources are not runtime images. Run the project and open Manage decks to find Scout in the catalog, inspect its stats and add copies to a deck.</p>
+<h2>3. Use a supported card type</h2>
+<ul>
+  <li><strong>resource:</strong> uses the example's resource and energy rules.</li>
+  <li><strong>unit:</strong> uses <code>cost</code>, <code>attack</code> and <code>health</code> for summoning and combat.</li>
+  <li><strong>spell:</strong> uses <code>cost</code> and <code>damage</code> for the included direct-damage effect.</li>
+</ul>
+<p><code>effect_text</code> and <code>flavour_text</code> are display text. Writing a new effect description or adding a JSON property does not implement its behavior.</p>
+<h2>4. Extend mechanics in the rule engine</h2>
+<p>For a new effect, update legal actions and resolution in <code>game/match/match_rules.gd</code>. Adapt the state, card presentation and AI evaluation as the mechanic requires, and extend the regression tests. Keep rules independent of the scene so offline and online play continue to share one implementation.</p>
+<p>To change card layout, open <code>game/cards/battle_card.tscn</code>. To move the data or artwork directory, update <code>card_info_dir</code> or <code>card_asset_dir</code> in <code>game/cards/card_factory.tscn</code>. See the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md">factory API reference</a> and <a href="getting-started.html">setup guide</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span class="mono">OpenTCG - open-source card game framework for Godot</span>
+      <span class="links">
+        <a href="documentation.html">Documentation</a>
+        <a href="card-creation.html">Card creation</a>
+        <a href="deck-builder.html">Deck builder</a>
+        <a href="faq.html">FAQ</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="https://github.com/blkdmr/OpenTCG">Source</a>
+        <a href="https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md">MIT license</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // collapsible navbar: the hamburger toggles it; a link tap or Escape closes it
+    (function () {
+      var bar = document.querySelector("header.bar");
+      var btn = bar.querySelector(".navtoggle");
+      function set(open) {
+        bar.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      btn.addEventListener("click", function () { set(!bar.classList.contains("open")); });
+      bar.querySelectorAll("nav a").forEach(function (a) {
+        a.addEventListener("click", function () { set(false); });
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    })();
+  </script>
 </body>
 </html>

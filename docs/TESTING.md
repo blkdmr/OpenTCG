@@ -57,7 +57,7 @@ Both native builds are generated locally; the Linux executable starts successful
 
 ## Source packaging
 
-Run the regressions and SDK helper in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices and an empty configuration example. Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that `docs/`, `scripts/`, `tests/`, `addons/`, real keys, Godot caches and generated native builds are absent. Offline play must work without the SDK; online play requires installing and configuring GD-Sync separately.
+Run the regressions and SDK helper in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices and an empty configuration example, plus the user guide (`docs/guide/`, `zensical.toml`, `docs/requirements.txt`). Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that the rest of `docs/`, `scripts/`, `tests/`, `addons/`, real keys, Godot caches and generated native builds are absent. Offline play must work without the SDK; online play requires installing and configuring GD-Sync separately.
 
 This fresh-extraction procedure passed on Linux on 2026-12-24: editor reopening, main scene, all then-existing regression runners and all four real SDK local-transport scenarios. The local working project's native exports and Linux startup also passed. Validation logs are kept locally in `build/validation/` and are excluded from source packaging.
 

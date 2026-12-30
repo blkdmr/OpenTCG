@@ -11,9 +11,10 @@ release = ROOT / "release"
 release.mkdir(exist_ok=True)
 archive = release / "OpenTCG.zip"
 files = [ROOT / name for name in (
-    "project.godot", "export_presets.cfg", "LICENSE.md",
+    "project.godot", "export_presets.cfg", "LICENSE.md", "zensical.toml",
+    "docs/.gdignore", "docs/requirements.txt",
 )]
-for directory in ("core", "game", "data", "assets"):
+for directory in ("core", "game", "data", "assets", "docs/guide"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:

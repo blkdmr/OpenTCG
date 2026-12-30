@@ -71,6 +71,9 @@ zip -r "$OUTPUT_FILE" . \
     -x "site/assets/screenshots/*" \
     -x ".claude/*"
 
+# The user guide ships with the project; the rest of docs/ does not
+zip -r "$OUTPUT_FILE" docs/.gdignore docs/requirements.txt docs/guide
+
 README_DIR=$(mktemp -d)
 trap 'rm -rf "$README_DIR"' EXIT
 cp RELEASE.md "$README_DIR/README.md"

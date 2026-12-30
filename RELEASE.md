@@ -2,7 +2,7 @@
 
 OpenTCG is a free, MIT-licensed framework for building 2D trading card games in Godot 4. This source package includes reusable card interactions, a playable duel, a deck builder and configurable AI enemies. Edit the supplied game, data and artwork directly to make your own card game.
 
-[Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/guide/) | [Source repository](https://github.com/blkdmr/OpenTCG)
+[Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](docs/guide/index.md) | [Source repository](https://github.com/blkdmr/OpenTCG)
 
 ## Get started
 
@@ -17,6 +17,24 @@ Playing against AI needs no addon, account, keys or network connection. If the e
 Open **Manage decks** to create, rename, duplicate or delete decks, search the catalog and change card counts. Changes save automatically on your device. Choose **Use this deck** before starting a match; the CPU uses its own configured deck. A playable deck needs enough cards for the opening hand and first draw.
 
 Hover face-up cards to inspect their stats and effects. Click either graveyard to browse discarded cards. The CPU avatar lights up when it is a legal target for your selected card.
+
+## Read the guide
+
+The user guide is in `docs/guide/`. You can read the Markdown files directly, or turn them
+into a searchable website on your computer. With [uv](https://docs.astral.sh/uv/):
+
+```sh
+uvx --from zensical==0.1.8 zensical serve
+```
+
+Without uv, in a Python virtual environment:
+
+```sh
+pip install -r docs/requirements.txt
+zensical serve
+```
+
+Then open <http://localhost:8000/>.
 
 ## Customize the game
 
@@ -56,11 +74,11 @@ The INI's four independent style intensities range from 0 to 100: `unit_combat`,
 
 The multiplayer integration is included, but this package does not contain the GD-Sync SDK. To use online play, install GD-Sync **1.0.2** in `addons/GD-Sync/` and keep its Godot editor plugin **disabled**. Copy [the configuration example](game/multiplayer/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and enter your project's public/private client keys. Both participants need the same GD-Sync project configuration, game version, card definitions and match settings.
 
-Choose **Play online**, create a room and share its eight-character code. Both players choose their decks and confirm Ready, then the creator starts. A lost connection interrupts the match; reconnection and host migration are not supported. Cloud relay and Windows/Linux matches across different networks still require validation. See the [online documentation](https://blkdmr.github.io/OpenTCG/guide/) for configuration and implementation details.
+Choose **Play online**, create a room and share its eight-character code. Both players choose their decks and confirm Ready, then the creator starts. A lost connection interrupts the match; reconnection and host migration are not supported. Cloud relay and Windows/Linux matches across different networks still require validation. See [online play](docs/guide/online.md) for configuration and implementation details.
 
 ## Package contents
 
-The source package contains `project.godot`, `export_presets.cfg`, `core/`, `game/`, `data/`, `assets/`, this README and license notices. Documentation, packaging scripts and tests are available in the [source repository](https://github.com/blkdmr/OpenTCG). Install optional addons separately.
+The source package contains `project.godot`, `export_presets.cfg`, `core/`, `game/`, `data/`, `assets/`, the user guide (`docs/guide/`), this README and license notices. Contributor documentation, packaging scripts and tests are available in the [source repository](https://github.com/blkdmr/OpenTCG). Install optional addons separately.
 
 ## License and credits
 

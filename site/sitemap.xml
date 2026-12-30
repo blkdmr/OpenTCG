@@ -4,45 +4,21 @@
     <loc>https://blkdmr.github.io/OpenTCG/</loc>
   </url>
   <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/</loc>
+    <loc>https://blkdmr.github.io/OpenTCG/documentation.html</loc>
   </url>
   <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/getting-started/</loc>
+    <loc>https://blkdmr.github.io/OpenTCG/getting-started.html</loc>
   </url>
   <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/how-it-works/</loc>
+    <loc>https://blkdmr.github.io/OpenTCG/card-creation.html</loc>
   </url>
   <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/duel-rules/</loc>
+    <loc>https://blkdmr.github.io/OpenTCG/deck-builder.html</loc>
   </url>
   <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/cards/</loc>
+    <loc>https://blkdmr.github.io/OpenTCG/faq.html</loc>
   </url>
   <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/game-rules/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/decks/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/opponents/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/appearance/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/online/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/testing-and-export/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/api/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/faq/</loc>
-  </url>
-  <url>
-    <loc>https://blkdmr.github.io/OpenTCG/guide/changelog/</loc>
+    <loc>https://blkdmr.github.io/OpenTCG/changelog.html</loc>
   </url>
 </urlset>

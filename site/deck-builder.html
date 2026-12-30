@@ -2,11 +2,161 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>This page has moved - OpenTCG</title>
-  <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/guide/decks/">
-  <meta http-equiv="refresh" content="0; url=guide/decks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="MJuLi1cqDaoFFMUGBB7pBGkxQXiZum21VPdzL2Wy28s" />
+  <meta name="theme-color" content="#140d18">
+  <meta name="description" content="Use the OpenTCG Godot deck builder to search cards, filter types, edit copy counts and save decks locally. Learn validation and customization points.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/deck-builder.html">
+  <meta property="og:title" content="OpenTCG Deck Builder - Create and Save Godot TCG Decks">
+  <meta property="og:description" content="Use the OpenTCG Godot deck builder to search cards, filter types, edit copy counts and save decks locally. Learn validation and customization points.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blkdmr.github.io/OpenTCG/deck-builder.html">
+  <meta property="og:site_name" content="OpenTCG">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OpenTCG Deck Builder - Create and Save Godot TCG Decks">
+  <meta name="twitter:description" content="Use the OpenTCG Godot deck builder to search cards, filter types, edit copy counts and save decks locally. Learn validation and customization points.">
+  <meta name="twitter:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
+  <meta name="twitter:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
+  <title>OpenTCG Deck Builder - Create and Save Godot TCG Decks</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <!-- search-engine-verification: insert the real Google or Bing meta tag here. -->
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://blkdmr.github.io/OpenTCG/#website",
+      "url": "https://blkdmr.github.io/OpenTCG/",
+      "name": "OpenTCG",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://blkdmr.github.io/OpenTCG/deck-builder.html#webpage",
+      "url": "https://blkdmr.github.io/OpenTCG/deck-builder.html",
+      "name": "OpenTCG Deck Builder - Create and Save Godot TCG Decks",
+      "description": "Use the OpenTCG Godot deck builder to search cards, filter types, edit copy counts and save decks locally. Learn validation and customization points.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://blkdmr.github.io/OpenTCG/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://blkdmr.github.io/OpenTCG/deck-builder.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://blkdmr.github.io/OpenTCG/deck-builder.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://blkdmr.github.io/OpenTCG/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://blkdmr.github.io/OpenTCG/documentation.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Use the OpenTCG deck builder",
+          "item": "https://blkdmr.github.io/OpenTCG/deck-builder.html"
+        }
+      ]
+    }
+  ]
+}</script>
+  <link rel="preload" href="assets/BoldPixels.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p>This page has moved to the <a href="guide/decks/">OpenTCG guide</a>.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="OpenTCG home"><img src="logo.webp" alt="" width="56" height="56"><span>OpenTCG</span></a>
+      <button class="navtoggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="./#features">Features</a>
+        <a href="./#setup">Setup</a>
+        <a href="documentation.html">Docs</a>
+        <a class="ghbtn" href="https://github.com/blkdmr/OpenTCG">GitHub</a>
+        <a class="dlbtn" href="https://blkdmr.itch.io/opentcg">Get it on itch.io</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap guide">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> / <a href="documentation.html">Documentation</a> / <span aria-current="page">Use the OpenTCG deck builder</span></nav>
+
+<h1>Use the OpenTCG deck builder</h1>
+<p class="lede">The included Godot deck builder lets players compose decks from the JSON card catalog. It is a pre-match deck editor with local storage, ready to adapt to your own trading card game.</p>
+<h2>Create a deck and find cards</h2>
+<p>Open <strong>Manage decks</strong> from the main menu. Create a new deck, rename one or duplicate an existing list. Search by card title and filter the catalog by Unit, Spell or Resource. Select a card to inspect its stats, effect and flavour text, then add or remove copies.</p>
+<figure><img src="assets/optimized/deck-management.webp" srcset="assets/optimized/deck-management-640.webp 640w, assets/optimized/deck-management.webp 1280w" sizes="(max-width: 860px) calc(100vw - 48px), 812px" alt="OpenTCG deck editor with a searchable card catalog, Guardian details and starter deck copy counts" width="1280" height="720" loading="lazy" decoding="async"></figure>
+<h2>Select a playable deck</h2>
+<p>Choose <strong>Use this deck</strong> to select the deck for your next offline match. The CPU keeps the JSON-defined starter deck. Drafts can be saved before they are playable.</p>
+<p>The current <code>DeckLibrary</code> requires enough cards for the opening hand plus the first draw, and rejects unavailable card names. It does not impose a universal TCG deck size, rarity system or copy limit. Add those rules to the validation logic if your game needs them.</p>
+<h2>Understand local saves</h2>
+<p>Decks and the active selection are stored in <code>user://decks.json</code>, in Godot's application data directory on the player's device. Changes save automatically. This is local storage, not a cloud collection or account system.</p>
+<p>On first launch, the starter deck is assembled from each card definition's <code>copies</code> value. Once players have custom decks, changing JSON starter quantities does not rewrite those saved lists. Use the editor to add a <a href="card-creation.html">new card</a> to an existing deck.</p>
+<h2>Customize the editor</h2>
+<ul>
+  <li><code>game/decks/deck_library.gd</code> owns the deck model, local save format and playable-deck validation.</li>
+  <li><code>game/decks/deck_manager.gd</code> connects the catalog, search, filters and editing controls.</li>
+  <li><code>game/decks/deck_manager.tscn</code> defines the editor layout.</li>
+</ul>
+<p>For online matches, both players select their decks in the lobby and confirm Ready. The host checks compatibility before starting. Read the <a href="faq.html#multiplayer">online setup requirements</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md">multiplayer implementation notes</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span class="mono">OpenTCG - open-source card game framework for Godot</span>
+      <span class="links">
+        <a href="documentation.html">Documentation</a>
+        <a href="card-creation.html">Card creation</a>
+        <a href="deck-builder.html">Deck builder</a>
+        <a href="faq.html">FAQ</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="https://github.com/blkdmr/OpenTCG">Source</a>
+        <a href="https://github.com/blkdmr/OpenTCG/blob/main/LICENSE.md">MIT license</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // collapsible navbar: the hamburger toggles it; a link tap or Escape closes it
+    (function () {
+      var bar = document.querySelector("header.bar");
+      var btn = bar.querySelector(".navtoggle");
+      function set(open) {
+        bar.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      btn.addEventListener("click", function () { set(!bar.classList.contains("open")); });
+      bar.querySelectorAll("nav a").forEach(function (a) {
+        a.addEventListener("click", function () { set(false); });
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    })();
+  </script>
 </body>
 </html>

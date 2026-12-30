@@ -7,17 +7,17 @@ This document describes the checked-in project. It is maintained as a static UTF
 ## Official sources
 
 - [Website](https://blkdmr.github.io/OpenTCG/)
-- [Documentation hub](https://blkdmr.github.io/OpenTCG/documentation.html)
-- [Getting started website guide](https://blkdmr.github.io/OpenTCG/getting-started.html)
-- [Card creation website guide](https://blkdmr.github.io/OpenTCG/card-creation.html)
-- [Deck builder website guide](https://blkdmr.github.io/OpenTCG/deck-builder.html)
-- [Requirements and licensing FAQ](https://blkdmr.github.io/OpenTCG/faq.html)
+- [Documentation hub](https://blkdmr.github.io/OpenTCG/guide/)
+- [Getting started website guide](https://blkdmr.github.io/OpenTCG/guide/getting-started/)
+- [Card creation website guide](https://blkdmr.github.io/OpenTCG/guide/cards/)
+- [Deck builder website guide](https://blkdmr.github.io/OpenTCG/guide/decks/)
+- [Requirements and licensing FAQ](https://blkdmr.github.io/OpenTCG/guide/faq/)
 - [Concise project reference](https://blkdmr.github.io/OpenTCG/llms.txt)
 - [Repository and README](https://github.com/blkdmr/OpenTCG)
-- [Customization walkthrough](https://github.com/blkdmr/OpenTCG/blob/main/docs/GETTING_STARTED.md)
+- [Customization walkthrough](https://github.com/blkdmr/OpenTCG/tree/main/docs/guide)
 - [Playable example guide](https://github.com/blkdmr/OpenTCG/blob/main/game/README.md)
 - [Shared component overview](https://github.com/blkdmr/OpenTCG/blob/main/core/README.md)
-- [Component API reference](https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md)
+- [Component API reference](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md)
 - [Architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md)
 - [Multiplayer implementation status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md)
 - [Remaining multiplayer acceptance work](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER_ROADMAP.md)
@@ -443,7 +443,7 @@ The dependency guide pins supplied SDK files in `docs/dependencies/gdsync-1.0.2.
 
 ## Shared component API
 
-Sources: [core source](https://github.com/blkdmr/OpenTCG/tree/main/core), [API guide](https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md).
+Sources: [core source](https://github.com/blkdmr/OpenTCG/tree/main/core), [API guide](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md).
 
 ### CardFrameworkSettings extends RefCounted
 

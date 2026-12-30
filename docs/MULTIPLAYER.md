@@ -1,6 +1,6 @@
 # Multiplayer implementation status
 
-**Implemented:** shared offline/host/client session, lobby UI, protocol, one board and the GD-Sync adapter. **Verified:** simulations and separate real SDK processes using its local transport. Cloud play requires the project client keys and external validation. Implementation is authorized by [ADR 0004](adr/0004-gdsync-adoption.md). The [root design](../MULTIPLAYER.md) describes the full MVP.
+**Implemented:** shared offline/host/client session, lobby UI, protocol, one board and the GD-Sync adapter. **Verified:** simulations and separate real SDK processes using its local transport. Cloud play requires the project client keys and external validation. Implementation is authorized by [ADR 0004](adr/0004-gdsync-adoption.md).
 
 ## Session and privacy
 

@@ -1,18 +1,27 @@
 # OpenTCG website
 
-Everything needed to publish the website is committed in this directory: complete HTML pages, CSS, images, font, icons, `sitemap.xml` and `404.html`. Edit these files directly. There is no build step, template generator, SEO check script or Node dependency.
+The homepage, `404.html` and their assets are hand-written files in this directory. The user guide at `/guide/` is generated from the Markdown in `docs/guide/` with [Zensical](https://zensical.org/) (`zensical.toml`); `site/guide/` is build output and is not committed.
+
+The other `.html` files only redirect old addresses to the guide.
 
 ## Edit and preview
 
-- Edit `index.html` for the homepage, or another `.html` file for its guide.
+- Edit `index.html` for the homepage. Edit `docs/guide/*.md` for the guide, and list new pages in `zensical.toml` and `sitemap.xml`.
 - Each page contains its own title, description, canonical, social tags, JSON-LD, navigation and footer. Update them in the same file when changing a page.
 - Keep image paths relative and preserve the published `/OpenTCG/` base path in absolute URLs. The 404 page uses project-root paths so nested missing URLs can load its assets.
 - When adding or removing a page, update `sitemap.xml` and the relevant navigation links. Keep `404.html` out of the sitemap.
 - Preserve the existing Google verification tag in `index.html`.
 
-Open `index.html` in a browser. If you prefer an HTTP preview, this optional command serves the files without generating anything:
+Preview the guide with live reload (from the repository root):
 
 ```sh
+uvx --from zensical==0.1.8 zensical serve
+```
+
+Preview the whole website as published:
+
+```sh
+uvx --from zensical==0.1.8 zensical build --strict
 python3 -m http.server 8000 --directory site
 ```
 
@@ -22,7 +31,7 @@ Open `http://localhost:8000/`. A local file server does not emulate GitHub Pages
 
 Keep **Settings > Pages > Source** set to **GitHub Actions**. After review, push changes to `main`, or run **Publish OpenTCG website** from Actions.
 
-The workflow checks out the repository, uploads `site/` and deploys that artifact in a separate job. It does not run Python, package the game, generate HTML or run SEO/Lighthouse checks. The published address is <https://blkdmr.github.io/OpenTCG/>.
+The workflow builds the guide in strict mode (broken links fail the build), uploads `site/` and deploys it in a separate job. It does not package the game or run SEO/Lighthouse checks. The published address is <https://blkdmr.github.io/OpenTCG/>.
 
 No local commands are required to publish changes. From a smartphone, edit a file in GitHub's web editor, create a PR and review it; the same workflow publishes the files after merge.
 

@@ -25,15 +25,15 @@ OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes,
 ## Official documentation
 
 - [Website](https://blkdmr.github.io/OpenTCG/): Project overview and downloads.
-- [Documentation](https://blkdmr.github.io/OpenTCG/documentation.html): Official documentation hub.
-- [Getting started](https://blkdmr.github.io/OpenTCG/getting-started.html): Import and customize the project.
-- [Card creation](https://blkdmr.github.io/OpenTCG/card-creation.html): JSON definitions and artwork.
-- [Deck builder](https://blkdmr.github.io/OpenTCG/deck-builder.html): Catalog, deck editing and local storage.
-- [FAQ](https://blkdmr.github.io/OpenTCG/faq.html): Requirements and licensing.
+- [Documentation](https://blkdmr.github.io/OpenTCG/guide/): Official documentation hub.
+- [Getting started](https://blkdmr.github.io/OpenTCG/guide/getting-started/): Import and customize the project.
+- [Card creation](https://blkdmr.github.io/OpenTCG/guide/cards/): JSON definitions and artwork.
+- [Deck builder](https://blkdmr.github.io/OpenTCG/guide/decks/): Catalog, deck editing and local storage.
+- [FAQ](https://blkdmr.github.io/OpenTCG/guide/faq/): Requirements and licensing.
 - [Full technical documentation](https://blkdmr.github.io/OpenTCG/llms-full.txt): Self-contained API, configuration and usage examples derived from repository documentation and source.
 - [Repository and README](https://github.com/blkdmr/OpenTCG): Source project and setup instructions.
-- [Customization walkthrough](https://github.com/blkdmr/OpenTCG/blob/main/docs/GETTING_STARTED.md): Files and settings to edit.
-- [Component API](https://github.com/blkdmr/OpenTCG/blob/main/docs/API.md): Shared card components and match sessions.
+- [Customization walkthrough](https://github.com/blkdmr/OpenTCG/tree/main/docs/guide): Files and settings to edit.
+- [Component API](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md): Shared card components and match sessions.
 - [Architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md): Rules, sessions, views and providers.
 - [Multiplayer status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md): Lobby, protocol, privacy and limitations.
 - [Dependencies](https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md): SDK version, patches and client-key configuration.

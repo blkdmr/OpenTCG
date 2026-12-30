@@ -24,6 +24,13 @@ jobs:
         run: |
           test -s site/llms.txt
           test -s site/llms-full.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build the user guide
+        run: |
+          pip install -r docs/requirements.txt
+          zensical build --clean --strict
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

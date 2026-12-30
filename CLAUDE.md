@@ -84,4 +84,4 @@ Procedure in `scripts/README.md`. Run the regressions, package, then import the 
 
 ## More documentation
 
-`docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/MULTIPLAYER.md`, `docs/API.md` and `docs/GETTING_STARTED.md`.
+The user guide is `docs/guide/` (Markdown, built into `site/guide/` by Zensical from `zensical.toml`; `uvx --from zensical==0.1.8 zensical build --strict`). Update it when behavior changes. Contributor notes: `docs/ARCHITECTURE.md`, `docs/TESTING.md` and `docs/MULTIPLAYER.md`.

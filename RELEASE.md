@@ -2,7 +2,7 @@
 
 OpenTCG is a free, MIT-licensed framework for building 2D trading card games in Godot 4. This source package includes reusable card interactions, a playable duel, a deck builder and configurable AI enemies. Edit the supplied game, data and artwork directly to make your own card game.
 
-[Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/documentation.html) | [Source repository](https://github.com/blkdmr/OpenTCG)
+[Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/guide/) | [Source repository](https://github.com/blkdmr/OpenTCG)
 
 ## Get started
 
@@ -56,7 +56,7 @@ The INI's four independent style intensities range from 0 to 100: `unit_combat`,
 
 The multiplayer integration is included, but this package does not contain the GD-Sync SDK. To use online play, install GD-Sync **1.0.2** in `addons/GD-Sync/` and keep its Godot editor plugin **disabled**. Copy [the configuration example](game/multiplayer/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and enter your project's public/private client keys. Both participants need the same GD-Sync project configuration, game version, card definitions and match settings.
 
-Choose **Play online**, create a room and share its eight-character code. Both players choose their decks and confirm Ready, then the creator starts. A lost connection interrupts the match; reconnection and host migration are not supported. Cloud relay and Windows/Linux matches across different networks still require validation. See the [online documentation](https://blkdmr.github.io/OpenTCG/documentation.html) for configuration and implementation details.
+Choose **Play online**, create a room and share its eight-character code. Both players choose their decks and confirm Ready, then the creator starts. A lost connection interrupts the match; reconnection and host migration are not supported. Cloud relay and Windows/Linux matches across different networks still require validation. See the [online documentation](https://blkdmr.github.io/OpenTCG/guide/) for configuration and implementation details.
 
 ## Package contents
 

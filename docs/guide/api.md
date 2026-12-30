@@ -1,6 +1,6 @@
 # OpenTCG API Reference
 
-API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example rules live in `game/`. See [Getting Started](GETTING_STARTED.md) to build with OpenTCG.
+API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example rules live in `game/`. See [How it works](how-it-works.md) for the overall flow.
 
 ## Table of Contents
 
@@ -1014,7 +1014,7 @@ func preload_card_data():
     pass
 ```
 
-For a working implementation, see the editable game in `game/` and its [rules and controls](../game/README.md).
+For a working implementation, see the editable game in `game/` and its [rules and controls](duel-rules.md).
 
 ## Match session and views
 
@@ -1044,7 +1044,7 @@ Rules roll a six-sided die for each logical seat, reroll ties and begin with the
 
 `MultiplayerProvider` defines `connect_service()`, `create_room(code)`, `join_room(code)`, `close_admission()`, `send_message(recipient_id, data)` and `close()`, with connection, room, membership, verified-sender message and interruption signals. A production adapter must implement the contract; the base class is not a usable transport. `MatchLobby` shares `DeckLibrary`, validates compatibility and readiness, then hands the provider to the existing session. The board's `online_provider_scene` is configured to `game/multiplayer/providers/gdsync_provider.tscn`. The adapter loads SDK 1.0.2 only on connection and restores an inert `GDSync` autoload on shutdown. Configure client keys through the supplied example or runtime environment; never put service dependencies into rules or `core/`. `open_online(provider)` supports explicit integration and tests.
 
-See [architecture](ARCHITECTURE.md), [verification](TESTING.md) and [online implementation status](MULTIPLAYER.md).
+See [architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md), [verification](https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md) and [online implementation status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md).
 
 ## Configurable enemies
 
@@ -1061,4 +1061,4 @@ See [architecture](ARCHITECTURE.md), [verification](TESTING.md) and [online impl
 
 Evaluation is enemy minus player material with common internal values: life 5, board attack plus current health 2, hand count 1, maximum energy 3 and available energy 0.5. Each simulated AI action earns its category's style bonus only for positive net material gain after costs and losses. Gains accumulate per branch, capped at 10 per category; the leaf bonus is `0.5 × sum(intensity / 100 × capped gain)`, at most 20 overall. Resources, phase changes and opposing actions earn no bonus. Terminal scores are positive/negative infinity, overriding material and style. A winning root action returns immediately, so `completed_depth` may remain zero. The active seat determines maximizing/minimizing at each node, so multiple actions in the same turn keep the same role. Incomplete searches use the last completed iteration; if depth one is incomplete, they choose the best immediate action already evaluated. Strict score comparisons preserve stable tie order. No guarantee applies to threats outside the completed search.
 
-`MatchRules.get_observation()` preserves hidden placeholders and zone counts. Legal-action generation ignores hand cards without definitions, so both seats can draw unknown cards, overdraw and exhaust decks during search without inventing identities. Opposing visible units can attack, change phase and pass. Depth and public information limit prediction: unknown spells and units cannot be played, and future enemy draws also remain unknown. See the [enemy configuration walkthrough](GETTING_STARTED.md#3-tune-the-starting-game) for file formats and validation.
+`MatchRules.get_observation()` preserves hidden placeholders and zone counts. Legal-action generation ignores hand cards without definitions, so both seats can draw unknown cards, overdraw and exhaust decks during search without inventing identities. Opposing visible units can attack, change phase and pass. Depth and public information limit prediction: unknown spells and units cannot be played, and future enemy draws also remain unknown. See the [enemy configuration walkthrough](opponents.md) for file formats and validation.

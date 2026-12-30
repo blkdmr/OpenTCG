@@ -1,9 +1,8 @@
 # OpenTCG documentation
 
 - [Project overview and directory map](../README.md)
-- [Build with OpenTCG](GETTING_STARTED.md)
-- [Playable example: controls, rules and AI](../game/README.md)
-- [Shared component API](API.md)
+- [Build with OpenTCG](guide/index.md)
+- [Shared component API](guide/api.md)
 - [Match architecture](ARCHITECTURE.md)
 - [Multiplayer status, privacy and protocol](MULTIPLAYER.md)
 - [Multiplayer roadmap](MULTIPLAYER_ROADMAP.md)

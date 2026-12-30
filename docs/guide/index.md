@@ -1,0 +1,29 @@
+# OpenTCG guide
+
+OpenTCG is a free, MIT-licensed framework for 2D trading card games in Godot 4. You get a
+playable duel, a deck builder, AI opponents and one-on-one online play. It is an editable
+project rather than a plugin: you change its files directly.
+
+![The included card duel](images/duel.webp)
+
+This guide explains how the pieces fit together and where to make each change. For exact
+behavior, it points you to the source files.
+
+## Where to go
+
+| I want to... | Read |
+| --- | --- |
+| Run the game for the first time | [Getting started](getting-started.md) |
+| Understand the structure before editing | [How it works](how-it-works.md) |
+| Add or change cards | [Cards](cards.md) |
+| Add a mechanic | [Game rules](game-rules.md) |
+| Create an opponent | [AI opponents](opponents.md) |
+| Restyle cards and the table | [Look and layout](appearance.md) |
+| Play with a friend | [Online play](online.md) |
+| Build an executable | [Test and export](testing-and-export.md) |
+| Fix a problem | [FAQ and troubleshooting](faq.md) |
+
+## What is not included
+
+There is no campaign, player accounts, cloud card collection or generic card-effect system.
+A new mechanic is GDScript you write in the [rule engine](game-rules.md).

@@ -1,0 +1,16 @@
+# Changelog
+
+## Current work (unreleased)
+
+- One match session shared by offline and online play, with filtered player views.
+- Configurable minimax opponents.
+- Deck builder with independent decks for both players.
+- Online lobby and host/client matches through GD-Sync 1.0.2.
+- Linux and Windows export presets and source packaging.
+
+## History
+
+OpenTCG builds on [Card Framework](https://github.com/chun92/card-framework) 1.4.0. Its
+release history is in the
+[full changelog](https://github.com/blkdmr/OpenTCG/blob/main/docs/CHANGELOG.md), and later
+changes are in the [commit history](https://github.com/blkdmr/OpenTCG/commits/main/).

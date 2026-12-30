@@ -6,7 +6,7 @@ AI opponents, friendly one-on-one multiplayer, customizable game rules, and reus
 
 <img src="assets/logo.png" alt="OpenTCG pixel art logo" width="128">
 
-**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/documentation.html)
+**[Download on itch.io](https://blkdmr.itch.io/opentcg)** | [Website](https://blkdmr.github.io/OpenTCG/) | [Documentation and tutorials](https://blkdmr.github.io/OpenTCG/guide/)
 
 ![The included turn-based card duel](docs/screenshots/duel.png)
 
@@ -88,7 +88,7 @@ res://
 | Opponent decisions | `game/ai/` |
 | Shared interactions and layout | `core/` |
 
-Start with [the customization walkthrough](docs/GETTING_STARTED.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
+Start with [the customization walkthrough](docs/guide/getting-started.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
 
 The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Campaign progression and a generic card-effect system are not included.
 

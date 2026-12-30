@@ -10,7 +10,32 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	_run.call_deferred()
 
+## A card that cannot load is skipped instead of stalling the catalog scan.
+func _check_broken_cards_are_skipped() -> void:
+	var path := "user://test-cards-%d" % OS.get_process_id()
+	DirAccess.make_dir_absolute(path)
+	var files := {
+		"broken_image": '{"name": "broken_image", "front_image": "missing.svg"}',
+		"broken_json": "{",
+		"valid": '{"name": "valid", "front_image": "../src/soldier.svg"}',
+	}
+	for card_name in files:
+		FileAccess.open(path.path_join(card_name + ".json"), FileAccess.WRITE).store_string(files[card_name])
+	var factory := JsonCardFactory.new()
+	factory.card_info_dir = path
+	factory.card_asset_dir = "res://assets/cards"
+	# The load errors are expected, so keep them out of the error log check.
+	Engine.print_error_messages = false
+	factory.preload_card_data()
+	Engine.print_error_messages = true
+	check(factory.preloaded_cards.keys() == ["valid"], "broken cards are skipped and valid cards still load")
+	factory.free()
+	for card_name in files:
+		DirAccess.remove_absolute(path.path_join(card_name + ".json"))
+	DirAccess.remove_absolute(path)
+
 func _run() -> void:
+	_check_broken_cards_are_skipped()
 	var main = load("res://game/board/main.tscn").instantiate()
 	main.deck_library.save_path = "user://test-decks-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)

@@ -123,6 +123,7 @@ func preload_card_data() -> void:
 		var card_info = _load_card_info(card_name)
 		if card_info == null:
 			push_error("Failed to load card info for %s" % card_name)
+			file_name = dir.get_next()
 			continue
 
 		# Load corresponding texture asset
@@ -130,6 +131,7 @@ func preload_card_data() -> void:
 		var front_image_texture = _load_image(front_image_path)
 		if front_image_texture == null:
 			push_error("Failed to load card image: %s" % front_image_path)
+			file_name = dir.get_next()
 			continue
 
 		# Cache both JSON data and texture for fast access

@@ -40,9 +40,9 @@ The AI needs no change, because it simulates moves with these same rules.
 | Adds a new zone or player value | `match_state.gd`, `match_rules.gd`, the protocol and the board |
 | Changes what a good move looks like | The evaluation in `modules/enemy_ai/enemy_ai.gd` |
 
-!!! note
-    The board only sees the fields listed in `build_view()`. If a new JSON field never
-    shows up on screen, that list is the first place to look.
+> [!NOTE]
+> The board only sees the fields listed in `build_view()`. If a new JSON field never
+> shows up on screen, that list is the first place to look.
 
 If you play online, also raise `version` in `modules/rules/module.cfg`: the lobby compares it, so
 that players with different rules cannot start a match.

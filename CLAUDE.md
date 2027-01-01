@@ -112,10 +112,10 @@ When asked for a new AI, rule set, online service, deck system or optional featu
 
 ## Release
 
-Procedure in `scripts/README.md`. Run the regressions, package, then import the extracted archive in a fresh directory and run the main scene. The archive includes the user guide (`docs/guide/`, `zensical.toml`) and excludes the rest of `docs/`, `scripts/`, `tests/`, `addons/` and `modules/profile/`, and uses `RELEASE.md` as its `README.md`. Keep the root and `core/LICENSE` notices and the artwork and font credits. Packaging does not publish anything.
+Procedure in `scripts/README.md`. Run the regressions, package, then import the extracted archive in a fresh directory and run the main scene. The archive includes the user guide (`docs/guide/`) and excludes the rest of `docs/`, `scripts/`, `tests/`, `addons/` and `modules/profile/`, and uses `RELEASE.md` as its `README.md`. Keep the root and `core/LICENSE` notices and the artwork and font credits. Packaging does not publish anything.
 
 `site/` is the static website, deployed to GitHub Pages on every push to `main`.
 
 ## More documentation
 
-The user guide is `docs/guide/` (Markdown, built locally by readers into `docs/site/` with Zensical and `zensical.toml`, never published; `uvx --from zensical==0.1.8 zensical build --strict`). Update it when behavior changes. Contributor notes: `docs/ARCHITECTURE.md`, `docs/TESTING.md` and `docs/MULTIPLAYER.md`.
+The user guide is `docs/guide/` (plain Markdown, read on GitHub or in an editor, with no site generator; list new pages in `docs/guide/index.md`). Update it when behavior changes. Contributor notes: `docs/ARCHITECTURE.md`, `docs/TESTING.md` and `docs/MULTIPLAYER.md`.

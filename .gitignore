@@ -20,4 +20,3 @@ site/assets/cpu-avatar.svg
 
 # Local Lighthouse CI reports
 .lighthouseci/
-docs/site/

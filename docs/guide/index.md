@@ -15,14 +15,18 @@ behavior, it points you to the source files.
 | --- | --- |
 | Run the game for the first time | [Getting started](getting-started.md) |
 | Understand the structure before editing | [How it works](how-it-works.md) |
+| Learn how the included duel is played | [Rules of the duel](duel-rules.md) |
 | Add or change cards | [Cards](cards.md) |
 | Add a mechanic | [Game rules](game-rules.md) |
+| Build and manage decks | [Decks](decks.md) |
 | Create an opponent | [AI opponents](opponents.md) |
 | Install another AI, rule set or other part | [Modules](modules.md) |
 | Restyle cards and the table | [Look and layout](appearance.md) |
 | Play with a friend | [Online play](online.md) |
 | Build an executable | [Test and export](testing-and-export.md) |
+| Look up a class or method | [Core API](api.md) |
 | Fix a problem | [FAQ and troubleshooting](faq.md) |
+| See what changed | [Changelog](changelog.md) |
 
 ## What is not included
 

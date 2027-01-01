@@ -37,9 +37,10 @@ Press **F5**. Scout is now in the deck builder catalog.
 
 ![Card inspector](images/card-details.webp)
 
-!!! warning "Text is not behavior"
-    `effect_text` only describes the card. A new field or effect does nothing until the
-    [rule engine](game-rules.md) handles it.
+> [!WARNING]
+> **Text is not behavior.**
+> `effect_text` only describes the card. A new field or effect does nothing until the
+> [rule engine](game-rules.md) handles it.
 
 ## Where new cards appear
 

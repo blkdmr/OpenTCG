@@ -3,10 +3,10 @@
 One-on-one friendly matches with a room code, using the
 [GD-Sync](https://www.gd-sync.com/) service. You need your own GD-Sync project keys.
 
-!!! warning "Status"
-    Tested with a simulated connection and GD-Sync's local transport. The cloud relay and
-    matches across different networks have not been validated yet. Test them before you
-    publish a game.
+> [!WARNING]
+> Tested with a simulated connection and GD-Sync's local transport. The cloud relay and
+> matches across different networks have not been validated yet. Test them before you
+> publish a game.
 
 ## Setup
 
@@ -26,9 +26,9 @@ One-on-one friendly matches with a room code, using the
     You can use the `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` environment variables
     instead.
 
-!!! danger "Keys"
-    Do not commit your keys or paste them into logs. Note that native builds include
-    `keys.cfg` when it exists at export time.
+> [!CAUTION]
+> Do not commit your keys or paste them into logs. Note that native builds include
+> `keys.cfg` when it exists at export time.
 
 ## Play
 

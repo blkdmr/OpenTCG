@@ -20,21 +20,8 @@ Hover face-up cards to inspect their stats and effects. Click either graveyard t
 
 ## Read the guide
 
-The user guide is in `docs/guide/`. You can read the Markdown files directly, or turn them
-into a searchable website on your computer. With [uv](https://docs.astral.sh/uv/):
-
-```sh
-uvx --from zensical==0.1.8 zensical serve
-```
-
-Without uv, in a Python virtual environment:
-
-```sh
-pip install -r docs/requirements.txt
-zensical serve
-```
-
-Then open <http://localhost:8000/>.
+The user guide is a set of Markdown files in `docs/guide/`. Start from the
+[index](docs/guide/index.md).
 
 ## Customize the game
 

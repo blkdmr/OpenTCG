@@ -30,9 +30,9 @@ For example, to install an improved AI:
 
 Your opponents in `data/enemies/` are not part of the module and stay as they are.
 
-!!! warning
-    Modules are code that runs with the game. Install only those you trust, and keep a copy
-    of a folder you have edited before you delete it.
+> [!WARNING]
+> Modules are code that runs with the game. Install only those you trust, and keep a copy
+> of a folder you have edited before you delete it.
 
 ### Keep both versions
 

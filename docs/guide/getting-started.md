@@ -34,8 +34,8 @@ Every Soldier in the match now hits harder. No code and no rebuild of the card s
 
 Most changes start in `data/`, then move to `game/`. You rarely need to touch `core/`.
 
-!!! tip
-    Move or rename resources inside the Godot editor, so the `.uid` and `.import` files
-    stay with them.
+> [!TIP]
+> Move or rename resources inside the Godot editor, so the `.uid` and `.import` files
+> stay with them.
 
 Next: [How it works](how-it-works.md).

@@ -23,9 +23,9 @@ for t in enemy_ai duel duel_scene decks ui_layout match_session multiplayer; do
 done
 ```
 
-!!! warning
-    Godot can exit with success even when a script failed. Also search the output for
-    `SCRIPT ERROR`, `Parse Error` and `ERROR:`.
+> [!WARNING]
+> Godot can exit with success even when a script failed. Also search the output for
+> `SCRIPT ERROR`, `Parse Error` and `ERROR:`.
 
 If you add or rebalance cards, some tests may expect the original numbers. Update them
 together with your rules.

@@ -1,0 +1,13 @@
+{
+  "name": "viper",
+  "title": "Viper",
+  "type": "unit",
+  "cost": 2,
+  "copies": 0,
+  "attack": 1,
+  "health": 1,
+  "keywords": ["lethal"],
+  "effect_text": "Lethal: destroys any unit it deals combat damage to.",
+  "flavour_text": "Size was never the question.",
+  "front_image": "../src/soldier.svg"
+}

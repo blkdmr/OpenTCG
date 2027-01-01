@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] — OpenTCG distribution
 
 ### Added
+- Card abilities as data: 13 unit keywords, and damage, heal, buff, draw and summon effects with automatic or chosen targets, on play or on death. Invalid cards are reported and left out through the optional `RulesModule.card_errors()`. Fourteen example cards, outside the starter deck, and the opponent Normal - Warden.
+- Spells can target your own units by click or drag, and the inspector shows active keywords and the current maximum life.
 - Replaceable modules in `modules/`: rules, enemy AI, decks and online play are read from the folders named in `modules/modules.cfg` and checked against the contracts in `game/modules/`. Extra modules add menu entries and screens. `scripts/package-module.py` builds a distributable archive.
 - The lobby refuses players whose rules modules differ, and an illegal AI choice no longer stalls a match.
 - Optional [OpenTCG Profile](https://github.com/blkdmr/opentcg-profile) module, in its own repository: accounts and cloud decks on a Nakama server with server-only writes.
@@ -25,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - itch.io source packaging script, store copy, release instructions, and refreshed runtime screenshots of all three examples.
 
 ### Changed
+- Protocol version 3: visible cards include `max_health` and `keywords`, and spells no longer require `damage`.
+- The starter deck leaves out cards with `copies: 0`, which would have made saved decks unreadable.
 - Replace Easy/Normal/Hard strategy classes and AIProfile with `EnemyAI`; offline sessions accept an enemy instance and apply its configured deck to the opposing seat.
 - Present OpenTCG as an open-source Godot framework for card games, built on Card Framework 1.4.0.
 - Use OpenTCG branding across the website, Godot UI, documentation and source packages.

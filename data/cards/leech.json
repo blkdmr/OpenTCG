@@ -1,0 +1,13 @@
+{
+  "name": "leech",
+  "title": "Leech",
+  "type": "unit",
+  "cost": 3,
+  "copies": 0,
+  "attack": 2,
+  "health": 3,
+  "keywords": ["lifesteal"],
+  "effect_text": "Lifesteal: combat damage dealt by this unit also restores your life.",
+  "flavour_text": "It takes what the field has to spare.",
+  "front_image": "../src/soldier.svg"
+}

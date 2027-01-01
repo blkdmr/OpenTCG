@@ -1,8 +1,9 @@
 class_name MatchProtocol
 extends RefCounted
 
-const VERSION: int = 2
+const VERSION: int = 3
 const MAX_MESSAGE_BYTES: int = 64 * 1024
+const MAX_KEYWORDS: int = 32
 const FIRST_TOKEN: int = 0x40000000
 
 var _tokens: Dictionary = {}
@@ -41,9 +42,10 @@ func build_view(rules: RulesEngine, player_id: int, revision: int) -> Dictionary
 					_internal_ids[token] = id
 				var token: int = _tokens[id]
 				var card := {"id": token}
-				for field in ["name", "title", "type", "cost", "owner", "ready", "attack", "health", "damage", "effect_text", "flavour_text"]:
+				for field in ["name", "title", "type", "cost", "owner", "ready", "attack", "health", "max_health", "keywords", "damage", "effect_text", "flavour_text"]:
 					if state.cards[id].has(field):
-						card[field] = state.cards[id][field]
+						var value = state.cards[id][field]
+						card[field] = value.duplicate() if value is Array else value
 				result.cards[token] = card
 				visible[zone].append(token)
 		result.players.append(visible)
@@ -184,14 +186,20 @@ static func is_valid_view(view: Variant) -> bool:
 				if not card is Dictionary or not card.get("id") is int or card.id != token or not card.get("owner") is int or card.owner != player or not card.get("name") is String or not card.get("title") is String or card.get("type") not in ["unit", "resource", "spell"] or not card.get("ready") is bool:
 					return false
 				for field in card:
-					if field not in ["id", "owner", "name", "title", "type", "ready", "cost", "attack", "health", "damage", "effect_text", "flavour_text"]:
+					if field not in ["id", "owner", "name", "title", "type", "ready", "cost", "attack", "health", "max_health", "keywords", "damage", "effect_text", "flavour_text"]:
 						return false
-				for field in ["cost", "attack", "health", "damage"]:
-					var required: bool = field == "cost" or (card.type == "unit" and field in ["attack", "health"]) or (card.type == "spell" and field == "damage")
+				for field in ["cost", "attack", "health", "max_health", "damage"]:
+					var required: bool = field == "cost" or (card.type == "unit" and field in ["attack", "health"])
 					if not required and not card.has(field):
 						continue
 					if not (card.get(field) is int or card.get(field) is float) or not is_finite(float(card[field])):
 						return false
+				if card.has("keywords"):
+					if not card.keywords is Array or card.keywords.size() > MAX_KEYWORDS:
+						return false
+					for keyword in card.keywords:
+						if not keyword is String or keyword.length() > 32:
+							return false
 				for field in ["effect_text", "flavour_text"]:
 					if card.has(field) and not card[field] is String:
 						return false

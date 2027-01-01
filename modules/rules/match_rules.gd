@@ -1,5 +1,10 @@
 extends RulesEngine
 
+const CardEffects = preload("card_effects.gd")
+
+## Stops cards that keep triggering each other from freezing the match.
+const MAX_EFFECTS: int = 100
+
 var definitions: Dictionary
 var events: Array = []
 
@@ -7,6 +12,7 @@ var events: Array = []
 func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = null, player_deck: Dictionary = {}, opponent_deck: Dictionary = {}) -> void:
 	definitions = card_definitions
 	state = MatchState.new()
+	state.catalog = definitions
 	events = []
 	if config == null:
 		config = MatchConfig.new()
@@ -22,9 +28,7 @@ func start(card_definitions: Dictionary, match_seed: int, config: MatchConfig = 
 		for name in names:
 			var copies := int(deck.get(name, 0)) if not deck.is_empty() else int(definitions[name].copies)
 			for count in range(copies):
-				var card: Dictionary = definitions[name].duplicate(true)
-				card.merge({"id": next_id, "owner": player, "ready": false}, true)
-				state.cards[next_id] = card
+				_create_card(definitions[name], next_id, player)
 				data.deck.append(next_id)
 				next_id += 1
 		for i in range(data.deck.size() - 1, 0, -1):
@@ -60,13 +64,12 @@ func get_legal_actions() -> Array:
 				if card.type == "unit" and player.board.size() < state.settings.board:
 					actions.append({"type": "play", "card": id, "target": -1})
 				elif card.type == "spell":
-					for target in [-1] + enemy.board:
+					for target in _spell_targets(card, player, enemy):
 						actions.append({"type": "play", "card": id, "target": target})
 	elif state.phase == "combat":
 		for id in player.board:
-			if state.cards[id].ready:
-				var targets: Array = enemy.board if not enemy.board.is_empty() else [-1]
-				for target in targets:
+			if state.cards[id].ready and not CardEffects.has_keyword(state.cards[id], "defender"):
+				for target in _attack_targets(state.cards[id], enemy):
 					actions.append({"type": "attack", "card": id, "target": target})
 	actions.append({"type": "advance"})
 	actions.append({"type": "end"})
@@ -79,7 +82,7 @@ func apply_action(player_id: int, action: Dictionary) -> Array:
 		return []
 	events = [{"type": "action", "player": player_id, "action": action.duplicate()}]
 	var player: Dictionary = state.players[player_id]
-	var enemy: Dictionary = state.players[1 - player_id]
+	var queue: Array = []
 	match action.type:
 		"play":
 			var card: Dictionary = state.cards[action.card]
@@ -92,17 +95,14 @@ func apply_action(player_id: int, action: Dictionary) -> Array:
 					player.energy += 1
 					state.resource_played = true
 				"unit":
-					player.board.append(action.card)
-					card.ready = false
+					_enter_board(action.card)
 				"spell":
-					_damage(action.target, int(card.damage), enemy)
 					player.discard.append(action.card)
+			if card.type != "resource":
+				for effect in CardEffects.effects_of(card, "play"):
+					queue.append({"effect": effect, "card": action.card, "target": action.target})
 		"attack":
-			var attacker: Dictionary = state.cards[action.card]
-			attacker.ready = false
-			if action.target != -1:
-				attacker.health -= int(state.cards[action.target].attack)
-			_damage(action.target, int(attacker.attack), enemy)
+			_attack(action.card, action.target)
 		"advance":
 			if state.phase == "main":
 				state.phase = "combat"
@@ -111,15 +111,7 @@ func apply_action(player_id: int, action: Dictionary) -> Array:
 				_end_turn()
 		"end":
 			_end_turn()
-	for data in state.players:
-		for id in data.board.duplicate():
-			if state.cards[id].health <= 0:
-				data.board.erase(id)
-				data.discard.append(id)
-				events.append({"type": "death", "card": id})
-	for i in range(2):
-		if state.players[i].life <= 0:
-			state.winner = 1 - i
+	_resolve(queue)
 	if state.winner != -1:
 		events.append({"type": "finished", "winner": state.winner})
 	return events
@@ -137,11 +129,193 @@ func get_observation(player_id: int) -> MatchState:
 				hidden[j] = -100 - i * 100 - j - (50 if zone == "hand" else 0)
 	return view
 
+func _create_card(definition: Dictionary, id: int, player_id: int) -> void:
+	var card := definition.duplicate(true)
+	card.merge({"id": id, "owner": player_id, "ready": false}, true)
+	if card.type == "unit":
+		card.max_health = card.health
+	state.cards[id] = card
+
+func _enter_board(id: int) -> void:
+	var card: Dictionary = state.cards[id]
+	state.players[card.owner].board.append(id)
+	card.ready = CardEffects.has_keyword(card, "haste") and not CardEffects.has_keyword(card, "defender")
+
+func _spell_targets(card: Dictionary, player: Dictionary, enemy: Dictionary) -> Array:
+	var chosen := CardEffects.chosen_target(card)
+	if chosen == "":
+		return [-1]
+	if chosen == "chosen_friendly_unit":
+		return player.board
+	var targets: Array = enemy.board.filter(func(id: int) -> bool: return not CardEffects.has_keyword(state.cards[id], "stealth") and not CardEffects.has_keyword(state.cards[id], "ward"))
+	return [-1] + targets if chosen == "chosen_enemy" else targets
+
+## Units protect their player, except while hidden by stealth.
+func _attack_targets(attacker: Dictionary, enemy: Dictionary) -> Array:
+	var visible: Array = enemy.board.filter(func(id: int) -> bool: return not CardEffects.has_keyword(state.cards[id], "stealth"))
+	var taunting := visible.filter(func(id: int) -> bool: return CardEffects.has_keyword(state.cards[id], "taunt"))
+	if not taunting.is_empty():
+		return taunting
+	if visible.is_empty() or CardEffects.has_keyword(attacker, "evasive"):
+		visible.append(-1)
+	return visible
+
+func _attack(id: int, target: int) -> void:
+	var attacker: Dictionary = state.cards[id]
+	attacker.ready = CardEffects.has_keyword(attacker, "double_attack") and not attacker.get("attacked", false)
+	attacker.attacked = true
+	_remove_keyword(attacker, "stealth")
+	if target == -1:
+		_strike(attacker, -1)
+		return
+	var defender: Dictionary = state.cards[target]
+	var attacker_first := CardEffects.has_keyword(attacker, "first_strike")
+	var defender_first := CardEffects.has_keyword(defender, "first_strike")
+	if defender_first and not attacker_first:
+		_strike(defender, id)
+		if attacker.health > 0:
+			_strike(attacker, target)
+	else:
+		_strike(attacker, target)
+		if defender.health > 0 or not attacker_first or defender_first:
+			_strike(defender, id)
+
+## Deals one unit's combat damage. Reads back what _damage() really did, so that a
+## prevented or modified hit gives the keywords the right amount.
+func _strike(source: Dictionary, target: int) -> void:
+	var victim: Dictionary = state.players[1 - source.owner]
+	var before: int = victim.life if target == -1 else int(state.cards[target].health)
+	_damage(target, int(source.attack), victim)
+	var dealt: int = before - (victim.life if target == -1 else int(state.cards[target].health))
+	if dealt <= 0:
+		return
+	if CardEffects.has_keyword(source, "lifesteal"):
+		_heal(source.owner, -1, dealt)
+	if target == -1:
+		return
+	if CardEffects.has_keyword(source, "pierce") and source.owner == state.active_player:
+		victim.life -= maxi(0, dealt - before)
+	if CardEffects.has_keyword(source, "lethal"):
+		state.cards[target].health = mini(0, int(state.cards[target].health))
+
+## Resolves effects in order. Units that die add their own effects at the end of the queue.
+func _resolve(queue: Array) -> void:
+	var resolved := 0
+	queue.append_array(_bury())
+	_check_winner()
+	while not queue.is_empty() and state.winner == -1:
+		if resolved == MAX_EFFECTS:
+			# Only a real match has definitions: AI simulations must not fill the log.
+			if not definitions.is_empty():
+				push_warning("Stopped an action after %d card effects." % MAX_EFFECTS)
+			return
+		resolved += 1
+		var next: Dictionary = queue.pop_front()
+		_apply_effect(next.effect, next.card, next.target)
+		queue.append_array(_bury())
+		_check_winner()
+
+func _apply_effect(effect: Dictionary, source: int, chosen: int) -> void:
+	var player_id: int = state.cards[source].owner
+	events.append({"type": "effect", "card": source, "effect": effect.type})
+	match effect.type:
+		"draw":
+			for i in range(int(effect.amount)):
+				if state.winner == -1:
+					_draw(player_id)
+		"summon":
+			for i in range(int(effect.get("count", 1))):
+				if state.players[player_id].board.size() < state.settings.board and state.catalog.has(effect.card):
+					# Negative IDs stand for hidden cards in observations.
+					var id := 0
+					for used in state.cards:
+						id = maxi(id, used + 1)
+					_create_card(state.catalog[effect.card], id, player_id)
+					_enter_board(id)
+		_:
+			for target in _effect_targets(effect.target, player_id, source, chosen):
+				match effect.type:
+					"damage":
+						_damage(target[1], int(effect.amount), state.players[target[0]])
+					"heal":
+						_heal(target[0], target[1], int(effect.amount))
+					"buff":
+						var card: Dictionary = state.cards[target[1]]
+						card.max_health = card.get("max_health", card.health) + int(effect.get("health", 0))
+						card.health += int(effect.get("health", 0))
+						card.attack = maxi(0, int(card.attack) + int(effect.get("attack", 0)))
+
+## Returns [player, unit] pairs, where unit -1 is the player. Units that already left the
+## battlefield are not included.
+func _effect_targets(target: String, player_id: int, source: int, chosen: int) -> Array:
+	var sides: Array = []
+	match target:
+		"enemy_player":
+			return [[1 - player_id, -1]]
+		"friendly_player":
+			return [[player_id, -1]]
+		"enemy_units":
+			sides = [1 - player_id]
+		"friendly_units":
+			sides = [player_id]
+		"all_units":
+			sides = [player_id, 1 - player_id]
+		_:
+			var unit := source if target == "self" else chosen
+			if unit == -1:
+				return [[1 - player_id, -1]]
+			var side: int = state.cards[unit].owner
+			return [[side, unit]] if state.players[side].board.has(unit) else []
+	var result: Array = []
+	for side in sides:
+		for id in state.players[side].board:
+			result.append([side, id])
+	return result
+
+## Moves dead units to the graveyard and returns their effects, the active side first.
+func _bury() -> Array:
+	var queue: Array = []
+	for player_id in [state.active_player, 1 - state.active_player]:
+		var data: Dictionary = state.players[player_id]
+		for id in data.board.duplicate():
+			if state.cards[id].health <= 0:
+				data.board.erase(id)
+				data.discard.append(id)
+				events.append({"type": "death", "card": id})
+				for effect in CardEffects.effects_of(state.cards[id], "death"):
+					queue.append({"effect": effect, "card": id, "target": -1})
+	return queue
+
+## The active player wins when both reach zero life together.
+func _check_winner() -> void:
+	if state.winner != -1:
+		return
+	for player_id in [1 - state.active_player, state.active_player]:
+		if state.players[player_id].life <= 0:
+			state.winner = 1 - player_id
+			return
+
+## Target -1 is the player given as `enemy`, who may also be the one acting.
 func _damage(target: int, amount: int, enemy: Dictionary) -> void:
 	if target == -1:
 		enemy.life -= amount
+	elif amount > 0 and CardEffects.has_keyword(state.cards[target], "barrier"):
+		_remove_keyword(state.cards[target], "barrier")
 	else:
 		state.cards[target].health -= amount
+
+func _heal(player_id: int, target: int, amount: int) -> void:
+	if target == -1:
+		var data: Dictionary = state.players[player_id]
+		data.life = maxi(data.life, mini(data.life + amount, state.settings.life))
+	else:
+		var card: Dictionary = state.cards[target]
+		card.health = mini(int(card.health) + amount, int(card.get("max_health", card.health)))
+
+## Replaces the list, which copies of the card may share.
+func _remove_keyword(card: Dictionary, keyword: String) -> void:
+	if CardEffects.has_keyword(card, keyword):
+		card.keywords = card.keywords.filter(func(value: String) -> bool: return value != keyword)
 
 func _draw(player_id: int) -> void:
 	var player: Dictionary = state.players[player_id]
@@ -159,7 +333,11 @@ func _begin_turn() -> void:
 	state.resource_played = false
 	player.energy = player.max_energy
 	for id in player.board:
-		state.cards[id].ready = true
+		var card: Dictionary = state.cards[id]
+		card.ready = not CardEffects.has_keyword(card, "defender")
+		card.attacked = false
+		if CardEffects.has_keyword(card, "regeneration"):
+			card.health = card.get("max_health", card.health)
 	state.phase = "begin"
 	events.append({"type": "phase", "phase": "begin"})
 	state.phase = "draw"

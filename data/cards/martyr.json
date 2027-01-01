@@ -1,0 +1,15 @@
+{
+  "name": "martyr",
+  "title": "Martyr",
+  "type": "unit",
+  "cost": 2,
+  "copies": 0,
+  "attack": 2,
+  "health": 2,
+  "effects": [
+    {"trigger": "death", "type": "heal", "amount": 3, "target": "friendly_player"}
+  ],
+  "effect_text": "When this unit dies: restore 3 life to you.",
+  "flavour_text": "Some lights are brightest as they go out.",
+  "front_image": "../src/guardian.svg"
+}

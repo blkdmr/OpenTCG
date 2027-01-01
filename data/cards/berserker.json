@@ -1,0 +1,13 @@
+{
+  "name": "berserker",
+  "title": "Berserker",
+  "type": "unit",
+  "cost": 4,
+  "copies": 0,
+  "attack": 2,
+  "health": 4,
+  "keywords": ["double_attack"],
+  "effect_text": "Double Attack: can attack twice each turn.",
+  "flavour_text": "Once for the insult, once for the habit.",
+  "front_image": "../src/soldier.svg"
+}

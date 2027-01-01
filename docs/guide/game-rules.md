@@ -8,27 +8,33 @@ All rules live in `modules/rules/match_rules.gd`. Two functions matter most:
 Anything not in the list is rejected. The board, the AI and online play all use these two
 functions, so a rule you change there applies everywhere.
 
-## Example: units with haste
+Many abilities need no code: see [keywords](cards.md#keywords) and
+[effects](cards.md#effects). Write code when you need a mechanic they do not cover.
 
-Let's add units that can attack on the turn they enter play.
+## Example: a new keyword
 
-**1. Add the data.** In a unit's JSON file:
+Let's add `fury`: the unit gains +1 attack each time it attacks.
 
-```json
-"haste": true
-```
-
-**2. Apply the rule.** In `apply_action()`, find the `"unit"` branch and change one line:
+**1. Name it.** Add it to `KEYWORDS` in `modules/rules/card_effects.gd`, so that cards can use it:
 
 ```gdscript
-"unit":
-    player.board.append(action.card)
-    card.ready = bool(card.get("haste", false))  # was: false
+const KEYWORDS: Array[String] = ["haste", ..., "fury"]
 ```
 
-**3. Run it.** Play the unit, press **Combat** and attack with it.
+**2. Apply the rule.** In `match_rules.gd`, add two lines to `_attack()`, before the damage:
 
-The AI needs no change, because it simulates moves with these same rules.
+```gdscript
+if CardEffects.has_keyword(attacker, "fury"):
+    attacker.attack += 1
+```
+
+**3. Use it.** Write `"keywords": ["fury"]` in a unit's JSON file, then play it and attack.
+
+The card inspector shows the keyword, and the AI needs no change, because it simulates moves
+with these same rules.
+
+A new effect works the same way: list its fields in `FIELDS` and handle its type in
+`_apply_effect()`.
 
 ## When a mechanic needs more
 

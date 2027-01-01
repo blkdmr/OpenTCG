@@ -1,0 +1,13 @@
+{
+  "name": "vanguard",
+  "title": "Vanguard",
+  "type": "unit",
+  "cost": 3,
+  "copies": 0,
+  "attack": 3,
+  "health": 2,
+  "keywords": ["barrier"],
+  "effect_text": "Barrier: the first damage dealt to this unit is prevented.",
+  "flavour_text": "The first blow is always free. For the vanguard, that is.",
+  "front_image": "../src/guardian.svg"
+}

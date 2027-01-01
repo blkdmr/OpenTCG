@@ -1,0 +1,15 @@
+{
+  "name": "captain",
+  "title": "Captain",
+  "type": "unit",
+  "cost": 4,
+  "copies": 0,
+  "attack": 2,
+  "health": 2,
+  "effects": [
+    {"type": "summon", "card": "soldier", "count": 1}
+  ],
+  "effect_text": "When played: summon a Soldier.",
+  "flavour_text": "No one follows the banner. They follow whoever carries it.",
+  "front_image": "../src/guardian.svg"
+}

@@ -4,6 +4,8 @@ extends RefCounted
 var settings: Dictionary = {}
 var players: Array = []
 var cards: Dictionary = {}
+## Public card definitions, for effects that create cards. Read-only: copies share it.
+var catalog: Dictionary = {}
 var active_player: int = 0
 var phase: String = "main"
 var turn: int = 1
@@ -18,6 +20,7 @@ func copy() -> MatchState:
 	result.settings = settings.duplicate()
 	result.players = players.duplicate(true)
 	result.cards = cards.duplicate(true)
+	result.catalog = catalog
 	result.active_player = active_player
 	result.phase = phase
 	result.turn = turn

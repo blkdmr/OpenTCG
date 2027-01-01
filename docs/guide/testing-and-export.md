@@ -18,7 +18,7 @@ godot --headless --path . --editor --quit
 godot --headless --path . --script tests/test_duel.gd
 
 # all of them
-for t in enemy_ai duel duel_scene decks ui_layout match_session multiplayer; do
+for t in enemy_ai duel effects duel_scene decks ui_layout match_session multiplayer modules; do
   godot --headless --path . --script "tests/test_$t.gd"
 done
 ```

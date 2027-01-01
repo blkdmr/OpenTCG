@@ -1,0 +1,13 @@
+{
+  "name": "storm",
+  "title": "Storm",
+  "type": "spell",
+  "cost": 4,
+  "copies": 0,
+  "effects": [
+    {"type": "damage", "amount": 2, "target": "enemy_units"}
+  ],
+  "effect_text": "Deal 2 damage to every enemy unit.",
+  "flavour_text": "The sky finally remembers how to be loud.",
+  "front_image": "../src/bolt.svg"
+}

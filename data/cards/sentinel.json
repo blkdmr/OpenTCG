@@ -1,0 +1,13 @@
+{
+  "name": "sentinel",
+  "title": "Sentinel",
+  "type": "unit",
+  "cost": 3,
+  "copies": 0,
+  "attack": 1,
+  "health": 5,
+  "keywords": ["taunt"],
+  "effect_text": "Taunt: enemies must attack this unit first.",
+  "flavour_text": "Every road through the valley ends at one pair of boots.",
+  "front_image": "../src/guardian.svg"
+}

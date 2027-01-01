@@ -8,7 +8,8 @@ func load_decks(card_definitions: Dictionary, starting_hand: int) -> String:
 	minimum_cards = starting_hand + 1
 	var starter := {}
 	for card_name in definitions:
-		starter[card_name] = int(definitions[card_name].copies)
+		if int(definitions[card_name].copies) > 0:
+			starter[card_name] = int(definitions[card_name].copies)
 	decks = [{"name": "Starter deck", "cards": starter}]
 	active_deck = 0
 	if not FileAccess.file_exists(save_path):

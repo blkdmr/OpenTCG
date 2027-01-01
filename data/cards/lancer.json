@@ -1,0 +1,13 @@
+{
+  "name": "lancer",
+  "title": "Lancer",
+  "type": "unit",
+  "cost": 4,
+  "copies": 0,
+  "attack": 4,
+  "health": 2,
+  "keywords": ["first_strike", "pierce"],
+  "effect_text": "First Strike: deals combat damage before units without it. Pierce: when attacking, excess damage hits the opposing player.",
+  "flavour_text": "The argument was over before it reached the second rank.",
+  "front_image": "../src/soldier.svg"
+}

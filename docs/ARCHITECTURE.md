@@ -2,6 +2,8 @@
 
 Rules, enemy AI, decks and online play are modules. `ModuleRegistry` reads `modules/modules.cfg`, loads one entry script per slot and checks it against the contracts in `game/modules/`; the board passes the results to the session. `game/` names only contracts (`RulesEngine`, `Opponent`, `DeckStore`, `DeckEditor`, `OnlineLobby`, `MultiplayerProvider`), never a module's files, and modules never name each other. `MatchRules`, `EnemyAI`, `DeckLibrary`, `MatchLobby` and `GDSyncProvider` below are the supplied implementations. See [ADR 0005](adr/0005-modules.md).
 
+Card keywords and effects are data read by the rules module (`card_effects.gd`) and resolved through one queue in `MatchRules`. See [ADR 0006](adr/0006-card-effects.md).
+
 **Implemented:** one session, rule engine and board for offline AI and provider-based host/client matches. The lobby, protocol and online board are tested with a simulated provider and separate real GD-Sync processes.
 **Pending verification:** cloud relay, dashboard quotas and Windows/Linux cross-network play. See the [roadmap](MULTIPLAYER_ROADMAP.md).
 

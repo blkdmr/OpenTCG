@@ -20,7 +20,7 @@ func _run() -> void:
 	check(main.get_node("%MainMenu").visible and main.views.is_empty(), "menu opens before dealing")
 	check(not main.get_node("%HUD").visible, "HUD hidden in menu")
 	check(root.gui_get_focus_owner() == main.get_node("%NewGameButton"), "menu has initial keyboard focus")
-	check(main.enemies.size() == 9 and main.get_node("%Difficulty").get_item_text(main.get_node("%Difficulty").selected) == "Normal", "menu discovers enemies and initially selects Normal")
+	check(main.enemies.size() == 10 and main.get_node("%Difficulty").get_item_text(main.get_node("%Difficulty").selected) == "Normal", "menu discovers enemies and initially selects Normal")
 	check(main.get_node("%DifficultyDescription").text == main.enemies[main.get_node("%Difficulty").selected].description, "menu reads the description from the selected INI")
 	var empty_enemies := "user://empty-enemies-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(empty_enemies)
@@ -214,6 +214,9 @@ func _run() -> void:
 		main._on_surrender_pressed()
 		check(main.get_node("%ResultSummary").text.begins_with("Opponent: " + main.enemies[difficulty].display_name), "results name the selected enemy")
 		main.get_node("%MenuButton").pressed.emit()
+	for i in range(main.enemies.size()):
+		if main.enemies[i].display_name == "Normal":
+			main.get_node("%Difficulty").select(i)
 	# Direct attacks use the avatar only when no enemy creature blocks them.
 	main._on_new_game_pressed()
 	main.session._process(MatchSession.OPENING_DURATION)
@@ -451,6 +454,7 @@ func _run() -> void:
 	check(second_seat.winner == 0 and main.get_node("%ResultTitle").text == "Defeat", "second seat results use the local perspective")
 	main._show_menu()
 	check(main.session.view.is_empty() and main.views.is_empty(), "menu releases the session and anonymous cards")
+	await _check_friendly_spells(main)
 	main.match_seed = 0
 	var random_openings := {}
 	for match_index in range(6):
@@ -462,6 +466,42 @@ func _run() -> void:
 	check(random_openings.size() > 1, "default AI matches use fresh random deals")
 	print("DUEL SCENE: %d failures" % failed)
 	quit(1 if failed else 0)
+
+## Spells for your own units can be aimed by clicking or by dragging onto them.
+func _check_friendly_spells(main: Control) -> void:
+	main._on_new_game_pressed()
+	main.session._process(MatchSession.OPENING_DURATION)
+	var rules: RulesEngine = main.session._turn_manager.rules
+	var state: MatchState = rules.state
+	state.active_player = 0
+	state.players[0].energy = 10
+	var ids := {}
+	for entry in [["soldier", 0, "board"], ["guardian", 0, "board"], ["vanguard", 0, "board"], ["guardian", 1, "board"], ["blessing", 0, "hand"], ["blessing", 0, "hand"], ["bolt", 0, "hand"]]:
+		var id := state.cards.size()
+		rules._create_card(main.deck_library.definitions[entry[0]], id, entry[1])
+		state.players[entry[1]][entry[2]].append(id)
+		ids["%s%d%d" % [entry[0], entry[1], id]] = id
+	refresh(main)
+	await process_frame
+	var list: Array = ids.values()
+	main.select_card(visible_card(main, list[0]))
+	main.select_card(visible_card(main, list[1]))
+	check(main.selected == visible_card(main, list[1]).get_meta("id"), "clicking another own unit still changes the selection")
+	main.select_card(visible_card(main, list[4]))
+	check(main.get_node("%ComputerAvatar").disabled and main.get_node("%PlayButton").disabled, "a spell for own units cannot target the opponent")
+	main.select_card(visible_card(main, list[0]))
+	check(state.cards[list[0]].attack == 4 and state.players[0].discard.has(list[4]), "clicking an own unit casts the selected spell on it")
+	await create_timer(0.6).timeout
+	var board: CardContainer = main.get_node("PlayerBoard")
+	if DisplayServer.get_name() == "headless":
+		visible_card(main, list[2]).global_position = Vector2.ZERO # The headless mouse stays at the origin.
+	else:
+		await motion(visible_card(main, list[2]).get_global_rect().get_center())
+	check(main._drop_action(visible_card(main, list[6]), board) == {"type": "play", "card": visible_card(main, list[6]).get_meta("id"), "target": visible_card(main, list[2]).get_meta("id")} and not main.can_drop(visible_card(main, list[6]), board), "a harmful spell cannot be dropped on own units")
+	check(main.drop_card(visible_card(main, list[5]), board) and state.cards[list[2]].health == 4, "dropping a spell on an own unit casts it")
+	main.show_card_details(visible_card(main, list[2]))
+	check(main.get_node("%DetailStats").text.contains("Life 4 / 4") and main.get_node("%DetailStats").text.contains("Barrier"), "the inspector shows the raised maximum and active keywords")
+	main._show_menu()
 
 func motion(point: Vector2) -> void:
 	root.warp_mouse(point)

@@ -21,11 +21,13 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	for name in ["resource", "soldier", "guardian", "bolt"]:
+	for file_name in DirAccess.get_files_at("res://data/cards"):
+		var name := file_name.get_basename()
 		definitions[name] = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/%s.json" % name))
 	check(test_requests(), "remote request tests complete")
 	check(test_timeouts(), "timeout tests complete")
 	check(test_complete_match(), "complete simulated match finishes")
+	check(test_ability_matches(), "matches with keywords and effects finish")
 	check(await test_lobby_board(), "lobby and shared online board tests complete")
 	check(await test_lobby_errors(), "lobby rejection tests complete")
 	check(await test_provider_configuration(), "SDK configuration tests complete")
@@ -46,7 +48,7 @@ func network() -> Array:
 	guest.join_room("ABCDEFGH")
 	return [host, guest]
 
-func sessions(providers: Array, match_id: String, match_seed: int = 3) -> Array:
+func sessions(providers: Array, match_id: String, match_seed: int = 3, decks: Array = [{}, {}]) -> Array:
 	var host := MatchSession.new()
 	host.create_rules = MatchRules.new
 	var guest := MatchSession.new()
@@ -54,7 +56,7 @@ func sessions(providers: Array, match_id: String, match_seed: int = 3) -> Array:
 	root.add_child(host)
 	root.add_child(guest)
 	guest.start_client(providers[1], definitions, config, match_id)
-	host.start_host(providers[0], definitions, match_seed, config, [{}, {}], match_id)
+	host.start_host(providers[0], definitions, match_seed, config, decks, match_id)
 	return [host, guest]
 
 func deliver(providers: Array) -> void:
@@ -232,6 +234,42 @@ func test_complete_match() -> bool:
 			var snapshot: Dictionary = message.payload.view
 			check(snapshot.players[0].hand.is_empty() and not snapshot.players[0].has("deck") and not snapshot.has("seed"), "all host snapshots preserve guest privacy")
 	cleanup(peers, providers)
+	return true
+
+## Both seats play every card, including friendly targets and summoned units.
+func test_ability_matches() -> bool:
+	var deck := {}
+	for card_name in definitions:
+		deck[card_name] = 8 if card_name == "resource" else 1
+	var friendly := [0, 0]
+	for match_seed in range(8):
+		var providers := network()
+		var peers := sessions(providers, "ability-test-%d" % match_seed, match_seed, [deck, deck])
+		var host: MatchSession = peers[0]
+		deliver(providers)
+		host._process(MatchSession.OPENING_DURATION)
+		deliver(providers)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = match_seed
+		for step in range(1000):
+			if host.view.winner != -1:
+				break
+			var player: int = host.view.active_player
+			var peer: MatchSession = peers[player]
+			var actions: Array = peer.available_actions.filter(func(action: Dictionary) -> bool: return action.type != "end")
+			var action: Dictionary = actions[rng.randi_range(0, actions.size() - 1)]
+			if action.get("target", -1) != -1 and peer.view.cards[action.target].owner == player:
+				friendly[player] += 1
+			check(peer.submit_action(action), "ability input submits")
+			deliver(providers)
+			check(peers[1].view.revision == host.view.revision and peers[1].input_enabled == (host.view.winner == -1), "the guest accepts every snapshot")
+		check(host.view.winner != -1 and peers[1].view.winner == host.view.winner, "both peers finish the ability match")
+		for data in providers[0].sent:
+			var message := MatchProtocol.decode_message(data)
+			if message.payload.has("view"):
+				check(message.payload.view.players[0].hand.is_empty() and message.payload.view.cards.keys().all(func(id: int) -> bool: return id >= MatchProtocol.FIRST_TOKEN), "ability snapshots stay private")
+		cleanup(peers, providers)
+	check(friendly[0] > 0 and friendly[1] > 0, "both seats chose friendly targets")
 	return true
 
 func test_lobby_board() -> bool:

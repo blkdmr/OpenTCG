@@ -1,0 +1,13 @@
+{
+  "name": "rampart",
+  "title": "Rampart",
+  "type": "unit",
+  "cost": 2,
+  "copies": 0,
+  "attack": 1,
+  "health": 6,
+  "keywords": ["defender", "regeneration"],
+  "effect_text": "Defender: cannot attack. Regeneration: returns to full life at the start of your turn.",
+  "flavour_text": "By morning, the cracks were gone.",
+  "front_image": "../src/guardian.svg"
+}

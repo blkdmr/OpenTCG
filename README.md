@@ -97,13 +97,13 @@ The rules, the AI, the decks and online play are separate folders in `modules/`.
 | Opponent decisions | `modules/enemy_ai/` |
 | Shared interactions and layout | `core/` |
 
-Start with [the customization walkthrough](docs/guide/getting-started.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
+Start with [the customization walkthrough](docs/guide/getting-started.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Cards can combine the supplied [keywords and effects](docs/guide/cards.md#keywords) in JSON. Other new properties do nothing on their own: update the rules, legal actions and presentation together.
 
-The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Campaign progression and a generic card-effect system are not included.
+The duel uses the pixel art in `assets/src/`; its card overlays show names, costs and current combat stats. The original playing-card collection remains available in `assets/cards/`. Campaign progression is not included.
 
 ## AI enemies
 
-Each enemy lives in `data/enemies/<enemy>/`: `deck.csv` lists `card_id,copies`, while `behavior.ini` defines its name, description, search limits and style. Duplicate a supplied folder, including `deck.csv.import`, and edit these files to add an opponent without changing code. Valid enemies appear automatically in the opening menu. Easy, Normal and Hard remain available alongside six characters with different styles.
+Each enemy lives in `data/enemies/<enemy>/`: `deck.csv` lists `card_id,copies`, while `behavior.ini` defines its name, description, search limits and style. Duplicate a supplied folder, including `deck.csv.import`, and edit these files to add an opponent without changing code. Valid enemies appear automatically in the opening menu. Easy, Normal and Hard remain available alongside seven characters with different styles.
 
 All enemies share deterministic minimax with alpha-beta pruning and iterative deepening, using the same rules as human players. Easy uses depth 2 with a budget of 128 simulations, Normal depth 4 / 1,024 simulations and Hard depth 8 / 4,096 simulations. Depth counts individual actions, including phase changes and ending a turn; the simulation budget is shared across all search iterations. The AI sees its current hand and the public board, without guessing hidden cards or future draws.
 

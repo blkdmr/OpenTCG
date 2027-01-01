@@ -1,0 +1,14 @@
+{
+  "name": "blessing",
+  "title": "Blessing",
+  "type": "spell",
+  "cost": 2,
+  "copies": 0,
+  "effects": [
+    {"type": "buff", "attack": 1, "health": 2, "target": "chosen_friendly_unit"},
+    {"type": "draw", "amount": 1}
+  ],
+  "effect_text": "Give one of your units +1 attack and +2 life. Draw a card.",
+  "flavour_text": "A kind word, carried a long way.",
+  "front_image": "../src/resource.svg"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "shade",
+  "title": "Shade",
+  "type": "unit",
+  "cost": 3,
+  "copies": 0,
+  "attack": 3,
+  "health": 1,
+  "keywords": ["stealth", "ward"],
+  "effect_text": "Stealth: cannot be attacked or chosen by enemy spells until it attacks. Ward: cannot be chosen by enemy spells.",
+  "flavour_text": "The lamp was lit. The corner stayed dark.",
+  "front_image": "../src/soldier.svg"
+}

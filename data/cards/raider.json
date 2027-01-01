@@ -1,0 +1,13 @@
+{
+  "name": "raider",
+  "title": "Raider",
+  "type": "unit",
+  "cost": 2,
+  "copies": 0,
+  "attack": 2,
+  "health": 1,
+  "keywords": ["haste"],
+  "effect_text": "Haste: can attack on the turn it enters play.",
+  "flavour_text": "Gone before the alarm finds its voice.",
+  "front_image": "../src/soldier.svg"
+}

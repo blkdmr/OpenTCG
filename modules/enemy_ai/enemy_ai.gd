@@ -160,13 +160,23 @@ func _style_gains(before: MatchState, after: MatchState, action: Dictionary, gai
 		if card.type == "unit":
 			category = "board_development"
 		elif card.type == "spell":
-			category = "direct_damage" if action.target == -1 else "spell_removal"
+			category = _spell_category(before, after, action.target)
 	if category == "":
 		return gains
 	var result := gains.duplicate()
 	var useful := maxf(0.0, _material(after, _player) - _material(before, _player))
 	result[category] = minf(10.0, float(gains.get(category, 0.0)) + useful)
 	return result
+
+# Judges a spell by its result, so that new kinds of spells need no change here.
+func _spell_category(before: MatchState, after: MatchState, target: int) -> String:
+	if target != -1:
+		return "board_development" if before.cards[target].owner == _player else "spell_removal"
+	if after.players[1 - _player].life < before.players[1 - _player].life:
+		return "direct_damage"
+	if _board_value(after, 1 - _player) < _board_value(before, 1 - _player):
+		return "spell_removal"
+	return "board_development" if _board_value(after, _player) > _board_value(before, _player) else ""
 
 func _evaluate(state: MatchState, player: int, gains: Dictionary = {}) -> float:
 	if state.winner != -1:
@@ -182,7 +192,14 @@ func _material(state: MatchState, player: int) -> float:
 		var data: Dictionary = state.players[i]
 		var value: float = data.life * 5.0 + data.hand.size()
 		value += data.max_energy * 3.0 + data.energy * 0.5
-		for id in data.board:
-			value += (state.cards[id].attack + state.cards[id].health) * 2.0
+		value += _board_value(state, i)
 		score += value if i == player else -value
 	return score
+
+# Each remaining keyword adds a little, so the AI prefers keeping or removing such units.
+func _board_value(state: MatchState, player: int) -> float:
+	var value := 0.0
+	for id in state.players[player].board:
+		var card: Dictionary = state.cards[id]
+		value += (card.attack + card.health) * 2.0 + card.get("keywords", []).size()
+	return value

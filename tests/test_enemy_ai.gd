@@ -22,9 +22,10 @@ func _initialize() -> void:
 		check(false, "Intentional runner failure")
 		quit(1)
 		return
-	for card_name in ["resource", "soldier", "guardian", "bolt"]:
+	for file_name in DirAccess.get_files_at("res://data/cards"):
+		var card_name := file_name.get_basename()
 		definitions[card_name] = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/%s.json" % card_name))
-	for test in ["test_configuration", "test_search", "test_budget", "test_hidden_information", "test_file_tuning", "test_styles", "test_style_results"]:
+	for test in ["test_configuration", "test_search", "test_budget", "test_hidden_information", "test_file_tuning", "test_styles", "test_style_results", "test_spell_categories"]:
 		if call(test) != true:
 			failed += 1
 	for folder in DirAccess.get_directories_at(fixture_root):
@@ -74,7 +75,7 @@ func add_card(rules: MatchRules, player: int, card_name: String, zone: String) -
 
 func test_configuration() -> bool:
 	var discovered := discover()
-	check(discovered.errors.is_empty() and discovered.enemies.size() == 9, "all neutral enemies and six characters load")
+	check(discovered.errors.is_empty() and discovered.enemies.size() == 10, "all neutral enemies and seven characters load")
 	var expected := {
 		"easy": [2, 128, [0, 0, 0, 0]],
 		"easy_ember": [2, 128, [10, 0, 100, 20]],
@@ -85,13 +86,15 @@ func test_configuration() -> bool:
 		"normal": [4, 1024, [0, 0, 0, 0]],
 		"normal_alder": [4, 1024, [30, 10, 0, 100]],
 		"normal_mira": [4, 1024, [0, 100, 10, 40]],
+		"normal_warden": [4, 1024, [20, 10, 20, 60]],
 	}
 	check(discovered.enemies.map(func(enemy: EnemyAI) -> String: return enemy.behavior_path.get_base_dir().get_file()) == expected.keys(), "discovery sorts characters by folder name")
 	for enemy: EnemyAI in discovered.enemies:
 		var folder := enemy.behavior_path.get_base_dir().get_file()
 		var settings: Array = expected[folder]
 		check(enemy.depth == settings[0] and enemy.node_budget == settings[1], "character uses its difficulty's search limits")
-		check(enemy.deck == {"resource": 8, "soldier": 4, "guardian": 4, "bolt": 4}, "characters share the same starter deck")
+		if folder != "normal_warden":
+			check(enemy.deck == {"resource": 8, "soldier": 4, "guardian": 4, "bolt": 4}, "characters share the same starter deck")
 		check([enemy.style.unit_combat, enemy.style.spell_removal, enemy.style.direct_damage, enemy.style.board_development] == settings[2], "character loads its distinct configured style")
 		check(enemy.validation_error(definitions, 20).contains("at least 21"), "enemy minimum deck size follows opening settings")
 	for folder in ["easy", "hard", "normal"]:
@@ -408,4 +411,27 @@ func test_style_results() -> bool:
 	for category in enemy.style:
 		enemy.style[category] = 100
 	check(enemy._evaluate(rules.state, 0, {"unit_combat": 10.0, "spell_removal": 10.0, "direct_damage": 10.0, "board_development": 10.0}) == enemy._material(rules.state, 0) + 20.0, "total style bonus is bounded")
+	return true
+
+func test_spell_categories() -> bool:
+	var enemy := write_enemy("categories", behavior_text, deck_text)
+	var cases := [["storm", -1, "spell_removal"], ["blessing", 1, "board_development"], ["bolt", -1, "direct_damage"], ["bolt", 2, "spell_removal"]]
+	for entry in cases:
+		var rules := position()
+		var spell := add_card(rules, 0, entry[0], "hand")
+		add_card(rules, 0, "soldier", "board")
+		add_card(rules, 1, "soldier", "board")
+		rules.state.players[0].energy = 10
+		var before := rules.state.copy()
+		var action := {"type": "play", "card": spell, "target": entry[1]}
+		check(not rules.apply_action(0, action).is_empty(), "%s is legal" % entry[0])
+		check(enemy._style_gains(before, rules.state, action, {}).keys() == [entry[2]], "%s counts as %s" % [entry[0], entry[2]])
+	# The AI receives only the state, which must be enough to simulate a summon.
+	var rules := position()
+	rules.state.catalog = definitions
+	var captain := add_card(rules, 0, "captain", "hand")
+	rules.state.players[0].energy = 4
+	var before := var_to_str(rules.state.cards)
+	check(enemy.choose_action(rules.get_observation(0), rules.get_legal_actions()) == {"type": "play", "card": captain, "target": -1}, "the AI plays a unit that summons another")
+	check(before == var_to_str(rules.state.cards), "simulated summons leave the match unchanged")
 	return true

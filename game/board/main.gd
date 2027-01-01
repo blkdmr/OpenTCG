@@ -58,6 +58,12 @@ func _ready() -> void:
 	var definitions := {}
 	for card_name in card_manager.card_factory.preloaded_cards:
 		definitions[card_name] = card_manager.card_factory.preloaded_cards[card_name].info
+	if _modules.has("rules"):
+		var card_errors: Dictionary = _modules.rules.card_errors(definitions)
+		for card_name in card_errors:
+			push_error("Card '%s' left out: %s" % [card_name, card_errors[card_name]])
+			definitions.erase(card_name)
+			card_manager.card_factory.preloaded_cards.erase(card_name)
 	_load_enemies(definitions)
 	_load_decks(definitions)
 	_show_menu()
@@ -386,7 +392,7 @@ func _render() -> void:
 		elif state.phase == "main":
 			%Hint.text = "Play a resource to gain energy, then summon units or cast spells. When ready, advance to combat."
 		else:
-			%Hint.text = "Select a unit without a dark overlay, then an enemy target. Click the opponent avatar to attack directly when their battlefield is empty."
+			%Hint.text = "Select a unit without a dark overlay, then an enemy target. Click the opponent avatar to attack directly when no unit protects them."
 	if inspected != -1:
 		show_card_details(views[inspected])
 	if graveyard_player != -1:
@@ -417,7 +423,9 @@ func show_card_details(card: Card) -> void:
 	%DetailStats.visible = data.type == "unit"
 	if data.type == "unit":
 		var status: String = "In graveyard" if card.get_meta("zone") == "discard" else ("Ready to attack" if data.ready else "Not ready to attack")
-		%DetailStats.text = "Attack %d   ·   Life %d / %d\n%s" % [data.attack, maxi(0, data.health), card.card_info.health, status]
+		%DetailStats.text = "Attack %d   ·   Life %d / %d\n%s" % [data.attack, maxi(0, data.health), data.get("max_health", card.card_info.health), status]
+		if not data.get("keywords", []).is_empty():
+			%DetailStats.text += "\n" + " · ".join(data.keywords.map(func(keyword: String) -> String: return keyword.capitalize()))
 	%DetailEffect.text = data.get("effect_text", "")
 	%DetailFlavour.text = data.get("flavour_text", "")
 	if changed or not %CardDetails.visible:
@@ -514,11 +522,11 @@ func select_card(card: Card) -> void:
 	var state := session.view
 	if not _can_interact() or state.active_player != session.local_player:
 		return
-	if state.cards[id].owner != session.local_player:
+	if state.cards[id].owner != session.local_player or (selected != -1 and session.available_actions.has(_selected_action(id))):
 		_submit_selected(id)
 	else:
 		selected = id
-		%Hint.text = "Selected: %s. Play it on your side or target an enemy unit or the opponent avatar." % state.cards[id].title
+		%Hint.text = "Selected: %s. Play it on your side, or target a unit or the opponent avatar." % state.cards[id].title
 		for key in views:
 			views[key].modulate = Color(0.88, 0.72, 1.0) if views[key].get_meta("id") == id else Color.WHITE
 		_update_selection_controls()
@@ -562,6 +570,12 @@ func _drop_action(card: Card, container: CardContainer) -> Dictionary:
 		for id in session.view.players[1 - session.local_player].board:
 			if views[id].get_global_rect().has_point(get_global_mouse_position()):
 				target = id
+	elif container == $PlayerBoard and data.type == "spell":
+		for id in session.view.players[session.local_player].board:
+			if views[id].get_global_rect().has_point(get_global_mouse_position()):
+				target = id
+		if target == -1:
+			return {}
 	elif not ((container == $PlayerBoard and data.type == "unit") or (container == $PlayerResources and data.type == "resource")):
 		return {}
 	return {"type": "attack" if session.view.phase == "combat" else "play", "card": data.id, "target": target}

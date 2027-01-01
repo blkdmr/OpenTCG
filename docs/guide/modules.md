@@ -111,7 +111,7 @@ their comments describe every method.
 
 | Slot | Extend | Provide |
 | --- | --- | --- |
-| `rules` | `RulesModule` | `create_rules()`, returning a `RulesEngine` |
+| `rules` | `RulesModule` | `create_rules()`, returning a `RulesEngine`, and optionally `card_errors()` |
 | `enemy_ai` | `EnemyAIModule` | `discover()`, returning `Opponent` objects |
 | `online` | `OnlineModule` | `create_provider()` and `create_lobby()` |
 | `decks` | `DecksModule` | `create_library()` and `create_editor()` |
@@ -132,6 +132,10 @@ It can change costs, effects, turns and how a match is won. It must keep two pla
 existing zones and card types, the shape of the actions and the `main` and `combat` phases,
 because the board and the online checks rely on them. Raise `version` whenever the rules
 change: the lobby refuses players whose rules module has another id or version.
+
+Your `RulesModule` can also override `card_errors()` to report cards it cannot play. The game
+leaves them out. Effects that create cards read their definitions from `state.catalog`,
+because the AI simulates with a state only.
 
 ### Extra modules and the context
 

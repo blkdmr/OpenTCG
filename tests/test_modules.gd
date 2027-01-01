@@ -35,6 +35,9 @@ class DoubleDamage extends "res://modules/rules/match_rules.gd":
 
 func create_rules() -> RulesEngine:
 	return DoubleDamage.new()
+
+func card_errors(_definitions: Dictionary) -> Dictionary:
+	return {"storm": "refused by the test"}
 """
 
 func check(condition: bool, message: String) -> void:
@@ -279,7 +282,12 @@ func _check_replaced_ai() -> void:
 func _check_replaced_rules() -> void:
 	module("double", "double", DOUBLE_RULES, "rules")
 	map({"rules": base.path_join("double")})
+	# The report about the refused card is expected, so keep it out of the error log check.
+	Engine.print_error_messages = false
 	var main := board()
+	Engine.print_error_messages = true
+	check(not main.deck_library.definitions.has("storm") and not main.card_manager.card_factory.preloaded_cards.has("storm"), "cards refused by the rules are left out")
+	check(main.enemies.size() == 9, "opponents that need a refused card are left out")
 	check(main.session.rules_id == "double 2.0", "other players see which rules are installed")
 	main._on_new_game_pressed()
 	var rules: RulesEngine = main.session._turn_manager.rules

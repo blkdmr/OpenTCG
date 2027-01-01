@@ -30,5 +30,6 @@ behavior, it points you to the source files.
 
 ## What is not included
 
-There is no campaign, cloud card collection or generic card-effect system.
-A new mechanic is GDScript you write in the [rule engine](game-rules.md).
+There is no campaign or cloud card collection. Cards combine the supplied
+[keywords and effects](cards.md#keywords); any other mechanic is GDScript you write in the
+[rule engine](game-rules.md).

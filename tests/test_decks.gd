@@ -49,9 +49,9 @@ func _run() -> void:
 	main.get_node("%ManageDecksButton").pressed.emit()
 	check(editor.visible and not main.get_node("%MainMenu").visible, "menu opens deck management")
 	check(root.gui_get_focus_owner() == editor.get_node("%CardSearch"), "catalog search receives keyboard focus")
-	check(editor.get_node("%Catalog").item_count == 4, "catalog uses all JSON definitions")
-	editor.get_node("%CardSearch").text = "GUAR"
-	editor.get_node("%CardSearch").text_changed.emit("GUAR")
+	check(editor.get_node("%Catalog").item_count == 18, "catalog uses all JSON definitions")
+	editor.get_node("%CardSearch").text = "GUARDI"
+	editor.get_node("%CardSearch").text_changed.emit("GUARDI")
 	check(editor.get_node("%Catalog").item_count == 1 and editor.get_node("%PreviewTitle").text == "Guardian", "search is case insensitive and updates preview")
 	check(editor.get_node("%PreviewStats").text.contains("Attack 2 · Life 5"), "preview shows unit statistics")
 	editor.get_node("%CardType").select(2)
@@ -59,7 +59,7 @@ func _run() -> void:
 	check(editor.get_node("%Catalog").item_count == 0 and editor.get_node("%AddCard").disabled, "combined filters handle no matches")
 	editor.get_node("%CardSearch").text = ""
 	editor.get_node("%CardSearch").text_changed.emit("")
-	check(editor.get_node("%Catalog").item_count == 1 and editor.get_node("%PreviewTitle").text == "Bolt", "type filter shows spells")
+	check(editor.get_node("%Catalog").item_count == 3 and editor.get_node("%PreviewTitle").text == "Blessing", "type filter shows spells")
 	editor.get_node("%DeckCards").select(1)
 	editor.get_node("%DeckCards").item_selected.emit(1)
 	check(editor.get_node("%PreviewTitle").text == "Guardian", "deck selection can inspect a card excluded by catalog filters")
@@ -74,7 +74,7 @@ func _run() -> void:
 	await process_frame
 	check(library.decks[0].cards.guardian == 5, "keyboard adds the previewed card even when it is filtered out")
 	editor.get_node("%RemoveCard").pressed.emit()
-	editor.get_node("%Catalog").item_selected.emit(0)
+	editor.get_node("%Catalog").item_selected.emit(1)
 	editor.get_node("%NewDeck").pressed.emit()
 	check(library.decks.size() == 2 and library.decks[1].cards.is_empty(), "new deck is an empty draft")
 	check(editor.get_node("%UseDeck").disabled, "empty draft cannot become active")
@@ -86,6 +86,7 @@ func _run() -> void:
 	check(not editor.get_node("%UseDeck").disabled, "draft becomes playable at the configured minimum")
 	editor.get_node("%UseDeck").pressed.emit()
 	check(library.active_deck == 1 and main.get_node("%ActiveDeck").text == "Deck: Spell deck", "use deck updates menu selection")
+	check(FileAccess.get_file_as_string(library.save_path).count(": 0") == 0, "cards without starter copies are not saved as zero quantities")
 	var loaded := DeckLibrary.new()
 	loaded.save_path = library.save_path
 	check(loaded.load_decks(library.definitions, main.config.starting_hand) == "", "saved decks reload")

@@ -26,7 +26,7 @@ godot --headless --path . --quit-after 120 game/board/main.tscn
 godot --headless --path . --script tests/test_duel.gd
 
 # Run all regressions
-for t in enemy_ai duel duel_scene decks ui_layout match_session multiplayer modules; do
+for t in enemy_ai duel effects duel_scene decks ui_layout match_session multiplayer modules; do
   godot --headless --path . --script "tests/test_$t.gd"
 done
 
@@ -69,7 +69,7 @@ Rules, enemy AI, decks and online play are replaceable folders in `modules/`. `M
 
 Data drives content: cards in `data/cards/*.json`, match limits in `data/match_config.tres`, and one folder per opponent in `data/enemies/` (`deck.csv` and `behavior.ini`, discovered automatically). When duplicating an enemy folder, copy `deck.csv.import` too. Player decks are handled by `modules/decks/` and saved under `user://`.
 
-Card JSON uses `name`, `title`, `type` (for example `unit` or `spell`), `cost`, `copies`, `attack` and `health` or `damage`, `effect_text`, `flavour_text` and `front_image`. See `data/cards/soldier.json`. A new property has no effect until rules, legal actions and presentation handle it.
+Card JSON uses `name`, `title`, `type` (for example `unit` or `spell`), `cost`, `copies`, `attack` and `health` or `damage`, `keywords`, `effects`, `effect_text`, `flavour_text` and `front_image`. See `data/cards/soldier.json` and, for the keywords and effects, `docs/guide/cards.md` and `modules/rules/card_effects.gd`. A new property has no effect until rules, legal actions and presentation handle it.
 
 ## Developing modules
 
@@ -104,6 +104,7 @@ When asked for a new AI, rule set, online service, deck system or optional featu
 - `core/` and `game/` never name a file in `modules/`, and a module never names another module: use the contracts. Files inside a module declare no `class_name` and refer to each other with relative paths (also in `.tscn`, without `uid`), so two versions can be installed side by side.
 - Modules must not contact a network until the player asks.
 - Only the server module writes player data; never move that authority to the client.
+- Never copy code from Card Combat Engine (AGPL-3.0 or commercial), nor names, texts or artwork from existing games. See `docs/adr/0006-card-effects.md`.
 - Keep provider dependencies inside `modules/online/`, never in `core/`, rules, AI or the board.
 - Never send clients complete match state, internal card IDs, hidden identities or deck order.
 - Keep regression coverage for offline play and both player perspectives. Changes to online play also need coverage of remote validation, privacy and interruption.

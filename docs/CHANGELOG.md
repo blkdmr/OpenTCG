@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] — OpenTCG distribution
 
 ### Added
+- Replaceable modules in `modules/`: rules, enemy AI, decks and online play are read from the folders named in `modules/modules.cfg` and checked against the contracts in `game/modules/`. Extra modules add menu entries and screens. `scripts/package-module.py` builds a distributable archive.
+- The lobby refuses players whose rules modules differ, and an illegal AI choice no longer stalls a match.
+- Optional [OpenTCG Profile](https://github.com/blkdmr/opentcg-profile) module, in its own repository: accounts and cloud decks on a Nakama server with server-only writes.
 - Folder-based enemy CSV decks and INI behavior settings, automatic menu discovery, validation and raw-data desktop export support.
 - Deterministic minimax with alpha-beta pruning, iterative deepening, shared action budgets and public-information simulation, with tactical and configuration regressions.
 - Supplied GD-Sync 1.0.2 adapter, lazy runtime activation, protected targeted protocol endpoint, configuration example and key-safe source packaging.

@@ -1,5 +1,8 @@
 extends SceneTree
 
+const MatchRules = preload("res://modules/rules/match_rules.gd")
+const EnemyAI = preload("res://modules/enemy_ai/enemy_ai.gd")
+
 var failed: int = 0
 var checks: int = 0
 var definitions: Dictionary = {}
@@ -92,14 +95,15 @@ func test_views() -> bool:
 
 func test_session() -> bool:
 	var session := MatchSession.new()
+	session.create_rules = MatchRules.new
 	root.add_child(session)
 	session.computer_delay = 0.02
 	var config := MatchConfig.new()
-	var enemy := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini")
+	var enemy := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini", MatchRules.new)
 	var rejections: Array = []
 	session.action_rejected.connect(func(reason: String) -> void: rejections.append(reason))
 	for folder in ["easy", "normal", "hard"]:
-		enemy = EnemyAI.new("res://data/enemies/%s/deck.csv" % folder, "res://data/enemies/%s/behavior.ini" % folder)
+		enemy = EnemyAI.new("res://data/enemies/%s/deck.csv" % folder, "res://data/enemies/%s/behavior.ini" % folder, MatchRules.new)
 		session.start_offline(definitions, 3, config, {}, enemy)
 		check(session.view.opening and not session.input_enabled and session.available_actions.is_empty() and session._ai_timer.is_stopped(), "opening dice block moves and AI decisions")
 		check(not session.submit_action({"type": "end"}) and session.revision == 0, "a turn cannot end during the dice scene")
@@ -161,7 +165,7 @@ func test_session() -> bool:
 	for card in session._turn_manager.rules.state.cards.values():
 		if card.owner == 1:
 			check(card.name == "resource", "custom human deck follows the local seat")
-	var configured := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini")
+	var configured := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini", MatchRules.new)
 	configured.deck = {"bolt": 7}
 	for player in range(2):
 		check(session.start_offline(definitions, 3, config, {"resource": 8}, configured, player), "valid enemy configuration starts from either seat")

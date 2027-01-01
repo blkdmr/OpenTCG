@@ -14,6 +14,7 @@ godot --headless --path . --script tests/test_decks.gd
 godot --headless --path . --script tests/test_ui_layout.gd
 godot --headless --path . --script tests/test_match_session.gd
 godot --headless --path . --script tests/test_multiplayer.gd
+godot --headless --path . --script tests/test_modules.gd
 ```
 
 Import fresh checkouts before running scripts so global types and artwork are registered. Runners print completion markers and exit nonzero on failed checks. Also reject `SCRIPT ERROR`, `Parse Error` and `ERROR:` in logs: Godot may return zero after script failures. Use process timeouts for asynchronous tests.
@@ -36,13 +37,19 @@ python3 scripts/test-gdsync.py --godot /usr/local/bin/godot --cloud
 
 Cloud relay, dashboard quota and different-network Windows/Linux tests were not performed without the owner's configured service environment. A local SDK test is not a cloud test. Sample received application-byte totals are recorded in DEPENDENCIES.md; they exclude wire overhead and relay accounting.
 
+## Modules
+
+`test_modules.gd` covers the folder map, rejected manifests, each missing part, side-by-side copies, matches with a replaced AI and replaced rules, illegal AI choices, menu entries, screen lifecycle and replacing decks. It also fails if a supplied module declares a `class_name` or names `res://modules/`.
+
+The profile module keeps its tests in its own repository, [opentcg-profile](https://github.com/blkdmr/opentcg-profile).
+
 ## Editor and manual checks
 
 Headless editor loading checks `@tool` scripts and scene initialization. Run the graphical editor to inspect previews, resizing, artwork, actual mouse dragging, inspector/graveyards and both menu modes. Check local online menus keep receiving opponent updates. Friendly host authority allows the host to inspect both hands; reconnection and host migration are not supported.
 
 ## Desktop builds
 
-`export_presets.cfg` preserves the Windows `OpenTCG` preset and adds `Linux`. Both include JSON, raw enemy CSV/INI data, the root/core license, credits and GD-Sync's license. A deliberately configured local SDK `keys.cfg` is included in native exports but never in source archives.
+`export_presets.cfg` preserves the Windows `OpenTCG` preset and adds `Linux`. Both include JSON, raw enemy CSV/INI data, module manifests and map, the root/core license, credits and GD-Sync's license. A deliberately configured local SDK `keys.cfg` is included in native exports but never in source archives.
 
 Install matching official engine/templates with `python3 scripts/setup-godot.py`; the helper verifies published SHA-256 metadata.
 
@@ -57,7 +64,7 @@ Both native builds are generated locally; the Linux executable starts successful
 
 ## Source packaging
 
-Run the regressions and SDK helper in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices and an empty configuration example, plus the user guide (`docs/guide/`, `zensical.toml`, `docs/requirements.txt`). Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that the rest of `docs/`, `scripts/`, `tests/`, `addons/`, real keys, Godot caches and generated native builds are absent. Offline play must work without the SDK; online play requires installing and configuring GD-Sync separately.
+Run the regressions and SDK helper in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices and an empty configuration example, plus the user guide (`docs/guide/`, `zensical.toml`, `docs/requirements.txt`). Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that the rest of `docs/`, `scripts/`, `tests/`, `addons/`, `modules/profile/`, real keys, Godot caches and generated native builds are absent. Offline play must work without the SDK; online play requires installing and configuring GD-Sync separately.
 
 This fresh-extraction procedure passed on Linux on 2026-12-24: editor reopening, main scene, all then-existing regression runners and all four real SDK local-transport scenarios. The local working project's native exports and Linux startup also passed. Validation logs are kept locally in `build/validation/` and are excluded from source packaging.
 

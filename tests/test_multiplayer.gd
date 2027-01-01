@@ -1,5 +1,9 @@
 extends SceneTree
 
+const MatchRules = preload("res://modules/rules/match_rules.gd")
+const DeckLibrary = preload("res://modules/decks/deck_library.gd")
+const MatchLobby = preload("res://modules/online/lobby.gd")
+
 const SimulatedProvider = preload("res://tests/simulated_provider.gd")
 
 var failed: int = 0
@@ -44,7 +48,9 @@ func network() -> Array:
 
 func sessions(providers: Array, match_id: String, match_seed: int = 3) -> Array:
 	var host := MatchSession.new()
+	host.create_rules = MatchRules.new
 	var guest := MatchSession.new()
+	guest.create_rules = MatchRules.new
 	root.add_child(host)
 	root.add_child(guest)
 	guest.start_client(providers[1], definitions, config, match_id)
@@ -141,7 +147,7 @@ func test_requests() -> bool:
 func test_provider_configuration() -> bool:
 	var runtime := root.get_node("GDSync")
 	check(runtime.get_script() == null and runtime.get_child_count() == 0, "regressions leave the SDK autoload inert")
-	var provider = load("res://game/multiplayer/providers/gdsync_provider.tscn").instantiate()
+	var provider = load("res://modules/online/gdsync_provider.tscn").instantiate()
 	root.add_child(provider)
 	var key_store = load("res://addons/GD-Sync/Scripts/KeyStore.gd")
 	if not key_store.has_keys():
@@ -230,7 +236,7 @@ func test_complete_match() -> bool:
 
 func test_lobby_board() -> bool:
 	var main = load("res://game/board/main.tscn").instantiate()
-	main.deck_library.save_path = "user://test-online-board-%d.json" % OS.get_process_id()
+	main.deck_save_path = "user://test-online-board-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)
 	main._on_new_game_pressed()
@@ -245,8 +251,10 @@ func test_lobby_board() -> bool:
 	main.open_online(guest_provider)
 	check(main.session.view.is_empty() and main.session._opponent == null, "AI to lobby releases authority and pending AI waits")
 	var host_session := MatchSession.new()
+	host_session.create_rules = MatchRules.new
 	root.add_child(host_session)
-	var host_lobby: MatchLobby = load("res://game/multiplayer/lobby.tscn").instantiate()
+	host_session.rules_id = main.session.rules_id
+	var host_lobby: MatchLobby = load("res://modules/online/lobby.tscn").instantiate()
 	root.add_child(host_lobby)
 	var library := DeckLibrary.new()
 	library.save_path = "user://test-online-host-%d.json" % OS.get_process_id()
@@ -362,39 +370,48 @@ func test_lobby_board() -> bool:
 	return true
 
 func test_lobby_errors() -> bool:
-	var providers := network()
-	var peers: Array = []
-	var lobbies: Array = []
-	for seat in range(2):
-		var peer := MatchSession.new()
-		root.add_child(peer)
-		peers.append(peer)
-		var lobby: MatchLobby = load("res://game/multiplayer/lobby.tscn").instantiate()
-		root.add_child(lobby)
-		lobbies.append(lobby)
-		var library := DeckLibrary.new()
-		library.save_path = "user://test-lobby-error-%d-%d.json" % [OS.get_process_id(), seat]
-		library.load_decks(definitions, config.starting_hand)
-		var settings := MatchConfig.new()
-		settings.starting_life += seat
-		lobby.setup(providers[seat], peer, library, settings)
-	for provider in providers:
-		provider.room_joined.emit("ABCDEFGH")
-	deliver(providers)
-	check(lobbies[0]._provider == null or lobbies[1]._provider == null, "configuration mismatch closes admission instead of starting")
-	check(not peers[0]._active and not peers[1]._active, "incompatible peers cannot initialize a match")
-	for lobby in lobbies:
-		lobby.close()
-		lobby.queue_free()
-	cleanup(peers, providers)
-	await process_frame
+	for mismatch in ["none", "config", "rules"]:
+		var providers := network()
+		var peers: Array = []
+		var lobbies: Array = []
+		for seat in range(2):
+			var peer := MatchSession.new()
+			peer.create_rules = MatchRules.new
+			root.add_child(peer)
+			peers.append(peer)
+			var lobby: MatchLobby = load("res://modules/online/lobby.tscn").instantiate()
+			root.add_child(lobby)
+			lobbies.append(lobby)
+			var library := DeckLibrary.new()
+			library.save_path = "user://test-lobby-error-%d-%d.json" % [OS.get_process_id(), seat]
+			library.load_decks(definitions, config.starting_hand)
+			var settings := MatchConfig.new()
+			if mismatch == "config":
+				settings.starting_life += seat
+			elif mismatch == "rules":
+				peer.rules_id = "rules %d" % seat
+			lobby.setup(providers[seat], peer, library, settings)
+		for provider in providers:
+			provider.room_joined.emit("ABCDEFGH")
+		deliver(providers)
+		if mismatch == "none":
+			check(lobbies[0]._compatible and lobbies[1]._compatible, "the same configuration and rules are compatible")
+		else:
+			check(lobbies[0]._provider == null or lobbies[1]._provider == null, "%s mismatch closes admission instead of starting" % mismatch)
+		check(not peers[0]._active and not peers[1]._active, "incompatible peers cannot initialize a match")
+		for lobby in lobbies:
+			lobby.close()
+			lobby.queue_free()
+		cleanup(peers, providers)
+		await process_frame
 	var provider := SimulatedProvider.new()
 	provider.local_id = 41
 	provider.collisions_remaining = 3
 	root.add_child(provider)
 	var session := MatchSession.new()
+	session.create_rules = MatchRules.new
 	root.add_child(session)
-	var failed_lobby: MatchLobby = load("res://game/multiplayer/lobby.tscn").instantiate()
+	var failed_lobby: MatchLobby = load("res://modules/online/lobby.tscn").instantiate()
 	root.add_child(failed_lobby)
 	var library := DeckLibrary.new()
 	library.save_path = "user://test-lobby-collision-%d.json" % OS.get_process_id()

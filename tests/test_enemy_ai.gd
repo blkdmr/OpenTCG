@@ -1,5 +1,9 @@
 extends SceneTree
 
+const MatchRules = preload("res://modules/rules/match_rules.gd")
+const EnemyAI = preload("res://modules/enemy_ai/enemy_ai.gd")
+const EnemyAIModuleScript = preload("res://modules/enemy_ai/enemy_ai_module.gd")
+
 var failed: int = 0
 var checks: int = 0
 var definitions: Dictionary = {}
@@ -32,6 +36,12 @@ func _initialize() -> void:
 	print("ENEMY AI: %d checks, %d failures" % [checks, failed])
 	quit(1 if failed else 0)
 
+func discover(directory: String = "res://data/enemies") -> Dictionary:
+	var module := EnemyAIModuleScript.new()
+	var result := module.discover(definitions, 5, directory, MatchRules.new)
+	module.free()
+	return result
+
 func write_enemy(folder: String, ini: String, csv: String) -> EnemyAI:
 	var path := fixture_root.path_join(folder)
 	DirAccess.make_dir_recursive_absolute(path)
@@ -41,7 +51,7 @@ func write_enemy(folder: String, ini: String, csv: String) -> EnemyAI:
 	file = FileAccess.open(path.path_join("deck.csv"), FileAccess.WRITE)
 	file.store_string(csv)
 	file.close()
-	return EnemyAI.new(path.path_join("deck.csv"), path.path_join("behavior.ini"))
+	return EnemyAI.new(path.path_join("deck.csv"), path.path_join("behavior.ini"), MatchRules.new)
 
 func position() -> MatchRules:
 	var rules := MatchRules.new()
@@ -63,7 +73,7 @@ func add_card(rules: MatchRules, player: int, card_name: String, zone: String) -
 	return id
 
 func test_configuration() -> bool:
-	var discovered := EnemyAI.discover(definitions, 5)
+	var discovered := discover()
 	check(discovered.errors.is_empty() and discovered.enemies.size() == 9, "all neutral enemies and six characters load")
 	var expected := {
 		"easy": [2, 128, [0, 0, 0, 0]],
@@ -87,7 +97,7 @@ func test_configuration() -> bool:
 	for folder in ["easy", "hard", "normal"]:
 		write_enemy(folder, FileAccess.get_file_as_string("res://data/enemies/%s/behavior.ini" % folder), deck_text)
 	write_enemy("fourth", behavior_text.replace('name="Normal"', 'name="Fourth"'), deck_text)
-	discovered = EnemyAI.discover(definitions, 5, fixture_root)
+	discovered = discover(fixture_root)
 	check(discovered.enemies.size() == 4 and discovered.enemies[1].display_name == "Fourth", "a fourth folder is discovered without code changes")
 	for row in [
 		["", "header"], ["name,copies\nresource,8\n", "header"],
@@ -119,13 +129,13 @@ func test_configuration() -> bool:
 		var enemy := write_enemy("invalid", config.encode_to_text(), deck_text)
 		var error := enemy.validation_error(definitions, 5)
 		check(error.begins_with(enemy.behavior_path) and error.contains(entry[1]), "invalid INI reports its file and field: " + entry[1])
-	var missing := EnemyAI.new(fixture_root + "/missing.csv", "res://data/enemies/normal/behavior.ini")
+	var missing := EnemyAI.new(fixture_root + "/missing.csv", "res://data/enemies/normal/behavior.ini", MatchRules.new)
 	check(missing.validation_error(definitions, 5).contains("missing.csv: could not read"), "unreadable CSV is rejected")
-	missing = EnemyAI.new("res://data/enemies/normal/deck.csv", fixture_root + "/missing.ini")
+	missing = EnemyAI.new("res://data/enemies/normal/deck.csv", fixture_root + "/missing.ini", MatchRules.new)
 	check(missing.validation_error(definitions, 5).contains("missing.ini: could not read"), "unreadable INI is rejected")
-	discovered = EnemyAI.discover(definitions, 5, fixture_root)
+	discovered = discover(fixture_root)
 	check(discovered.enemies.size() == 4 and discovered.errors.size() == 1 and discovered.errors[0].contains("behavior.ini"), "invalid enemy is excluded with a file-specific error")
-	check(EnemyAI.discover(definitions, 5, fixture_root + "/missing").errors.size() == 1, "unreadable discovery directory is reported")
+	check(discover(fixture_root + "/missing").errors.size() == 1, "unreadable discovery directory is reported")
 	return true
 
 func test_search() -> bool:

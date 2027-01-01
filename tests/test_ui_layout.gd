@@ -14,7 +14,7 @@ func _run() -> void:
 	root.mode = Window.MODE_WINDOWED
 	var main = load("res://game/board/main.tscn").instantiate()
 	main.match_seed = 3
-	main.deck_library.save_path = "user://test-ui-layout-%d.json" % OS.get_process_id()
+	main.deck_save_path = "user://test-ui-layout-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)
 	if DisplayServer.get_name() != "headless":

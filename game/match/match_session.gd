@@ -11,6 +11,11 @@ enum Role { OFFLINE_AI, ONLINE_HOST, ONLINE_CLIENT }
 const RESPONSE_TIMEOUT: float = 15.0
 const OPENING_DURATION: float = 2.5
 
+## Returns a new RulesEngine; required before starting a match as an authority.
+var create_rules: Callable
+## Identifies the rules to other players, who must have the same ones.
+var rules_id: String = ""
+
 var role: Role = Role.OFFLINE_AI
 
 var local_player: int = 0
@@ -25,7 +30,7 @@ var available_actions: Array:
 		return view.actions if input_enabled else []
 
 var _turn_manager: TurnManager
-var _opponent: EnemyAI
+var _opponent: Opponent
 var _projection: MatchProtocol
 var _ai_timer: Timer
 var _active: bool = false
@@ -46,7 +51,7 @@ var _resync_sent: bool = false
 var _opening_elapsed: float = 0.0
 
 ## Starts a local match without constructing or initializing a network provider.
-func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: EnemyAI, player_id: int = 0) -> bool:
+func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: Opponent, player_id: int = 0) -> bool:
 	close()
 	var error := enemy.validation_error(definitions, config.starting_hand)
 	if error != "":
@@ -57,7 +62,7 @@ func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig
 	local_player = player_id
 	revision = 0
 	_projection = MatchProtocol.new()
-	_turn_manager = TurnManager.new()
+	_turn_manager = TurnManager.new(create_rules.call())
 	add_child(_turn_manager)
 	_turn_manager.action_resolved.connect(_on_action_resolved)
 	_turn_manager.rules.start(definitions, match_seed, config, deck if local_player == 0 else enemy.deck, deck if local_player == 1 else enemy.deck)
@@ -77,7 +82,7 @@ func start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig
 ## Starts the authoritative online match after the lobby validates both decks.
 func start_host(provider: MultiplayerProvider, definitions: Dictionary, match_seed: int, config: MatchConfig, decks: Array, match_id: String) -> void:
 	_start_online(provider, Role.ONLINE_HOST, definitions, config, match_id)
-	_turn_manager = TurnManager.new()
+	_turn_manager = TurnManager.new(create_rules.call())
 	add_child(_turn_manager)
 	_turn_manager.action_resolved.connect(_on_action_resolved)
 	_turn_manager.rules.start(definitions, match_seed, config, decks[0], decks[1])
@@ -223,7 +228,13 @@ func _on_ai_timeout() -> void:
 		return
 	var rules := _turn_manager.rules
 	var player_id := 1 - local_player
-	_apply_action(player_id, _opponent.choose_action(rules.get_observation(player_id), rules.get_legal_actions()))
+	var legal := rules.get_legal_actions()
+	var action := _opponent.choose_action(rules.get_observation(player_id), legal)
+	if not legal.has(action):
+		# Never let a faulty AI module freeze the match.
+		push_warning("%s chose an illegal action: %s" % [_opponent.display_name, action])
+		action = {"type": "end"} if legal.has({"type": "end"}) else legal.back()
+	_apply_action(player_id, action)
 
 func _request(type: String, payload: Dictionary) -> bool:
 	_next_request += 1

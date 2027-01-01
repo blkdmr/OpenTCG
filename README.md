@@ -88,7 +88,11 @@ res://
 
 `core/` contains the Card Framework components used by OpenTCG: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. The shared components need no addon installation; online play has separate SDK requirements below.
 
-`game/` contains the example game that you are expected to change. Its rules and state have no scene references. `TurnManager` accepts actions from both the UI and the AI, and the board displays the resulting state. The core components have no dependency on `game/`, `data/` or the supplied artwork.
+`game/` contains the example game that you are expected to change. It also defines the contracts of the parts in `modules/`. Rules and state have no scene references. `TurnManager` accepts actions from both the UI and the AI, and the board displays the resulting state. The core components have no dependency on `game/`, `modules/`, `data/` or the supplied artwork.
+
+## Modules
+
+The rules, the AI, the decks and online play are separate folders in `modules/`. To install another version of one, replace the contents of its folder, or keep both and change one line in `modules/modules.cfg`. See [the module guide](docs/guide/modules.md). An optional module, [OpenTCG Profile](https://github.com/blkdmr/opentcg-profile), adds accounts and cloud decks on a Nakama server.
 
 ## Make it your own
 
@@ -100,10 +104,10 @@ res://
 | Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
 | Table layout and controls | `game/board/main.tscn` and `main.gd` alongside it |
 | Menu and HUD colors, panels and buttons | `game/ui/duel_theme.tres` |
-| Deck catalog, editor and saved decks | `game/decks/` |
-| Rules, legal actions and resolution | `game/match/match_rules.gd` |
+| Deck catalog, editor and saved decks | `modules/decks/` |
+| Rules, legal actions and resolution | `modules/rules/match_rules.gd` |
 | Game state and turn flow | `game/match/match_state.gd` and `turn_manager.gd` |
-| Opponent decisions | `game/ai/` |
+| Opponent decisions | `modules/enemy_ai/` |
 | Shared interactions and layout | `core/` |
 
 Start with [the customization walkthrough](docs/guide/getting-started.md). For another kind of card game, keep the card interactions you need and replace the example's match rules, state, AI and board. Adding JSON properties alone does not implement new effects: update the rules, legal actions and presentation together.
@@ -126,7 +130,7 @@ The multiplayer implementation is included, but cloud play requires your own GD-
 
 1. Create or sign in to a [GD-Sync account](https://www.gd-sync.com/) and generate a public/private client key pair in **API Keys**, as described in the [official configuration guide](https://www.gd-sync.com/docs/getting-started). Use the same GD-Sync project and key pair for both participants.
 2. The integration expects GD-Sync 1.0.2 in `addons/GD-Sync/`. This directory is currently ignored by Git, so a fresh clone does not include the vendor SDK. Use the owner-supplied SDK or a release that explicitly includes it. Keep its Godot editor plugin **disabled**: OpenTCG initializes it only when connecting online.
-3. Copy [game/multiplayer/gdsync_keys.example.cfg](game/multiplayer/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and replace the empty values with your project's client keys:
+3. Copy [modules/online/gdsync_keys.example.cfg](modules/online/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and replace the empty values with your project's client keys:
 
    ```ini
    [keys]

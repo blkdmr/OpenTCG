@@ -1,6 +1,6 @@
 # Game rules
 
-All rules live in `game/match/match_rules.gd`. Two functions matter most:
+All rules live in `modules/rules/match_rules.gd`. Two functions matter most:
 
 - `get_legal_actions()` lists what the active player may do **now**.
 - `apply_action()` carries out one of those actions.
@@ -38,11 +38,14 @@ The AI needs no change, because it simulates moves with these same rules.
 | Adds a field the board must show | The field list in `build_view()` (`match_protocol.gd`) and `_render()` in `main.gd` |
 | Adds a new card type or action type | `match_protocol.gd` validation, used by online play |
 | Adds a new zone or player value | `match_state.gd`, `match_rules.gd`, the protocol and the board |
-| Changes what a good move looks like | The evaluation in `game/ai/enemy_ai.gd` |
+| Changes what a good move looks like | The evaluation in `modules/enemy_ai/enemy_ai.gd` |
 
 !!! note
     The board only sees the fields listed in `build_view()`. If a new JSON field never
     shows up on screen, that list is the first place to look.
+
+If you play online, also raise `version` in `modules/rules/module.cfg`: the lobby compares it, so
+that players with different rules cannot start a match.
 
 After changing rules, [run the tests](testing-and-export.md). `tests/test_duel.gd` shows
 how to set up a situation and check the outcome without opening the game.

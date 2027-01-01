@@ -40,10 +40,14 @@ An action is a small dictionary:
 | Board | `game/board/main.gd` | Menus, input, drawing the view |
 | Session | `game/match/match_session.gd` | Connects board, rules, AI and network |
 | Turn manager | `game/match/turn_manager.gd` | Single entry point for every action |
-| Rules | `game/match/match_rules.gd` | Legal actions and their effects |
+| Rules | `modules/rules/match_rules.gd` | Legal actions and their effects |
 | State | `game/match/match_state.gd` | Plain data, no scene nodes |
 | Protocol | `game/match/match_protocol.gd` | Builds filtered views and network messages |
-| AI | `game/ai/enemy_ai.gd` | Chooses from the legal actions |
+| AI | `modules/enemy_ai/enemy_ai.gd` | Chooses from the legal actions |
+| Module loader | `game/modules/module_registry.gd` | Finds the folder of each replaceable part |
+
+Rules, AI, decks and online play are [modules](modules.md): you can swap each folder for
+another version.
 
 ## Three habits to keep
 
@@ -53,5 +57,5 @@ An action is a small dictionary:
 - **`core/` knows nothing about your game.** Put game-specific behavior in `game/`, usually
   by subclassing `Card`, `CardContainer` or `CardFactory`.
 
-To build a different kind of card game, keep `core/` and replace the rules, state, AI and
-board in `game/`.
+To build a different kind of card game, keep `core/` and replace the state, protocol and
+board in `game/` together with the rules and AI modules.

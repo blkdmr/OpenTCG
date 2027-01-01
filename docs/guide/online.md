@@ -15,7 +15,7 @@ One-on-one friendly matches with a room code, using the
 2. Install GD-Sync **1.0.2** in `addons/GD-Sync/`. It is not part of the repository or the
    source download. Keep its editor plugin **disabled**: the game starts it only when you
    go online.
-3. Copy `game/multiplayer/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill it:
+3. Copy `modules/online/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill it:
 
     ```ini
     [keys]
@@ -36,7 +36,7 @@ One-on-one friendly matches with a room code, using the
 2. The other joins with that code.
 3. Both pick a deck and press **Ready**. The creator starts the match.
 
-Both players need the same game version, cards and match settings.
+Both players need the same game version, rules module, cards and match settings.
 
 ## How it behaves
 
@@ -45,6 +45,8 @@ Both players need the same game version, cards and match settings.
 - A dishonest host could inspect both hands, so this is meant for play between friends.
 - A lost connection ends the match. There is no reconnection or host migration.
 
-To use another network service, implement `MultiplayerProvider`
-(`game/multiplayer/multiplayer_provider.gd`). Protocol details are in
+Online play is a [module](modules.md): without `modules/online/` the game is offline only. To
+use another network service, return your own `MultiplayerProvider`
+(`game/modules/multiplayer_provider.gd`) from `create_provider()` in
+`modules/online/online_module.gd`. Protocol details are in
 [MULTIPLAYER.md](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md).

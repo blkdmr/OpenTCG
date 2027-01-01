@@ -1022,7 +1022,7 @@ For a working implementation, see the editable game in `game/` and its [rules an
 
 | API | Contract |
 | --- | --- |
-| `start_offline(definitions, match_seed, config, deck, enemy: EnemyAI, player_id = 0) -> bool` | Close the previous session, validate the enemy against the catalog and opening hand size, create authoritative rules, publish the local view and schedule AI. The human deck follows `player_id`; `enemy.deck` goes to the other seat. Returns false and emits `action_rejected` for invalid configuration, leaving the session inactive. |
+| `start_offline(definitions, match_seed, config, deck, enemy: Opponent, player_id = 0) -> bool` | Close the previous session, validate the enemy against the catalog and opening hand size, create authoritative rules with `session.create_rules`, which must be set first, publish the local view and schedule AI. The human deck follows `player_id`; `enemy.deck` goes to the other seat. Returns false and emits `action_rejected` for invalid configuration, leaving the session inactive. |
 | `start_host(provider, definitions, match_seed, config, decks, match_id)` | Initialize authoritative host rules with both lobby-validated decks and require the initial acknowledgement. |
 | `start_client(provider, definitions, config, match_id)` | Bind the expected host and match without creating rules or AI. |
 | `role: Role` | `OFFLINE_AI`, `ONLINE_HOST` or `ONLINE_CLIENT`. |
@@ -1038,24 +1038,24 @@ Player dictionaries expose `life`, `energy`, `max_energy`, `deck_count`, `hand_c
 
 `MatchProtocol.build_view(rules, player_id, revision)` constructs a perspective. Keep one instance per observer per match to preserve its token mapping. `internal_action(action)` is authority-only and requires prior validation against the current view's actions. `encode_view()` and `decode_view()` round-trip structurally validated plain snapshots with a 64 KiB limit; empty bytes/dictionaries indicate rejection. Object deserialization is disabled. The message codec adds bounded version/type/match/request/revision/payload envelopes. Sessions check provider-supplied identity and membership, deduplicate requests, reject stale revisions and resynchronize after 15 seconds, interrupting after another 15 seconds. Separate SDK processes verify local transport; cloud relay delivery remains unverified.
 
-`MatchRules.start(definitions, match_seed, config = null, player_deck = {}, opponent_deck = {})` accepts independently validated deck dictionaries for logical seats `0` and `1`. Each empty dictionary retains the JSON starter deck. Existing four-argument callers remain compatible.
+`MatchRules.start(definitions, match_seed, config = null, player_deck = {}, opponent_deck = {})` accepts independently validated deck dictionaries for logical seats `0` and `1`. Each empty dictionary retains the JSON starter deck. The supplied class lives in the rules [module](modules.md) and implements `RulesEngine`; get it from `RulesModule.create_rules()`.
 
 Rules roll a six-sided die for each logical seat, reroll ties and begin with the higher result. `opening_rolls` contains the final two values in seat order. Sessions set `opening` while revealing those values and block actions and AI until the reveal completes; online, the host waits for initial acknowledgement before timing the reveal. Protocol version 2 includes these public fields without exposing the match seed or hidden cards.
 
-`MultiplayerProvider` defines `connect_service()`, `create_room(code)`, `join_room(code)`, `close_admission()`, `send_message(recipient_id, data)` and `close()`, with connection, room, membership, verified-sender message and interruption signals. A production adapter must implement the contract; the base class is not a usable transport. `MatchLobby` shares `DeckLibrary`, validates compatibility and readiness, then hands the provider to the existing session. The board's `online_provider_scene` is configured to `game/multiplayer/providers/gdsync_provider.tscn`. The adapter loads SDK 1.0.2 only on connection and restores an inert `GDSync` autoload on shutdown. Configure client keys through the supplied example or runtime environment; never put service dependencies into rules or `core/`. `open_online(provider)` supports explicit integration and tests.
+`MultiplayerProvider` defines `connect_service()`, `create_room(code)`, `join_room(code)`, `close_admission()`, `send_message(recipient_id, data)` and `close()`, with connection, room, membership, verified-sender message and interruption signals. A production adapter must implement the contract; the base class is not a usable transport. `MatchLobby` shares `DeckLibrary`, validates compatibility and readiness, then hands the provider to the existing session. The online module creates the provider from `modules/online/gdsync_provider.tscn` and the lobby. The adapter loads SDK 1.0.2 only on connection and restores an inert `GDSync` autoload on shutdown. Configure client keys through the supplied example or runtime environment; never put service dependencies into rules or `core/`. `open_online(provider)` supports explicit integration and tests.
 
 See [architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md), [verification](https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md) and [online implementation status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md).
 
 ## Configurable enemies
 
-`EnemyAI` in `game/ai/enemy_ai.gd` is the single offline opponent implementation.
+`EnemyAI` in `modules/enemy_ai/enemy_ai.gd` is the supplied implementation of `Opponent`. Inside the [module](modules.md) and in tests it is a preloaded script, not a global class.
 
 | API | Contract |
 | --- | --- |
-| `EnemyAI.new(deck_csv_path: String, behavior_ini_path: String)` | Read an enemy's CSV deck and INI presentation, search limits and style intensities. |
+| `EnemyAI.new(deck_csv_path: String, behavior_ini_path: String, create_rules: Callable)` | Read an enemy's CSV deck and INI presentation, search limits and style intensities. |
 | `validation_error(definitions: Dictionary, starting_hand: int) -> String` | Return an empty string when valid, otherwise a file-specific configuration error. Requires known, unique definition IDs, positive integer quantities and at least `starting_hand + 1` cards. |
-| `EnemyAI.discover(definitions, starting_hand, directory = "res://data/enemies") -> Dictionary` | Return `enemies` and `errors` arrays, scanning subfolders in folder-name order and excluding invalid configurations. |
-| `choose_action(observation: MatchState, legal_actions: Array) -> Dictionary` | Return a supplied legal action, or `{}` for an empty list. Deterministic minimax uses copied observations and `MatchRules`, alpha-beta pruning and iterative deepening. |
+| `EnemyAIModule.discover(definitions, starting_hand, directory, create_rules) -> Dictionary` | Return `enemies` and `errors` arrays, scanning subfolders in folder-name order and excluding invalid configurations. |
+| `choose_action(observation: MatchState, legal_actions: Array) -> Dictionary` | Return a supplied legal action, or `{}` for an empty list. Deterministic minimax uses copied observations and the installed rules, alpha-beta pruning and iterative deepening. |
 | `display_name`, `description`, `deck`, `style`, `depth`, `node_budget` | Loaded configuration. Style contains four required integer intensities from 0 to 100: `unit_combat`, `spell_removal`, `direct_damage`, `board_development`. Depth counts actions; budget counts simulated actions across all iterative depths per decision. |
 | `visited: int`, `completed_depth: int` | Simulations performed and last fully completed depth for the most recent decision. |
 

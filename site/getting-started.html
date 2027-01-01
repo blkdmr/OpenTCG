@@ -119,9 +119,9 @@
 <ul>
   <li><strong>Deck composition:</strong> open Manage decks in the menu. The <a href="deck-builder.html">deck builder guide</a> explains saving, selection and validation.</li>
   <li><strong>Match settings:</strong> edit <code>data/match_config.tres</code> in the Inspector for life, opening hand, hand limit, creature capacity and energy cap. The example board has space for up to four creatures per side.</li>
-  <li><strong>AI:</strong> duplicate a folder in <code>data/enemies/</code>, preserving its CSV import sidecar, then edit <code>deck.csv</code> and <code>behavior.ini</code>. The menu discovers valid enemies at startup; all use public-information minimax in <code>game/ai/</code>.</li>
+  <li><strong>AI:</strong> duplicate a folder in <code>data/enemies/</code>, preserving its CSV import sidecar, then edit <code>deck.csv</code> and <code>behavior.ini</code>. The menu discovers valid enemies at startup; all use public-information minimax in <code>modules/enemy_ai/</code>.</li>
   <li><strong>Appearance:</strong> edit <code>game/cards/battle_card.tscn</code>, <code>game/board/main.tscn</code> and <code>game/ui/duel_theme.tres</code>.</li>
-  <li><strong>Rules:</strong> change <code>game/match/match_rules.gd</code>, then update legal actions, presentation and tests together.</li>
+  <li><strong>Rules:</strong> change <code>modules/rules/match_rules.gd</code>, then update legal actions, presentation and tests together.</li>
 </ul>
 <h2>5. Verify the project</h2>
 <p>Run a match after each change. Confirm the card face, selection, valid and invalid drops, an AI turn and restart behavior. For headless commands, use the repository's <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md">testing guide</a>.</p>

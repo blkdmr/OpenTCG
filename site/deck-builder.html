@@ -118,9 +118,9 @@
 <p>On first launch, the starter deck is assembled from each card definition's <code>copies</code> value. Once players have custom decks, changing JSON starter quantities does not rewrite those saved lists. Use the editor to add a <a href="card-creation.html">new card</a> to an existing deck.</p>
 <h2>Customize the editor</h2>
 <ul>
-  <li><code>game/decks/deck_library.gd</code> owns the deck model, local save format and playable-deck validation.</li>
-  <li><code>game/decks/deck_manager.gd</code> connects the catalog, search, filters and editing controls.</li>
-  <li><code>game/decks/deck_manager.tscn</code> defines the editor layout.</li>
+  <li><code>modules/decks/deck_library.gd</code> owns the deck model, local save format and playable-deck validation.</li>
+  <li><code>modules/decks/deck_manager.gd</code> connects the catalog, search, filters and editing controls.</li>
+  <li><code>modules/decks/deck_manager.tscn</code> defines the editor layout.</li>
 </ul>
 <p>For online matches, both players select their decks in the lobby and confirm Ready. The host checks compatibility before starting. Read the <a href="faq.html#multiplayer">online setup requirements</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md">multiplayer implementation notes</a>.</p>
       </div>

@@ -1,5 +1,8 @@
 extends SceneTree
 
+const MatchRules = preload("res://modules/rules/match_rules.gd")
+const EnemyAI = preload("res://modules/enemy_ai/enemy_ai.gd")
+
 var failed: int = 0
 var checks: int = 0
 var definitions: Dictionary = {}
@@ -113,7 +116,7 @@ func test_ai() -> bool:
 	var view := rules.get_observation(0)
 	for id in rules.state.players[1].hand + rules.state.players[0].deck + rules.state.players[1].deck:
 		check(not view.cards.has(id), "hidden card excluded")
-	var normal := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini")
+	var normal := EnemyAI.new("res://data/enemies/normal/deck.csv", "res://data/enemies/normal/behavior.ini", MatchRules.new)
 	var immediate := MatchRules.new()
 	immediate.state = rules.state.copy()
 	immediate.apply_action(0, normal.choose_action(view, rules.get_legal_actions()))
@@ -125,7 +128,7 @@ func test_ai() -> bool:
 		if rules.state.cards[id].name != "bolt":
 			rules.state.players[0].hand.erase(id)
 			rules.state.players[0].discard.append(id)
-	var hard := EnemyAI.new("res://data/enemies/hard/deck.csv", "res://data/enemies/hard/behavior.ini")
+	var hard := EnemyAI.new("res://data/enemies/hard/deck.csv", "res://data/enemies/hard/behavior.ini", MatchRules.new)
 	var action := hard.choose_action(rules.get_observation(0), rules.get_legal_actions())
 	check(action.type == "play" and rules.state.cards[action.card].name == "bolt", "hard starts two-action lethal")
 	rules.apply_action(0, action)

@@ -1,15 +1,12 @@
-extends Control
+extends DeckEditor
 
-signal closed
-signal decks_changed
-
-var library: DeckLibrary
+var library: DeckStore
 var catalog: Dictionary = {}
 var edited_deck: int = 0
 var preview_card: String = ""
 
 ## Connects the editor to the same JSON catalog and deck library used by the match.
-func setup(deck_library: DeckLibrary, card_catalog: Dictionary) -> void:
+func setup(deck_library: DeckStore, card_catalog: Dictionary) -> void:
 	library = deck_library
 	catalog = card_catalog
 	%CardSearch.text_changed.connect(_refresh_catalog.unbind(1))
@@ -29,6 +26,14 @@ func setup(deck_library: DeckLibrary, card_catalog: Dictionary) -> void:
 	%BackButton.pressed.connect(func() -> void: hide(); closed.emit())
 	_refresh_catalog()
 	_select_deck(library.active_deck)
+
+## Re-reads the library after its decks were replaced.
+func reload() -> void:
+	_select_deck(library.active_deck)
+
+## Shows a message next to the editing controls.
+func show_status(text: String) -> void:
+	%SaveStatus.text = text
 
 ## Opens the deck editor with keyboard focus on the collection search.
 func open() -> void:

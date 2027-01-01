@@ -7,6 +7,8 @@
 - Deck builder with independent decks for both players.
 - Online lobby and host/client matches through GD-Sync 1.0.2.
 - Linux and Windows export presets and source packaging.
+- Rules, AI, decks and online play are replaceable [modules](modules.md).
+- Optional module with accounts and cloud decks.
 
 ## History
 

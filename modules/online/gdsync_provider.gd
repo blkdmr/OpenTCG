@@ -1,4 +1,3 @@
-class_name GDSyncProvider
 extends MultiplayerProvider
 
 const CREATE_COOLDOWN_MS: int = 3000
@@ -40,7 +39,7 @@ func connect_service() -> void:
 	_sync.set_script(load("res://addons/GD-Sync/MultiplayerClient.gd"))
 	_sync._ready()
 	_started = true
-	_endpoint = preload("res://game/multiplayer/providers/gdsync_endpoint.gd").new()
+	_endpoint = preload("gdsync_endpoint.gd").new()
 	_endpoint.name = "OpenTCGProtocol"
 	_sync.add_child(_endpoint)
 	_endpoint.received.connect(_on_message)

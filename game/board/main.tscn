@@ -12,8 +12,6 @@
 [ext_resource type="Texture2D" uid="uid://dcypbn5nblp6h" path="res://assets/logo.svg" id="12"]
 [ext_resource type="Texture2D" uid="uid://d4mtuaj43eeaj" path="res://assets/player-avatar.svg" id="13"]
 [ext_resource type="Texture2D" uid="uid://3xhppnax82sq" path="res://assets/cpu-avatar.svg" id="14"]
-[ext_resource type="PackedScene" path="res://game/decks/deck_manager.tscn" id="15"]
-[ext_resource type="PackedScene" path="res://game/multiplayer/providers/gdsync_provider.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://game/board/dice_roll.tscn" id="17"]
 
 [sub_resource type="Gradient" id="table_gradient"]
@@ -63,7 +61,6 @@ grow_vertical = 2
 theme = ExtResource("11")
 script = ExtResource("1")
 config = ExtResource("8")
-online_provider_scene = ExtResource("16")
 
 [node name="CardManager" parent="." unique_id=1653751258 instance=ExtResource("2")]
 layout_mode = 0
@@ -934,6 +931,20 @@ text = "Reduce your opponent’s life to zero to win.
 Play resources, summon units and choose when to attack."
 horizontal_alignment = 1
 
+[node name="ModuleButtons" type="VBoxContainer" parent="UI/MainMenu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 24.0
+grow_horizontal = 0
+theme_override_constants/separation = 20
+
 [node name="ResultScreen" type="Control" parent="UI" unique_id=740807629]
 unique_name_in_owner = true
 visible = false
@@ -1009,10 +1020,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "Return to menu"
-
-[node name="DeckManager" parent="UI" unique_id=452203012 instance=ExtResource("15")]
-unique_name_in_owner = true
-visible = false
 
 [node name="DiceRoll" parent="UI" instance=ExtResource("17")]
 unique_name_in_owner = true

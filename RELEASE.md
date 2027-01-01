@@ -46,10 +46,10 @@ Then open <http://localhost:8000/>.
 | Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
 | Table layout and controls | `game/board/main.tscn` and `game/board/main.gd` |
 | Menu and HUD theme | `game/ui/duel_theme.tres` |
-| Deck catalog, editor and saved decks | `game/decks/` |
-| Rules, legal actions and resolution | `game/match/match_rules.gd` |
+| Deck catalog, editor and saved decks | `modules/decks/` |
+| Rules, legal actions and resolution | `modules/rules/match_rules.gd` |
 | Game state and turn flow | `game/match/match_state.gd` and `game/match/turn_manager.gd` |
-| Opponent decisions | `game/ai/enemy_ai.gd` |
+| Opponent decisions | `modules/enemy_ai/enemy_ai.gd` |
 | Shared dragging, hands, piles, animation and movement history | `core/` |
 
 Start by editing a card definition and running the game again. Adding a JSON property alone does not implement a new effect: update its rules, legal actions and presentation together. The duel uses the artwork in `assets/src/`.
@@ -72,13 +72,17 @@ The INI's four independent style intensities range from 0 to 100: `unit_combat`,
 
 ## Online play
 
-The multiplayer integration is included, but this package does not contain the GD-Sync SDK. To use online play, install GD-Sync **1.0.2** in `addons/GD-Sync/` and keep its Godot editor plugin **disabled**. Copy [the configuration example](game/multiplayer/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and enter your project's public/private client keys. Both participants need the same GD-Sync project configuration, game version, card definitions and match settings.
+The multiplayer integration is included, but this package does not contain the GD-Sync SDK. To use online play, install GD-Sync **1.0.2** in `addons/GD-Sync/` and keep its Godot editor plugin **disabled**. Copy [the configuration example](modules/online/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and enter your project's public/private client keys. Both participants need the same GD-Sync project configuration, game version, card definitions and match settings.
 
 Choose **Play online**, create a room and share its eight-character code. Both players choose their decks and confirm Ready, then the creator starts. A lost connection interrupts the match; reconnection and host migration are not supported. Cloud relay and Windows/Linux matches across different networks still require validation. See [online play](docs/guide/online.md) for configuration and implementation details.
 
+## Modules
+
+The rules, the AI, the decks and online play are separate folders in `modules/`. To install another version of one, replace the contents of its folder, or keep both and change one line in `modules/modules.cfg`. See [the module guide](docs/guide/modules.md).
+
 ## Package contents
 
-The source package contains `project.godot`, `export_presets.cfg`, `core/`, `game/`, `data/`, `assets/`, the user guide (`docs/guide/`), this README and license notices. Contributor documentation, packaging scripts and tests are available in the [source repository](https://github.com/blkdmr/OpenTCG). Install optional addons separately.
+The source package contains `project.godot`, `export_presets.cfg`, `core/`, `game/`, `modules/`, `data/`, `assets/`, the user guide (`docs/guide/`), this README and license notices. Contributor documentation, packaging scripts and tests are available in the [source repository](https://github.com/blkdmr/OpenTCG). Install optional modules and SDKs separately.
 
 ## License and credits
 

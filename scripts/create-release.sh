@@ -65,6 +65,7 @@ zip -r "$OUTPUT_FILE" . \
     -x "scripts/*" \
     -x "tests/*" \
     -x "addons/*" \
+    -x "modules/profile/*" \
     -x "releases/*" \
     -x "release/*" \
     -x "site/downloads/*" \

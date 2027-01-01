@@ -18,6 +18,7 @@ behavior, it points you to the source files.
 | Add or change cards | [Cards](cards.md) |
 | Add a mechanic | [Game rules](game-rules.md) |
 | Create an opponent | [AI opponents](opponents.md) |
+| Install another AI, rule set or other part | [Modules](modules.md) |
 | Restyle cards and the table | [Look and layout](appearance.md) |
 | Play with a friend | [Online play](online.md) |
 | Build an executable | [Test and export](testing-and-export.md) |
@@ -25,5 +26,5 @@ behavior, it points you to the source files.
 
 ## What is not included
 
-There is no campaign, player accounts, cloud card collection or generic card-effect system.
+There is no campaign, cloud card collection or generic card-effect system.
 A new mechanic is GDScript you write in the [rule engine](game-rules.md).

@@ -8,6 +8,10 @@
 
 The project owner explicitly authorized implementation and retained licensing review for distribution. Preserve `addons/GD-Sync/LICENSE`; it is a separate dependency license, not the framework's MIT license. See [ADR 0004](adr/0004-gdsync-adoption.md).
 
+## Profile module dependencies
+
+The game needs none of these. They are listed in the [opentcg-profile](https://github.com/blkdmr/opentcg-profile) repository.
+
 ## SDK compatibility patches
 
 The supplied SDK remains intact except for three documented fixes:
@@ -20,7 +24,7 @@ The adapter sets `GD-Sync/protectedMode` before SDK initialization. It avoids th
 
 ## Project client keys
 
-Use one GD-Sync project for both participants. Either configure `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` in the running process, or copy `game/multiplayer/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill in the project's SDK client keys. Do not put keys in `project.godot`, logs, commits or source archives.
+Use one GD-Sync project for both participants. Either configure `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` in the running process, or copy `modules/online/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill in the project's SDK client keys. Do not put keys in `project.godot`, logs, commits or source archives.
 
 The real key file is ignored by Git and explicitly excluded by source packaging. Native export presets include a local `keys.cfg` if provided; environment variables are also supported at runtime. Configure exported builds intentionally before sharing them.
 

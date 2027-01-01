@@ -58,10 +58,14 @@ The project is an editable starting implementation. Campaign progression, generi
 | `game/board/main.tscn`, `main.gd` | Entry scene, menus, table layout, selection and rendering |
 | `game/board/duel_zone.gd`, `turn_hand.gd` | Game-specific container and drop behavior |
 | `game/cards/` | Card views, anonymous hidden cards and configured JSON factory |
-| `game/decks/` | Catalog/deck editor and persistent deck library |
-| `game/match/` | Logical state, rules, turn manager, match session, protocol and configuration type |
-| `game/ai/` | Configurable minimax opponent |
-| `game/multiplayer/` | Lobby, provider contract, inert runtime scene and service-specific adapters |
+| `modules/decks/` | Catalog/deck editor and persistent deck library |
+| `modules/rules/` | Supplied rules |
+| `game/modules/` | Module contracts and loader |
+| `game/match/` | Logical state, turn manager, match session, protocol and configuration type |
+| `modules/enemy_ai/` | Configurable minimax opponent |
+| `modules/online/` | Lobby and service-specific adapters |
+| `game/multiplayer/` | Inert runtime scene for the GD-Sync autoload |
+| `modules/modules.cfg` | Folder of each replaceable part: rules, enemy AI, decks and online play |
 | `game/ui/duel_theme.tres` | Menu and HUD theme |
 | `data/cards/*.json` | Definitions and starter-deck quantities |
 | `data/match_config.tres` | Match configuration resource |
@@ -148,7 +152,7 @@ To implement a new effect, extend both legal-action generation and resolution in
 
 ## Match and AI settings
 
-Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_config.gd), [EnemyAI](https://github.com/blkdmr/OpenTCG/blob/main/game/ai/enemy_ai.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/game/board/main.gd).
+Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_config.gd), [EnemyAI](https://github.com/blkdmr/OpenTCG/blob/main/modules/enemy_ai/enemy_ai.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/game/board/main.gd).
 
 Edit `data/match_config.tres` in the Inspector. It uses `MatchConfig extends Resource`:
 
@@ -193,11 +197,11 @@ board_development=0
 All sections/fields are required. Presentation strings must be nonempty, search values positive integers, and style intensities integers from 0 to 100. Easy uses depth 2 / budget 128, Normal 4 / 1024, Hard 8 / 4096; their decks and neutral styles are identical. Depth counts simulated actions, including phase changes and turn endings. The budget counts all simulations across iterative depths per decision. Keep CSV imports set to **Keep File (exported as is)** using the supplied sidecars. Both desktop presets include raw enemy CSV/INI files, including new folders.
 Style intensities are independent: 0 adds no preference, 50 is medium, 100 is strong. All enemies share material values: life 5, board attack plus current health 2, hand count 1, maximum energy 3, available energy 0.5. Useful gain is positive material change after costs and losses, accumulated per category along a branch and capped at 10. The leaf style bonus is 0.5 × sum(intensity / 100 × capped gain), at most 20 overall. Resource plays, phase changes and opposing actions earn no bonus. Terminal wins/losses override style; immediate wins found at the root return immediately. Old [evaluation] INIs must migrate. Selectable characters (combat/removal/direct/development): Easy - Rook 100/0/0/30, Easy - Ember 10/0/100/20, Normal - Mira 0/100/10/40, Normal - Alder 30/10/0/100, Hard - Vex 10/100/80/20, Hard - Bastion 100/20/10/100. All share the starter deck and use their difficulty tier's search limits. The three neutral opponents remain available.
 
-The board exports `config: MatchConfig`, `computer_delay: float = 0.6`, `match_seed: int = 0` and `online_provider_scene: PackedScene`. Zero generates a fresh offline seed; nonzero reproduces the deal and opening dice. Direct rules/session calls use their supplied seed. Delay controls presentation timing separately from search.
+The board exports `config: MatchConfig`, `computer_delay: float = 0.6`, `match_seed: int = 0`, `module_directory: String = "res://modules"` and `deck_save_path: String`. Zero generates a fresh offline seed; nonzero reproduces the deal and opening dice. Direct rules/session calls use their supplied seed. Delay controls presentation timing separately from search.
 
 ## Deck library and persistence API
 
-Source: [DeckLibrary](https://github.com/blkdmr/OpenTCG/blob/main/game/decks/deck_library.gd), extending `RefCounted`.
+Source: [DeckLibrary](https://github.com/blkdmr/OpenTCG/blob/main/modules/decks/deck_library.gd), extending `DeckStore`.
 
 | Member | Contract |
 | --- | --- |
@@ -226,11 +230,11 @@ The save format is:
 }
 ```
 
-`DeckManager` is the UI controller in `game/decks/deck_manager.gd`. Its `setup(deck_library: DeckLibrary, card_catalog: Dictionary)` receives the shared library and factory catalog. It emits `closed` and `decks_changed`; editing updates the library and saves automatically.
+`DeckManager` is the UI controller in `modules/decks/deck_manager.gd`. Its `setup(deck_library: DeckStore, card_catalog: Dictionary)` receives the shared library and factory catalog. It emits `closed` and `decks_changed`; editing updates the library and saves automatically.
 
 ## Match architecture and logical API
 
-Sources: [MatchState](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_state.gd), [MatchRules](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_rules.gd), [TurnManager](https://github.com/blkdmr/OpenTCG/blob/main/game/match/turn_manager.gd).
+Sources: [MatchState](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_state.gd), [MatchRules](https://github.com/blkdmr/OpenTCG/blob/main/modules/rules/match_rules.gd), [TurnManager](https://github.com/blkdmr/OpenTCG/blob/main/game/match/turn_manager.gd).
 
 The board submits opaque visible actions to `MatchSession`. An authoritative session translates validated actions to internal IDs and routes them through `TurnManager` to `MatchRules`, which mutates `MatchState`. The session publishes observer-specific `MatchProtocol` views. AI uses rule observations and legal internal actions through the same authoritative validator.
 
@@ -240,7 +244,7 @@ The board submits opaque visible actions to `MatchSession`. An authoritative ses
 
 Player dictionaries contain `life`, `energy`, `max_energy`, `deck`, `hand`, `board`, `resources` and `discard`. Zone arrays contain internal card instance IDs. Card dictionaries copy definitions and add `id`, `owner` and `ready`; health is mutable during combat. `copy() -> MatchState` copies logical collections without sharing mutable player/card data.
 
-### MatchRules extends RefCounted
+### MatchRules extends RulesEngine
 
 | Method/member | Contract |
 | --- | --- |
@@ -271,7 +275,7 @@ An AI observation is an internal simulation contract, not the network representa
 
 ### TurnManager extends Node
 
-`rules` is a `MatchRules` instance. `submit(player_id: int, action: Dictionary) -> bool` applies rules, returns false for rejection and emits events for accepted actions. `surrender(player_id: int) -> void` sets the other seat as winner unless already finished. Signals are `phase_changed(phase: String)`, `action_resolved(events: Array)` and `match_finished(winner: int)`.
+`rules` is the `RulesEngine` passed to `TurnManager.new(engine)`. `submit(player_id: int, action: Dictionary) -> bool` applies rules, returns false for rejection and emits events for accepted actions. `surrender(player_id: int) -> void` sets the other seat as winner unless already finished. Signals are `phase_changed(phase: String)`, `action_resolved(events: Array)` and `match_finished(winner: int)`.
 
 ### Logic-only example
 
@@ -285,7 +289,7 @@ func _init() -> void:
 	for card_name in ["resource", "soldier", "guardian", "bolt"]:
 		var path := "res://data/cards/%s.json" % card_name
 		definitions[card_name] = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var rules := MatchRules.new()
+	var rules: RulesEngine = load("res://modules/rules/match_rules.gd").new()
 	rules.start(definitions, 42, MatchConfig.new())
 	var player_id := rules.state.active_player
 	var events := rules.apply_action(player_id, {"type": "end"})
@@ -303,7 +307,7 @@ Roles are `Role.OFFLINE_AI`, `Role.ONLINE_HOST` and `Role.ONLINE_CLIENT`. Only a
 
 | Method | Contract |
 | --- | --- |
-| `start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: EnemyAI, player_id: int = 0) -> bool` | Closes the previous session, validates the enemy, builds rules/AI, publishes a local view and coordinates opening/AI timing; the human deck belongs to the local seat and enemy deck to the other. Invalid configuration emits action_rejected and returns false with no active match |
+| `start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: Opponent, player_id: int = 0) -> bool` | Closes the previous session, validates the enemy, builds rules/AI, publishes a local view and coordinates opening/AI timing; the human deck belongs to the local seat and enemy deck to the other. Invalid configuration emits action_rejected and returns false with no active match |
 | `start_host(provider: MultiplayerProvider, definitions: Dictionary, match_seed: int, config: MatchConfig, decks: Array, match_id: String) -> void` | Starts authoritative host rules with two lobby-validated decks and waits for initial client acknowledgement |
 | `start_client(provider: MultiplayerProvider, definitions: Dictionary, config: MatchConfig, match_id: String) -> void` | Binds provider, expected authority, catalog, configuration and match; waits for the initial snapshot |
 | `submit_action(action: Dictionary) -> bool` | Requires an action from `available_actions`; validates/translates locally or queues one client request; client success means queued, with confirmation arriving later |
@@ -335,14 +339,15 @@ var session := MatchSession.new()
 
 func _ready() -> void:
 	add_child(session)
+	session.create_rules = load("res://modules/rules/match_rules.gd").new
 	var definitions: Dictionary = {}
 	for card_name in ["resource", "soldier", "guardian", "bolt"]:
 		definitions[card_name] = JSON.parse_string(
 			FileAccess.get_file_as_string("res://data/cards/%s.json" % card_name))
 	session.start_offline(definitions, 42,
 		load("res://data/match_config.tres"), {},
-		EnemyAI.new("res://data/enemies/normal/deck.csv",
-			"res://data/enemies/normal/behavior.ini"))
+		load("res://modules/enemy_ai/enemy_ai.gd").new("res://data/enemies/normal/deck.csv",
+			"res://data/enemies/normal/behavior.ini", session.create_rules))
 
 func _process(_delta: float) -> void:
 	var action := {"type": "end"}
@@ -357,9 +362,9 @@ For UI actions involving cards, take the complete dictionary from `available_act
 
 ## AI API and behavior
 
-Sources: [AI implementations](https://github.com/blkdmr/OpenTCG/tree/main/game/ai).
+Sources: [AI implementations](https://github.com/blkdmr/OpenTCG/tree/main/modules/enemy_ai).
 
-`EnemyAI extends RefCounted` is constructed with `EnemyAI.new(deck_csv_path, behavior_ini_path)`. It loads `display_name`, `description`, `deck`, `style`, `depth` and `node_budget`. `validation_error(definitions, starting_hand)` returns an empty string when valid, otherwise a file-specific error. `EnemyAI.discover(definitions, starting_hand, directory = "res://data/enemies")` returns `enemies` and `errors` arrays in folder-name order.
+`EnemyAI extends Opponent` is constructed with `EnemyAI.new(deck_csv_path, behavior_ini_path, create_rules)`, where `create_rules` returns a new `RulesEngine`. It loads `display_name`, `description`, `deck`, `style`, `depth` and `node_budget`. `validation_error(definitions, starting_hand)` returns an empty string when valid, otherwise a file-specific error. `discover(definitions, starting_hand, directory, create_rules)` of the enemy AI module returns `enemies` and `errors` arrays in folder-name order.
 
 `choose_action(observation: MatchState, legal_actions: Array) -> Dictionary` uses deterministic minimax with alpha-beta pruning and iterative deepening, simulating copied observations with the actual `MatchRules`. It returns one of the supplied actions, or `{}` for an empty list. `visited: int` and `completed_depth: int` report the most recent decision's total simulations and last fully completed depth. An incomplete iteration retains the previous completed result; if depth one is incomplete, the best immediate action already evaluated is used. Ties follow stable supplied action order. Maximizing/minimizing follows the active seat, preserving the role across consecutive actions in that turn.
 
@@ -375,10 +380,10 @@ Constants are `VERSION = 2`, `MAX_MESSAGE_BYTES = 64 * 1024` and `FIRST_TOKEN = 
 
 | Method | Contract |
 | --- | --- |
-| `build_view(rules: MatchRules, player_id: int, revision: int) -> Dictionary` | Produces a filtered observer snapshot |
+| `build_view(rules: RulesEngine, player_id: int, revision: int) -> Dictionary` | Produces a filtered observer snapshot |
 | `internal_action(action: Dictionary) -> Dictionary` | Authority-only translation of an action already checked against current visible actions |
 | `configuration(config: MatchConfig) -> Dictionary` | Static; returns public match settings |
-| `content_fingerprint(definitions: Dictionary, config: MatchConfig) -> String` | Static; fingerprints catalog/configuration for compatibility; excludes chosen decks |
+| `content_fingerprint(definitions: Dictionary, config: MatchConfig, rules_id: String) -> String` | Static; fingerprints rules/catalog/configuration for compatibility; excludes chosen decks |
 | `encode_view(view: Dictionary) -> PackedByteArray` | Static; validates and serializes a bounded snapshot; empty bytes on rejection |
 | `decode_view(data: PackedByteArray) -> Dictionary` | Static; validates decoded plain snapshot; `{}` on rejection |
 | `encode_message(type: String, match_id: String, request_id: int, revision: int, payload: Dictionary) -> PackedByteArray` | Static; validates and serializes a bounded envelope |
@@ -401,7 +406,7 @@ The authority validates provider-supplied sender identity, room membership, matc
 
 ## Multiplayer provider, lobby and GD-Sync
 
-Sources: [provider contract](https://github.com/blkdmr/OpenTCG/blob/main/game/multiplayer/multiplayer_provider.gd), [lobby](https://github.com/blkdmr/OpenTCG/blob/main/game/multiplayer/lobby.gd), [GD-Sync adapter](https://github.com/blkdmr/OpenTCG/blob/main/game/multiplayer/providers/gdsync_provider.gd).
+Sources: [provider contract](https://github.com/blkdmr/OpenTCG/blob/main/game/modules/multiplayer_provider.gd), [lobby](https://github.com/blkdmr/OpenTCG/blob/main/modules/online/lobby.gd), [GD-Sync adapter](https://github.com/blkdmr/OpenTCG/blob/main/modules/online/gdsync_provider.gd).
 
 ### MultiplayerProvider extends Node
 
@@ -423,11 +428,11 @@ Choose Play online, create a room and share the code, or join with a friend's co
 
 ### GD-Sync configuration and lifecycle
 
-The supplied board configures `online_provider_scene` to `game/multiplayer/providers/gdsync_provider.tscn`. `open_online(provider: MultiplayerProvider)` also accepts explicit integration/test providers. `tests/simulated_provider.gd` is test-only.
+The online module creates its provider from `modules/online/gdsync_provider.tscn`. `open_online(provider: MultiplayerProvider)` also accepts explicit integration/test providers. `tests/simulated_provider.gd` is test-only.
 
 1. Obtain the owner-supplied GD-Sync 1.0.2 SDK in `addons/GD-Sync/`.
 2. Create/sign in to a GD-Sync project and obtain a public/private client key pair. Both participants use the same project and client pair.
-3. Copy `game/multiplayer/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill the values:
+3. Copy `modules/online/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill the values:
 
 ```ini
 [keys]

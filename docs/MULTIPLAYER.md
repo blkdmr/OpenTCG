@@ -26,7 +26,7 @@ Snapshots replace views. No public event applies the same transition again. Vict
 
 ## Integration and remaining checks
 
-The main menu offers AI and Online, with `online_provider_scene` configured to GD-Sync. Configure the project client keys as described in [DEPENDENCIES.md](DEPENDENCIES.md). Missing configuration produces an explicit lobby error without initializing the SDK. The board's `open_online(provider)` remains transport-independent.
+The main menu offers AI and Online, with the GD-Sync provider supplied by `modules/online/`. Both players need the same rules module id and version. Configure the project client keys as described in [DEPENDENCIES.md](DEPENDENCIES.md). Missing configuration produces an explicit lobby error without initializing the SDK. The board's `open_online(provider)` remains transport-independent.
 
 The SDK is loaded only on connection. The editor plugin is intentionally disabled so it cannot replace the inert autoload or initialize services during offline entry. Creation joins immediately on confirmation; participant signals are normalized before admission is published. Only the protocol receiver is exposed, and every received packet uses the SDK's sender identity and current membership.
 

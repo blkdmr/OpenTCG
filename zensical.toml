@@ -22,6 +22,7 @@ nav = [
     { "Decks" = "decks.md" },
     { "AI opponents" = "opponents.md" },
     { "Look and layout" = "appearance.md" },
+    { "Modules" = "modules.md" },
   ] },
   { "Ship it" = [
     { "Online play" = "online.md" },

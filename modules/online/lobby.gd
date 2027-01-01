@@ -1,8 +1,4 @@
-class_name MatchLobby
-extends Control
-
-signal match_started()
-signal closed()
+extends OnlineLobby
 
 enum Step { CHOOSE, JOIN, CONNECTING, ROOM, ERROR }
 
@@ -15,7 +11,7 @@ var can_start: bool:
 
 var _provider: MultiplayerProvider
 var _session: MatchSession
-var _library: DeckLibrary
+var _library: DeckStore
 var _config: MatchConfig
 var _fingerprint: String
 var _local_deck: Dictionary = {}
@@ -56,13 +52,13 @@ func _ready() -> void:
 	%Back.pressed.connect(leave)
 
 ## Shares local decks and the board's existing session without starting the provider.
-func setup(provider: MultiplayerProvider, session: MatchSession, library: DeckLibrary, config: MatchConfig) -> void:
+func setup(provider: MultiplayerProvider, session: MatchSession, library: DeckStore, config: MatchConfig) -> void:
 	close()
 	_provider = provider
 	_session = session
 	_library = library
 	_config = config
-	_fingerprint = MatchProtocol.content_fingerprint(library.definitions, config)
+	_fingerprint = MatchProtocol.content_fingerprint(library.definitions, config, session.rules_id)
 	_provider.connected.connect(_on_connected)
 	_provider.room_created.connect(_on_created)
 	_provider.room_creation_failed.connect(_on_creation_failed)
@@ -274,7 +270,7 @@ func _receive_message(sender_id: int, data: PackedByteArray) -> void:
 	_last_request = message.request_id
 	if message.type == "hello":
 		if message.payload.fingerprint != _fingerprint:
-			_fail("The game version, card catalog or match settings do not match.")
+			_fail("The game version, rules, card catalog or match settings do not match.")
 			return
 		_compatible = true
 		if _provider.local_id != _host_id:

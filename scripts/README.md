@@ -10,9 +10,17 @@ This produces `release/OpenTCG.zip`, `release/SHA256SUMS.txt` and release screen
 
 All source archives package the root `RELEASE.md` as their project-root `README.md`.
 
-The archive contains the editable Godot project: `project.godot`, `export_presets.cfg`, `core/`, `game/`, `data/`, `assets/`, the user guide (`docs/guide/`, `zensical.toml`, `docs/requirements.txt`), and the README with licenses and credits. Godot `.uid` and `.import` sidecars are preserved. The rest of `docs/`, plus the `scripts/`, `tests/` and `addons/` directories, website sources, GitHub configuration, Git metadata, Godot caches and temporary files are excluded. Offline play needs no addon; online play requires installing and configuring GD-Sync separately.
+The archive contains the editable Godot project: `project.godot`, `export_presets.cfg`, `core/`, `game/`, `modules/` (without `profile`), `data/`, `assets/`, the user guide (`docs/guide/`, `zensical.toml`, `docs/requirements.txt`), and the README with licenses and credits. Godot `.uid` and `.import` sidecars are preserved. The rest of `docs/`, plus the `scripts/`, `tests/` and `addons/` directories, website sources, GitHub configuration, Git metadata, Godot caches and temporary files are excluded. Offline play needs no SDK; online play requires installing and configuring GD-Sync separately.
 
 Run all [test runners](../docs/TESTING.md) in the repository before packaging. Before distributing, extract into a fresh directory, import `project.godot` in Godot 4.7.2 and run `game/board/main.tscn`. Confirm card data loads and the editor reports no preview errors.
+
+## Modules
+
+```sh
+python3 scripts/package-module.py enemy_ai
+```
+
+This produces `release/<id>-<version>.zip` with the contents of `modules/enemy_ai/`, to extract into an emptied module folder. It refuses modules that would clash with another version installed next to them.
 
 ## Versioned repository archives
 

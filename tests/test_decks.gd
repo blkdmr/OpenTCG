@@ -1,5 +1,7 @@
 extends SceneTree
 
+const DeckLibrary = preload("res://modules/decks/deck_library.gd")
+
 var failed: int = 0
 
 func check(condition: bool, message: String) -> void:
@@ -37,10 +39,10 @@ func _check_broken_cards_are_skipped() -> void:
 func _run() -> void:
 	_check_broken_cards_are_skipped()
 	var main = load("res://game/board/main.tscn").instantiate()
-	main.deck_library.save_path = "user://test-decks-%d.json" % OS.get_process_id()
+	main.deck_save_path = "user://test-decks-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)
-	var library: DeckLibrary = main.deck_library
+	var library: DeckStore = main.deck_library
 	var editor: Control = main.get_node("%DeckManager")
 	check(library.decks[0].cards == {"resource": 8, "soldier": 4, "bolt": 4, "guardian": 4}, "starter uses JSON copy quantities")
 	check(library.minimum_cards == main.config.starting_hand + 1, "deck minimum includes the first turn draw")

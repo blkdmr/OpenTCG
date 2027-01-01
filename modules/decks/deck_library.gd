@@ -1,11 +1,6 @@
-class_name DeckLibrary
-extends RefCounted
+extends DeckStore
 
-var save_path: String = "user://decks.json"
-var definitions: Dictionary = {}
 var minimum_cards: int = 0
-var decks: Array[Dictionary] = []
-var active_deck: int = 0
 
 ## Loads local decks, or supplies the JSON-defined starter on the first launch.
 func load_decks(card_definitions: Dictionary, starting_hand: int) -> String:
@@ -21,9 +16,18 @@ func load_decks(card_definitions: Dictionary, starting_hand: int) -> String:
 	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		return "Could not read saved decks."
-	var data = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary or not data.get("decks") is Array or data.decks.is_empty():
+	return apply_data(JSON.parse_string(file.get_as_text()))
+
+## Returns a copy of the decks in the format of the save file.
+func to_data() -> Dictionary:
+	return {"decks": decks.duplicate(true), "active_deck": active_deck}
+
+## Validates and adopts data from a save file or another source, without writing it.
+## Returns why it was refused, leaving the current decks untouched.
+func apply_data(source: Variant) -> String:
+	if not source is Dictionary or not source.get("decks") is Array or source.decks.is_empty():
 		return "Saved decks could not be loaded."
+	var data: Dictionary = source.duplicate(true)
 	for deck in data.decks:
 		if not deck is Dictionary or not deck.get("name") is String or not deck.get("cards") is Dictionary:
 			return "Saved decks could not be loaded."
@@ -44,7 +48,7 @@ func save_decks() -> String:
 	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return "Could not save decks. Your changes are only available this session."
-	file.store_string(JSON.stringify({"decks": decks, "active_deck": active_deck}, "\t"))
+	file.store_string(JSON.stringify(to_data(), "\t"))
 	file.flush()
 	var error := file.get_error()
 	file.close()

@@ -14,8 +14,10 @@ files = [ROOT / name for name in (
     "project.godot", "export_presets.cfg", "LICENSE.md", "zensical.toml",
     "docs/.gdignore", "docs/requirements.txt",
 )]
-for directory in ("core", "game", "data", "assets", "docs/guide"):
+for directory in ("core", "game", "modules", "data", "assets", "docs/guide"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
+# The profile module has its own repository and may be checked out here.
+files = [path for path in files if ROOT / "modules/profile" not in path.parents]
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
     output.write(ROOT / "RELEASE.md", "OpenTCG/README.md")

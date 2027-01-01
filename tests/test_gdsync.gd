@@ -36,7 +36,7 @@ func _run() -> void:
 		OS.set_environment("GDSYNC_PUBLIC_KEY", "local-test-public")
 		OS.set_environment("GDSYNC_PRIVATE_KEY", "local-test-private")
 	main = load("res://game/board/main.tscn").instantiate()
-	main.deck_library.save_path = "user://test-gdsync-%d.json" % OS.get_process_id()
+	main.deck_save_path = "user://test-gdsync-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)
 	var sync := root.get_node("GDSync")
@@ -44,7 +44,7 @@ func _run() -> void:
 	main.computer_delay = 0.01
 	main._on_new_game_pressed()
 	main._on_end_turn_pressed()
-	provider = load("res://game/multiplayer/providers/gdsync_provider.tscn").instantiate()
+	provider = load("res://modules/online/gdsync_provider.tscn").instantiate()
 	provider._local_test = not cloud
 	main.open_online(provider)
 	provider.message_received.connect(_on_message)
@@ -151,7 +151,7 @@ func _complete(winner: int, interrupted: bool) -> void:
 	var revision: int = main.session.revision
 	await create_timer(0.3).timeout
 	main._show_menu()
-	var cancelled = load("res://game/multiplayer/providers/gdsync_provider.tscn").instantiate()
+	var cancelled = load("res://modules/online/gdsync_provider.tscn").instantiate()
 	cancelled._local_test = not cloud
 	main.open_online(cancelled)
 	main._lobby.create_room()

@@ -16,13 +16,14 @@ func _init() -> void:
 static func configuration(config: MatchConfig) -> Dictionary:
 	return {"life": config.starting_life, "opening": config.starting_hand, "hand": config.hand_limit, "board": config.board_limit, "energy": config.energy_limit}
 
-## Fingerprints public catalog/configuration data, never either player's chosen deck.
-static func content_fingerprint(definitions: Dictionary, config: MatchConfig) -> String:
-	return JSON.stringify({"cards": definitions, "settings": configuration(config)}, "", true).sha256_text()
+## Fingerprints the public catalog, configuration and rules version, never either
+## player's chosen deck.
+static func content_fingerprint(definitions: Dictionary, config: MatchConfig, rules_id: String) -> String:
+	return JSON.stringify({"rules": rules_id, "cards": definitions, "settings": configuration(config)}, "", true).sha256_text()
 
 ## Projects one perspective without deck identities, hidden hands, or internal IDs.
 ## Use one projection instance per observer for the lifetime of a match.
-func build_view(rules: MatchRules, player_id: int, revision: int) -> Dictionary:
+func build_view(rules: RulesEngine, player_id: int, revision: int) -> Dictionary:
 	var state := rules.state
 	var result := {"version": VERSION, "revision": revision, "local_player": player_id, "settings": state.settings.duplicate(), "active_player": state.active_player, "phase": state.phase, "turn": state.turn, "winner": state.winner, "opening": state.opening, "opening_rolls": state.opening_rolls.duplicate(), "players": [], "cards": {}, "actions": []}
 	for player in range(2):

@@ -1,11 +1,7 @@
-class_name EnemyAI
-extends RefCounted
+extends Opponent
 
 var deck_path: String
 var behavior_path: String
-var display_name: String = ""
-var description: String = ""
-var deck: Dictionary = {}
 var style: Dictionary = {}
 var depth: int = 0
 var node_budget: int = 0
@@ -14,8 +10,10 @@ var completed_depth: int = 0
 var _error: String = ""
 var _exhausted: bool = false
 var _player: int = 0
+var _create_rules: Callable
 
-func _init(deck_csv_path: String, behavior_ini_path: String) -> void:
+func _init(deck_csv_path: String, behavior_ini_path: String, create_rules: Callable) -> void:
+	_create_rules = create_rules
 	deck_path = deck_csv_path
 	behavior_path = behavior_ini_path
 	var behavior := ConfigFile.new()
@@ -74,24 +72,6 @@ func validation_error(definitions: Dictionary, starting_hand: int) -> String:
 		return deck_path + ": deck requires at least %d cards." % (starting_hand + 1)
 	return ""
 
-## Discovers valid enemies in folder-name order and reports excluded configurations.
-static func discover(definitions: Dictionary, starting_hand: int, directory: String = "res://data/enemies") -> Dictionary:
-	var result := {"enemies": [], "errors": []}
-	if DirAccess.open(directory) == null:
-		result.errors.append(directory + ": could not read enemy directory.")
-		return result
-	var folders := DirAccess.get_directories_at(directory)
-	folders.sort()
-	for folder in folders:
-		var path := directory.path_join(folder)
-		var enemy := EnemyAI.new(path.path_join("deck.csv"), path.path_join("behavior.ini"))
-		var error := enemy.validation_error(definitions, starting_hand)
-		if error == "":
-			result.enemies.append(enemy)
-		else:
-			result.errors.append(error)
-	return result
-
 ## Searches copied public observations; depth counts actions, including phase/turn changes.
 ## The shared budget counts every simulated action across all iterative depths.
 ## Immediate root wins return early; otherwise the last completed depth is retained.
@@ -112,7 +92,7 @@ func choose_action(observation: MatchState, legal_actions: Array) -> Dictionary:
 			if visited >= node_budget:
 				_exhausted = true
 				break
-			var simulation := MatchRules.new()
+			var simulation: RulesEngine = _create_rules.call()
 			simulation.state = observation.copy()
 			simulation.apply_action(simulation.state.active_player, action)
 			visited += 1
@@ -139,7 +119,7 @@ func choose_action(observation: MatchState, legal_actions: Array) -> Dictionary:
 func _search(state: MatchState, remaining: int, alpha: float, beta: float, gains: Dictionary) -> float:
 	if remaining == 0 or state.winner != -1:
 		return _evaluate(state, _player, gains)
-	var rules := MatchRules.new()
+	var rules: RulesEngine = _create_rules.call()
 	rules.state = state
 	var actions := rules.get_legal_actions()
 	if actions.is_empty():
@@ -150,7 +130,7 @@ func _search(state: MatchState, remaining: int, alpha: float, beta: float, gains
 		if visited >= node_budget:
 			_exhausted = true
 			return best
-		var simulation := MatchRules.new()
+		var simulation: RulesEngine = _create_rules.call()
 		simulation.state = state.copy()
 		simulation.apply_action(state.active_player, action)
 		visited += 1

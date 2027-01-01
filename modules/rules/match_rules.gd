@@ -1,7 +1,5 @@
-class_name MatchRules
-extends RefCounted
+extends RulesEngine
 
-var state: MatchState
 var definitions: Dictionary
 var events: Array = []
 

@@ -34,6 +34,11 @@ Fields need [rule code](game-rules.md). To show one on screen, also add it to
 One of its files is invalid. The Output panel says which. Check that `deck.csv.import` was
 copied with the folder.
 
+## The menu says a module is not installed
+
+Its folder is missing or has no `module.cfg`. Check `modules/modules.cfg` and see
+[Modules](modules.md).
+
 ## The lobby says online play is not configured
 
 Follow the [online setup](online.md#setup).

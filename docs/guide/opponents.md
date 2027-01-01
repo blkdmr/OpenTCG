@@ -65,4 +65,4 @@ forbid a move.
 
 The AI sees its own hand and the public table. It does not see your hand or either deck
 order. It works offline, and the same position gives the same choice. For the search and
-scoring details, read `game/ai/enemy_ai.gd`.
+scoring details, read `modules/enemy_ai/enemy_ai.gd`.

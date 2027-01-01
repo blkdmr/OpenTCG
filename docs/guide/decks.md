@@ -19,7 +19,7 @@ later does not rewrite saved decks.
 
 | To change | Edit |
 | --- | --- |
-| Deck rules, for example a copy limit | `validation_error()` in `game/decks/deck_library.gd` |
-| Save format | `game/decks/deck_library.gd` |
-| Search, filters and buttons | `game/decks/deck_manager.gd` |
-| Layout | `game/decks/deck_manager.tscn` |
+| Deck rules, for example a copy limit | `validation_error()` in `modules/decks/deck_library.gd` |
+| Save format | `modules/decks/deck_library.gd` |
+| Search, filters and buttons | `modules/decks/deck_manager.gd` |
+| Layout | `modules/decks/deck_manager.tscn` |

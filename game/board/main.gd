@@ -8,7 +8,9 @@ extends Control
 @export var config: MatchConfig
 ## Zero generates a fresh seed for every match against the AI.
 @export var match_seed: int = 0
-@export var online_provider_scene: PackedScene
+## Folder with the replaceable parts of the game and modules.cfg, which maps them.
+@export_dir var module_directory: String = "res://modules"
+@export var deck_save_path: String = "user://decks.json"
 
 var session: MatchSession
 var inspected: int = -1
@@ -20,23 +22,36 @@ var zones: Array = []
 var match_active: bool = false
 var surrendered: bool = false
 var skip_attack_warning: bool = false
-var deck_library := DeckLibrary.new()
+## Null when the decks module is not available.
+var deck_library: DeckStore
 var enemies: Array = []
-var _lobby: MatchLobby
+var _deck_editor: DeckEditor
+var _modules: Dictionary = {}
+var _module_errors: Dictionary = {}
+var _lobby: OnlineLobby
 var _online_provider: MultiplayerProvider
+var _module_context: ModuleContext
 
 @onready var card_manager: CardManager = $CardManager
 
 func _ready() -> void:
+	var discovered := ModuleRegistry.discover(module_directory)
+	_modules = discovered.modules
+	_module_errors = discovered.errors
+	for error in _module_errors.values():
+		push_warning("Module not loaded. " + error)
 	session = MatchSession.new()
 	add_child(session)
 	session.view_updated.connect(_on_view_updated)
 	session.action_rejected.connect(_on_action_rejected)
 	session.match_finished.connect(_on_match_finished)
 	session.match_interrupted.connect(_on_match_interrupted)
-	%OnlineButton.disabled = online_provider_scene == null
+	if _modules.has("rules"):
+		session.create_rules = _modules.rules.create_rules
+		session.rules_id = "%s %s" % [_modules.rules.id, _modules.rules.version]
+	%OnlineButton.disabled = not (_modules.has("online") and _modules.has("rules") and _modules.has("decks"))
 	%OnlineButton.focus_mode = Control.FOCUS_NONE if %OnlineButton.disabled else Control.FOCUS_ALL
-	%OnlineButton.tooltip_text = "Online play is not available in this build." if online_provider_scene == null else ""
+	%OnlineButton.tooltip_text = "Online play is not available in this build." if %OnlineButton.disabled else ""
 	%OnlineButton.pressed.connect(_on_online_pressed)
 	zones = [[$PlayerDeck, $PlayerHand, $PlayerBoard, $PlayerResources, $PlayerGraveyard], [$ComputerDeck, $ComputerHand, $ComputerBoard, $ComputerResources, $ComputerGraveyard]]
 	resized.connect(_on_table_resized)
@@ -44,14 +59,37 @@ func _ready() -> void:
 	for card_name in card_manager.card_factory.preloaded_cards:
 		definitions[card_name] = card_manager.card_factory.preloaded_cards[card_name].info
 	_load_enemies(definitions)
-	var deck_error := deck_library.load_decks(definitions, config.starting_hand)
-	%DeckManager.setup(deck_library, card_manager.card_factory.preloaded_cards)
-	%DeckManager.closed.connect(_show_menu)
-	%DeckManager.decks_changed.connect(_update_active_deck)
-	if deck_error != "":
-		%DeckManager.get_node("%SaveStatus").text = deck_error + " The starter deck is available."
-	_update_active_deck()
+	_load_decks(definitions)
 	_show_menu()
+	_module_context = ModuleContext.new(self, deck_library)
+	for module in _modules.values() + discovered.extras:
+		add_child(module)
+		module.setup(_module_context)
+
+func _load_decks(definitions: Dictionary) -> void:
+	%ManageDecksButton.disabled = not _modules.has("decks")
+	if not _modules.has("decks"):
+		return
+	deck_library = _modules.decks.create_library()
+	deck_library.save_path = deck_save_path
+	var deck_error := deck_library.load_decks(definitions, config.starting_hand)
+	_deck_editor = _modules.decks.create_editor()
+	_deck_editor.name = "DeckManager"
+	_deck_editor.hide()
+	$UI.add_child(_deck_editor)
+	$UI.move_child(_deck_editor, %DiceRoll.get_index())
+	_deck_editor.owner = self
+	_deck_editor.unique_name_in_owner = true
+	_deck_editor.setup(deck_library, card_manager.card_factory.preloaded_cards)
+	_deck_editor.closed.connect(_show_menu)
+	_deck_editor.decks_changed.connect(_update_active_deck)
+	if deck_error != "":
+		_deck_editor.show_status(deck_error + " The starter deck is available.")
+
+## Shows decks that were replaced outside the deck editor.
+func refresh_decks() -> void:
+	_deck_editor.reload()
+	_update_active_deck()
 
 func _on_table_resized() -> void:
 	for side in zones:
@@ -59,7 +97,7 @@ func _on_table_resized() -> void:
 			container.update_card_ui.call_deferred()
 
 func _on_new_game_pressed() -> void:
-	if enemies.is_empty() or deck_library.validation_error(deck_library.decks[deck_library.active_deck].cards) != "":
+	if enemies.is_empty() or not _modules.has("rules") or deck_library == null or deck_library.validation_error(deck_library.decks[deck_library.active_deck].cards) != "":
 		return
 	_close_card_details()
 	_close_graveyard()
@@ -89,6 +127,8 @@ func _show_menu() -> void:
 	_close_pause_menu()
 	match_active = false
 	_close_session()
+	if _module_context != null:
+		_module_context._detach_screen()
 	selected = -1
 	views.clear()
 	for side in zones:
@@ -97,12 +137,13 @@ func _show_menu() -> void:
 	%HUD.hide()
 	%ResultScreen.hide()
 	%MainMenu.show()
-	%DeckManager.hide()
+	if _deck_editor != null:
+		_deck_editor.hide()
 	_update_active_deck()
-	if %NewGameButton.disabled:
-		%ManageDecksButton.grab_focus()
-	else:
-		%NewGameButton.grab_focus()
+	for button in [%NewGameButton, %ManageDecksButton, %QuitButton]:
+		if not button.disabled:
+			button.grab_focus()
+			break
 
 func _close_session() -> void:
 	%DiceRoll.hide()
@@ -114,6 +155,11 @@ func _close_session() -> void:
 		_online_provider = null
 
 func _update_active_deck() -> void:
+	for slot in ["rules", "decks"]:
+		if not _modules.has(slot):
+			%ActiveDeck.text = "Matches are unavailable. Module " + _module_errors[slot]
+			%NewGameButton.disabled = true
+			return
 	var deck: Dictionary = deck_library.decks[deck_library.active_deck]
 	%ActiveDeck.text = "Deck: " + deck.name
 	var error := deck_library.validation_error(deck.cards)
@@ -123,10 +169,12 @@ func _update_active_deck() -> void:
 
 func _on_manage_decks_pressed() -> void:
 	%MainMenu.hide()
-	%DeckManager.open()
+	_deck_editor.open()
 
 func _load_enemies(definitions: Dictionary, directory: String = "res://data/enemies") -> void:
-	var discovered := EnemyAI.discover(definitions, config.starting_hand, directory)
+	var discovered := {"enemies": [], "errors": []}
+	if _modules.has("enemy_ai") and _modules.has("rules"):
+		discovered = _modules.enemy_ai.discover(definitions, config.starting_hand, directory, _modules.rules.create_rules)
 	enemies = discovered.enemies
 	for error in discovered.errors:
 		push_error(error)
@@ -137,7 +185,9 @@ func _load_enemies(definitions: Dictionary, directory: String = "res://data/enem
 		if enemies[i].display_name == "Normal":
 			selected_enemy = i
 	%Difficulty.disabled = enemies.is_empty()
-	if enemies.is_empty():
+	if not _modules.has("enemy_ai"):
+		%DifficultyDescription.text = "No AI opponents. Module " + _module_errors.enemy_ai
+	elif enemies.is_empty():
 		%DifficultyDescription.text = "No valid enemies are available. Check data/enemies configuration."
 	else:
 		%Difficulty.select(selected_enemy)
@@ -150,7 +200,7 @@ func _on_quit_pressed() -> void:
 	get_tree().quit()
 
 func _on_online_pressed() -> void:
-	open_online(online_provider_scene.instantiate())
+	open_online(_modules.online.create_provider())
 
 ## Opens the shared lobby with an explicitly configured provider, never from AI mode.
 func open_online(provider: MultiplayerProvider) -> void:
@@ -158,7 +208,7 @@ func open_online(provider: MultiplayerProvider) -> void:
 	_online_provider = provider
 	add_child(provider)
 	if _lobby == null:
-		_lobby = preload("res://game/multiplayer/lobby.tscn").instantiate()
+		_lobby = _modules.online.create_lobby()
 		$UI.add_child(_lobby)
 		_lobby.closed.connect(_show_menu)
 		_lobby.match_started.connect(_on_online_match_started)

@@ -13,7 +13,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var main = load("res://game/board/main.tscn").instantiate()
 	main.match_seed = 3
-	main.deck_library.save_path = "user://test-duel-scene-%d.json" % OS.get_process_id()
+	main.deck_save_path = "user://test-duel-scene-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)
 	await process_frame

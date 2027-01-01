@@ -5,7 +5,10 @@ signal phase_changed(phase: String)
 signal action_resolved(events: Array)
 signal match_finished(winner: int)
 
-var rules := MatchRules.new()
+var rules: RulesEngine
+
+func _init(engine: RulesEngine) -> void:
+	rules = engine
 
 ## Ends the match by concession, including during the opponent's turn.
 func surrender(player_id: int) -> void:

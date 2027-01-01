@@ -287,7 +287,7 @@ func _check_replaced_rules() -> void:
 	var main := board()
 	Engine.print_error_messages = true
 	check(not main.deck_library.definitions.has("storm") and not main.card_manager.card_factory.preloaded_cards.has("storm"), "cards refused by the rules are left out")
-	check(main.enemies.size() == 9, "opponents that need a refused card are left out")
+	check(main.enemies.size() == 7, "opponents that need a refused card are left out")
 	check(main.session.rules_id == "double 2.0", "other players see which rules are installed")
 	main._on_new_game_pressed()
 	var rules: RulesEngine = main.session._turn_manager.rules

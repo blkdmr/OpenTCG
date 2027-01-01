@@ -103,11 +103,11 @@ The duel uses the pixel art in `assets/src/`; its card overlays show names, cost
 
 ## AI enemies
 
-Each enemy lives in `data/enemies/<enemy>/`: `deck.csv` lists `card_id,copies`, while `behavior.ini` defines its name, description, search limits and style. Duplicate a supplied folder, including `deck.csv.import`, and edit these files to add an opponent without changing code. Valid enemies appear automatically in the opening menu. Easy, Normal and Hard remain available alongside seven characters with different styles.
+Each enemy lives in `data/enemies/<enemy>/`: `deck.csv` lists `card_id,copies`, while `behavior.ini` defines its name, description, search limits and style. Duplicate a supplied folder, including `deck.csv.import`, and edit these files to add an opponent without changing code. Valid enemies appear automatically in the opening menu. Easy, Normal and Hard remain available alongside seven characters with their own decks and behavior.
 
-All enemies share deterministic minimax with alpha-beta pruning and iterative deepening, using the same rules as human players. Easy uses depth 2 with a budget of 128 simulations, Normal depth 4 / 1,024 simulations and Hard depth 8 / 4,096 simulations. Depth counts individual actions, including phase changes and ending a turn; the simulation budget is shared across all search iterations. The AI sees its current hand and the public board, without guessing hidden cards or future draws.
+All enemies share deterministic minimax with alpha-beta pruning and iterative deepening, using the same rules as human players. Easy uses depth 2 with a budget of 128 simulations, Normal depth 4 / 1,024 simulations and Hard depth 10 / 2,560 simulations. Depth counts individual actions, including phase changes and ending a turn; the simulation budget is shared across all search iterations. The AI sees its current hand and the public board, without guessing hidden cards or future draws.
 
-Four independent style intensities from 0 to 100 favor useful unit combat, spell removal, direct damage and board development. These preferences reward gains after costs and losses, never forbid legal actions and never override terminal wins or losses. Playing against AI works entirely offline.
+Four independent style intensities from 0 to 100 favor useful unit combat, spell removal, direct damage and board development. These preferences reward gains after costs and losses, never forbid legal actions and never override terminal wins or losses. `behavior.ini` can also set how much life, units, cards and energy are worth, the value of single keywords, cards and targets, and phases that change these priorities during the match. See [the opponents guide](docs/guide/opponents.md). Playing against AI works entirely offline.
 
 ## Play online
 

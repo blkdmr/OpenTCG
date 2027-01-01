@@ -3,7 +3,8 @@
 ## Current work (unreleased)
 
 - One match session shared by offline and online play, with filtered player views.
-- Configurable minimax opponents.
+- Configurable minimax opponents, with their own decks, priorities and
+  [phases](opponents.md#phases) set in `behavior.ini`.
 - Deck builder with independent decks for both players.
 - Online lobby and host/client matches through GD-Sync 1.0.2.
 - Linux and Windows export presets and source packaging.

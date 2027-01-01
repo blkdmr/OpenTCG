@@ -20,7 +20,17 @@ godot --headless --path . --script tests/test_modules.gd
 
 Import fresh checkouts before running scripts so global types and artwork are registered. Runners print completion markers and exit nonzero on failed checks. Also reject `SCRIPT ERROR`, `Parse Error` and `ERROR:` in logs: Godot may return zero after script failures. Use process timeouts for asynchronous tests.
 
-The enemy runner covers configuration validation/discovery, tactical minimax, consecutive actions by both seats, determinism, budgets, style tuning, useful-result scoring and unknown draws/overdraw/deck-out. The effects runner covers card validation, every keyword and effect, death chains, ties, views and random games with the whole catalog. The rules, session/privacy and multiplayer runners cover gameplay and authority with no configured cloud keys. Scene/deck/layout runners preserve input, focus, layout, JSON loading, deck editing, inspectors, graveyards, configurable enemies, delay, pause, surrender, restart and menu lifecycle. Privacy tests cover both seats, hidden zones, tokens, snapshots and malformed data. The simulated provider covers duplicates, stale requests, one pending request, initial acknowledgement, 15+15 second resynchronization/interruption, compatibility, Ready, codes and equivalent rule transitions. The real adapter's missing-configuration path also preserves the inert offline runtime.
+The enemy runner covers configuration validation/discovery, tactical minimax, consecutive actions by both seats, determinism, budgets, style tuning, useful-result scoring, optional priorities and phases, agreement with an exhaustive search and unknown draws/overdraw/deck-out. The effects runner covers card validation, every keyword and effect, death chains, ties, views and random games with the whole catalog. The rules, session/privacy and multiplayer runners cover gameplay and authority with no configured cloud keys. Scene/deck/layout runners preserve input, focus, layout, JSON loading, deck editing, inspectors, graveyards, configurable enemies, delay, pause, surrender, restart and menu lifecycle. Privacy tests cover both seats, hidden zones, tokens, snapshots and malformed data. The simulated provider covers duplicates, stale requests, one pending request, initial acknowledgement, 15+15 second resynchronization/interruption, compatibility, Ready, codes and equivalent rule transitions. The real adapter's missing-configuration path also preserves the inert offline runtime.
+
+## AI arena
+
+`tests/ai_arena.gd` is a manual tool, not a regression. It plays opponents against each other from both seats, with fixed seeds, and prints wins, decision times and play style:
+
+```bash
+godot --headless --path . --script tests/ai_arena.gd -- a=hard b=normal games=100
+```
+
+`script_a` or `script_b` selects another AI script with the same constructor, for example a saved earlier version. Run at least 100 matches before trusting a difference, and measure times with nothing else running.
 
 ## Real SDK processes
 

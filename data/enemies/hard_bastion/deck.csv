@@ -1,5 +1,8 @@
 card_id,copies
 resource,8
-soldier,4
-guardian,4
-bolt,4
+sentinel,3
+guardian,3
+vanguard,2
+viper,2
+leech,1
+rampart,1

@@ -4,6 +4,33 @@ const MatchRules = preload("res://modules/rules/match_rules.gd")
 const EnemyAI = preload("res://modules/enemy_ai/enemy_ai.gd")
 const EnemyAIModuleScript = preload("res://modules/enemy_ai/enemy_ai_module.gd")
 
+## Every optional preference, to append to a behavior that has none.
+const ALL_OPTIONS: String = """
+impact=5
+[weights]
+own_life=6
+enemy_life=7
+own_units=2.5
+enemy_units=1.5
+hand=2
+max_energy=4
+energy=0
+[keywords]
+taunt=5
+[cards]
+soldier=5
+bolt=-3
+[targets]
+soldier=4
+[phase.late]
+turn_from=1
+style/impact=3
+weights/hand=3
+keywords/taunt=2
+cards/guardian=4
+targets/guardian=4
+"""
+
 var failed: int = 0
 var checks: int = 0
 var definitions: Dictionary = {}
@@ -25,7 +52,7 @@ func _initialize() -> void:
 	for file_name in DirAccess.get_files_at("res://data/cards"):
 		var card_name := file_name.get_basename()
 		definitions[card_name] = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/%s.json" % card_name))
-	for test in ["test_configuration", "test_search", "test_budget", "test_hidden_information", "test_file_tuning", "test_styles", "test_style_results", "test_spell_categories"]:
+	for test in ["test_configuration", "test_search", "test_budget", "test_hidden_information", "test_file_tuning", "test_styles", "test_style_results", "test_spell_categories", "test_preferences", "test_phases", "test_option_errors", "test_equivalent_actions", "test_reference_search"]:
 		if call(test) != true:
 			failed += 1
 	for folder in DirAccess.get_directories_at(fixture_root):
@@ -80,21 +107,24 @@ func test_configuration() -> bool:
 		"easy": [2, 128, [0, 0, 0, 0]],
 		"easy_ember": [2, 128, [10, 0, 100, 20]],
 		"easy_rook": [2, 128, [100, 0, 0, 30]],
-		"hard": [8, 4096, [0, 0, 0, 0]],
-		"hard_bastion": [8, 4096, [100, 20, 10, 100]],
-		"hard_vex": [8, 4096, [10, 100, 80, 20]],
+		"hard": [10, 2560, [0, 0, 0, 0]],
+		"hard_bastion": [10, 2560, [60, 20, 10, 100]],
+		"hard_vex": [10, 2560, [10, 100, 40, 20]],
 		"normal": [4, 1024, [0, 0, 0, 0]],
 		"normal_alder": [4, 1024, [30, 10, 0, 100]],
 		"normal_mira": [4, 1024, [0, 100, 10, 40]],
 		"normal_warden": [4, 1024, [20, 10, 20, 60]],
 	}
 	check(discovered.enemies.map(func(enemy: EnemyAI) -> String: return enemy.behavior_path.get_base_dir().get_file()) == expected.keys(), "discovery sorts characters by folder name")
+	var decks: Array = []
 	for enemy: EnemyAI in discovered.enemies:
 		var folder := enemy.behavior_path.get_base_dir().get_file()
 		var settings: Array = expected[folder]
 		check(enemy.depth == settings[0] and enemy.node_budget == settings[1], "character uses its difficulty's search limits")
-		if folder != "normal_warden":
-			check(enemy.deck == {"resource": 8, "soldier": 4, "guardian": 4, "bolt": 4}, "characters share the same starter deck")
+		var neutral := folder in ["easy", "normal", "hard"]
+		check((enemy.deck == {"resource": 8, "soldier": 4, "guardian": 4, "bolt": 4}) == neutral, "only neutral enemies use the starter deck")
+		check(not decks.has(enemy.deck) or neutral, "every character has its own deck")
+		decks.append(enemy.deck)
 		check([enemy.style.unit_combat, enemy.style.spell_removal, enemy.style.direct_damage, enemy.style.board_development] == settings[2], "character loads its distinct configured style")
 		check(enemy.validation_error(definitions, 20).contains("at least 21"), "enemy minimum deck size follows opening settings")
 	for folder in ["easy", "hard", "normal"]:
@@ -161,7 +191,7 @@ func test_search() -> bool:
 	rules.state.players[1].life = 8
 	var greedy := shallow.choose_action(rules.state, rules.get_legal_actions())
 	var planned := enemy.choose_action(rules.state, rules.get_legal_actions())
-	check(greedy == {"type": "play", "card": bolt, "target": -1}, "one-action evaluation prefers face damage in the combination fixture")
+	check(greedy == {"type": "play", "card": bolt, "target": blocker}, "even a one-action search follows the fight that the action opens")
 	check(planned == {"type": "play", "card": bolt, "target": blocker}, "minimax clears a blocker to set up a four-action victory")
 	check(enemy.completed_depth == 4, "combination search completes all four action plies")
 	for i in range(4):
@@ -221,7 +251,8 @@ func test_budget() -> bool:
 	return true
 
 func test_hidden_information() -> bool:
-	var enemy := write_enemy("search", behavior_text, deck_text)
+	var enemy := write_enemy("search", behavior_text + ALL_OPTIONS, deck_text)
+	check(enemy.validation_error(definitions, 5) == "", "all options together are valid")
 	for category in enemy.style:
 		enemy.style[category] = 100
 	var rules := MatchRules.new()
@@ -435,3 +466,143 @@ func test_spell_categories() -> bool:
 	check(enemy.choose_action(rules.get_observation(0), rules.get_legal_actions()) == {"type": "play", "card": captain, "target": -1}, "the AI plays a unit that summons another")
 	check(before == var_to_str(rules.state.cards), "simulated summons leave the match unchanged")
 	return true
+
+func test_preferences() -> bool:
+	for player in range(2):
+		# One unit against one spell, both affordable but not together.
+		var rules := position()
+		rules.state.active_player = player
+		var bolt := add_card(rules, player, "bolt", "hand")
+		var soldier := add_card(rules, player, "soldier", "hand")
+		rules.state.players[player].energy = 2
+		var shallow := behavior_text.replace("depth=4", "depth=1")
+		var play_bolt := {"type": "play", "card": bolt, "target": -1}
+		var play_soldier := {"type": "play", "card": soldier, "target": -1}
+		for entry in [["", play_bolt], ["[cards]\nsoldier=10", play_soldier], ["[cards]\nbolt=-10", play_soldier], ["[weights]\nenemy_life=1", play_soldier], ["[weights]\nown_units=8", play_soldier], ["[weights]\nown_units=8\nenemy_life=50", play_bolt]]:
+			var enemy := write_enemy("preferences", shallow + "\n" + entry[0], deck_text)
+			check(enemy.validation_error(definitions, 5) == "" and enemy.choose_action(rules.state, rules.get_legal_actions()) == entry[1], "preference changes the card played: " + entry[0])
+
+		rules = position()
+		rules.state.active_player = player
+		bolt = add_card(rules, player, "bolt", "hand")
+		var leech := add_card(rules, 1 - player, "leech", "board")
+		var lancer := add_card(rules, 1 - player, "lancer", "board")
+		rules.state.cards[leech].health = 3
+		rules.state.cards[leech].attack = 3
+		rules.state.cards[lancer].health = 3
+		rules.state.cards[lancer].attack = 3
+		rules.state.players[player].energy = 2
+		for entry in [["[weights]\nenemy_life=1\n[targets]\nleech=10", leech], ["[weights]\nenemy_life=1\n[targets]\nlancer=10", lancer], ["[weights]\nenemy_life=1\n[keywords]\nlifesteal=10", leech], ["[weights]\nenemy_life=1\n[keywords]\npierce=10", lancer]]:
+			var enemy := write_enemy("preferences", shallow + "\n" + entry[0], deck_text)
+			check(enemy.choose_action(rules.state, rules.get_legal_actions()) == {"type": "play", "card": bolt, "target": entry[1]}, "preference changes the unit removed: " + entry[0])
+
+	var enemy := write_enemy("impact", behavior_text.replace("direct_damage=0", "direct_damage=100") + "\nimpact=4\n", deck_text)
+	var state := position().state
+	check(enemy._evaluate(state, 0, {"direct_damage": 10.0}) == enemy._evaluate(state, 0) + 20.0, "impact multiplies the style bonus")
+	check(enemy._evaluate(state, 0, {"cards": -3.0}) == enemy._evaluate(state, 0) - 3.0, "impact does not change the value of playing a card")
+	return true
+
+func test_phases() -> bool:
+	var ini := behavior_text + """
+[phase.low]
+own_life_below=6
+weights/own_life=9
+[phase.hurt]
+own_life_below=11
+turn_from=5
+weights/hand=7
+[phase.kill]
+enemy_life_below=6
+style/direct_damage=100
+[phase.rich]
+energy_from=4
+cards/soldier=3
+"""
+	var enemy := write_enemy("phases", ini, deck_text)
+	check(enemy.validation_error(definitions, 5) == "", "phases are valid")
+	for player in range(2):
+		for entry in [
+			[20, 20, 1, 0, {}], [10, 20, 4, 0, {}],
+			[10, 20, 5, 0, {"hand": 7.0}], [5, 5, 9, 9, {"own_life": 9.0}],
+			[6, 20, 1, 0, {}], [20, 5, 1, 0, {"direct_damage": 100}], [20, 6, 1, 3, {}], [20, 20, 1, 4, {"soldier": 3.0}],
+		]:
+			var rules := position()
+			rules.state.active_player = player
+			rules.state.players[player].life = entry[0]
+			rules.state.players[1 - player].life = entry[1]
+			rules.state.turn = entry[2]
+			rules.state.players[player].max_energy = entry[3]
+			enemy.choose_action(rules.state, rules.get_legal_actions())
+			var changed := {}
+			for section in ["weights", "style", "cards"]:
+				for key in enemy._settings[section]:
+					if enemy._settings[section][key] != enemy._behavior.base[section].get(key):
+						changed[key] = enemy._settings[section][key]
+			check(changed == entry[4], "the first matching phase applies, and only while it matches: %s" % [entry])
+	return true
+
+func test_option_errors() -> bool:
+	for entry in [
+		["[weights]\nlife=5", "life"], ["[weights]\nown_life=-1", "own_life"], ["[weights]\nhand=\"1\"", "hand"], ["[weights]\nhand=101", "hand"],
+		["impact=11", "impact"], ["impact=true", "impact"], ["bravery=5", "bravery"],
+		["[keywords]\ntaunt=21", "taunt"], ["[keywords]\ntuant=2", "tuant"], ["[cards]\nmissing=2", "missing"], ["[cards]\nbolt=-21", "bolt"],
+		["[targets]\nsoldier=-1", "soldier"], ["[targets]\nmissing=1", "missing"], ["[wieghts]\nhand=1", "wieghts"],
+		["[phase.a]\nweights/hand=1", "condition"], ["[phase.a]\nturn_from=0", "turn_from"], ["[phase.a]\nturn_from=2.5", "turn_from"],
+		["[phase.a]\nturn_from=2\nsearch/depth=9", "search/depth"], ["[phase.a]\nturn_from=2\nweights/life=9", "weights/life"],
+		["[phase.a]\nturn_from=2\ncards/missing=9", "missing"], ["[phase.a]\nturn_from=2\nhand=9", "hand"],
+	]:
+		var enemy := write_enemy("invalid", behavior_text + "\n" + entry[0] + "\n", deck_text)
+		var error := enemy.validation_error(definitions, 5)
+		check(error.begins_with(enemy.behavior_path) and error.contains(entry[1]), "invalid option reports its file and field: " + entry[0])
+	return true
+
+func test_equivalent_actions() -> bool:
+	var rules := position()
+	for i in range(4):
+		add_card(rules, 0, "soldier", "hand")
+	rules.state.players[0].energy = 2
+	var enemy := write_enemy("copies", behavior_text.replace("depth=4", "depth=1"), deck_text)
+	var actions := rules.get_legal_actions()
+	check(enemy.choose_action(rules.state, actions) == actions[0] and enemy.visited == 3, "identical copies are simulated once")
+	rules.state.cards[1].attack = 4
+	check(enemy.choose_action(rules.state, actions) == actions[1] and enemy.visited == 4, "a copy in a different condition is considered")
+	return true
+
+# Compares the search with a plain minimax that skips nothing, on positions of real matches.
+func test_reference_search() -> bool:
+	var ini := behavior_text.replace("node_budget=1024", "node_budget=1000000").replace("depth=4", "depth=1")
+	for folder in ["normal", "normal_warden", "easy_rook"]:
+		for options in ["", ALL_OPTIONS]:
+			var enemy := write_enemy("reference", ini + options, FileAccess.get_file_as_string("res://data/enemies/%s/deck.csv" % folder))
+			var rules := MatchRules.new()
+			rules.start(definitions, 5, null, enemy.deck, enemy.deck)
+			for step in range(50):
+				if rules.state.winner != -1:
+					break
+				var view := rules.get_observation(rules.state.active_player)
+				var action := enemy.choose_action(view, rules.get_legal_actions())
+				if step % 5 == 4:
+					enemy._known.clear()
+					check(enemy._search(view, 3, -INF, INF, {}) == _plain_search(enemy, view, 3, {}), "skipping equivalent work never changes a score")
+				rules.apply_action(rules.state.active_player, action)
+	return true
+
+func _plain_search(enemy: EnemyAI, state: MatchState, remaining: int, gains: Dictionary) -> float:
+	if state.winner != -1:
+		return enemy._evaluate(state, enemy._player, gains)
+	var maximizing := state.active_player == enemy._player
+	var scores: Array = []
+	if remaining == 0:
+		scores.append(enemy._evaluate(state, enemy._player, gains))
+		if not enemy._can_fight(state):
+			return scores[0]
+	var rules := MatchRules.new()
+	rules.state = state
+	for action in rules.get_legal_actions():
+		if remaining == 0 and action.type != "attack" and not (action.type == "advance" and state.phase == "main"):
+			continue
+		var next := MatchRules.new()
+		next.state = state.copy()
+		next.apply_action(state.active_player, action)
+		scores.append(_plain_search(enemy, next.state, maxi(0, remaining - 1), enemy._style_gains(state, next.state, action, gains)))
+	return scores.max() if maximizing else scores.min()

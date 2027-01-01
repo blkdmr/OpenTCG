@@ -45,17 +45,17 @@ Start by editing a card definition and running the game again. Adding a JSON pro
 
 Each folder in `data/enemies/` defines an enemy through two files: `deck.csv` lists `card_id,copies`, and `behavior.ini` supplies its name, description, search limits and style. Duplicate a supplied folder, including `deck.csv.import`, and edit these files to add an opponent without changing code. Valid enemies appear automatically in the opening menu.
 
-Easy, Normal and Hard are neutral opponents; six additional characters have different styles. All enemies share deterministic minimax with alpha-beta pruning and iterative deepening, using the same rules as human players.
+Easy, Normal and Hard are neutral opponents; seven additional characters have their own decks and behavior. All enemies share deterministic minimax with alpha-beta pruning and iterative deepening, using the same rules as human players.
 
 | Difficulty | Maximum depth in actions | Simulation budget per decision |
 | --- | ---: | ---: |
 | Easy | 2 | 128 |
 | Normal | 4 | 1,024 |
-| Hard | 8 | 4,096 |
+| Hard | 10 | 2,560 |
 
 Depth counts individual actions, including phase changes and ending a turn. The budget covers all search iterations. The AI sees its current hand and the public board without guessing hidden cards or future draws.
 
-The INI's four independent style intensities range from 0 to 100: `unit_combat`, `spell_removal`, `direct_damage` and `board_development`. They favor useful results after costs and losses, never forbid legal actions and never override terminal wins or losses.
+The INI's four independent style intensities range from 0 to 100: `unit_combat`, `spell_removal`, `direct_damage` and `board_development`. They favor useful results after costs and losses, never forbid legal actions and never override terminal wins or losses. `behavior.ini` can also set how much life, units, cards and energy are worth, the value of single keywords, cards and targets, and phases that change these priorities during the match. See [the opponents guide](docs/guide/opponents.md).
 
 ## Online play
 

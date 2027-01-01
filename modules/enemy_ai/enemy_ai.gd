@@ -1,7 +1,16 @@
 extends Opponent
 
+const Behavior = preload("behavior.gd")
+
+## Most that one style category can collect along a simulated sequence.
+const MAX_GAIN: float = 10.0
+## Card fields that never change what a card does.
+const PRESENTATION: Array[String] = ["id", "title", "front_image", "effect_text", "flavour_text"]
+enum Bound { EXACT, LOWER, UPPER }
+
 var deck_path: String
 var behavior_path: String
+## Style intensities outside phases.
 var style: Dictionary = {}
 var depth: int = 0
 var node_budget: int = 0
@@ -11,35 +20,26 @@ var _error: String = ""
 var _exhausted: bool = false
 var _player: int = 0
 var _create_rules: Callable
+var _behavior: Behavior
+## Values of the phase that applies to the current decision.
+var _settings: Dictionary = {}
+## Positions already searched in this decision, mapped to [score, Bound].
+var _known: Dictionary = {}
 
 func _init(deck_csv_path: String, behavior_ini_path: String, create_rules: Callable) -> void:
 	_create_rules = create_rules
 	deck_path = deck_csv_path
 	behavior_path = behavior_ini_path
-	var behavior := ConfigFile.new()
-	if behavior.load(behavior_path) != OK:
-		_error = behavior_path + ": could not read INI configuration."
+	_behavior = Behavior.new(behavior_path)
+	_error = _behavior.error
+	if _error != "":
 		return
-	for key in ["name", "description"]:
-		var value: Variant = behavior.get_value("enemy", key) if behavior.has_section_key("enemy", key) else null
-		if not value is String or value.strip_edges().is_empty():
-			_error = behavior_path + ": [enemy] %s must be a nonempty string." % key
-			return
-	display_name = behavior.get_value("enemy", "name")
-	description = behavior.get_value("enemy", "description")
-	for key in ["depth", "node_budget"]:
-		var value: Variant = behavior.get_value("search", key) if behavior.has_section_key("search", key) else null
-		if not value is int or value <= 0:
-			_error = behavior_path + ": [search] %s must be a positive integer." % key
-			return
-	depth = behavior.get_value("search", "depth")
-	node_budget = behavior.get_value("search", "node_budget")
-	for key in ["unit_combat", "spell_removal", "direct_damage", "board_development"]:
-		var value: Variant = behavior.get_value("style", key) if behavior.has_section_key("style", key) else null
-		if not value is int or value < 0 or value > 100:
-			_error = behavior_path + ": [style] %s must be an integer from 0 to 100." % key
-			return
-		style[key] = value
+	display_name = _behavior.display_name
+	description = _behavior.description
+	depth = _behavior.depth
+	node_budget = _behavior.node_budget
+	style = _behavior.base.style
+	_settings = _behavior.base
 	var file := FileAccess.open(deck_path, FileAccess.READ)
 	if file == null:
 		_error = deck_path + ": could not read CSV deck."
@@ -70,7 +70,7 @@ func validation_error(definitions: Dictionary, starting_hand: int) -> String:
 		total += deck[card_id]
 	if total < starting_hand + 1:
 		return deck_path + ": deck requires at least %d cards." % (starting_hand + 1)
-	return ""
+	return _behavior.reference_error(definitions)
 
 ## Searches copied public observations; depth counts actions, including phase/turn changes.
 ## The shared budget counts every simulated action across all iterative depths.
@@ -80,15 +80,18 @@ func choose_action(observation: MatchState, legal_actions: Array) -> Dictionary:
 	completed_depth = 0
 	_exhausted = false
 	_player = observation.active_player
+	_settings = _behavior.settings_for(observation, _player)
+	_known.clear()
 	if legal_actions.is_empty():
 		return {}
-	var best: Dictionary = legal_actions[0]
+	var actions := _distinct(observation, legal_actions)
+	var best: Dictionary = actions[0]
 	for limit in range(1, depth + 1):
-		var candidate: Dictionary = legal_actions[0]
+		var candidate: Dictionary = actions[0]
 		var best_score := -INF
 		var alpha := -INF
 		var evaluated := 0
-		for action in legal_actions:
+		for action in actions:
 			if visited >= node_budget:
 				_exhausted = true
 				break
@@ -110,6 +113,7 @@ func choose_action(observation: MatchState, legal_actions: Array) -> Dictionary:
 		if not _exhausted:
 			completed_depth = limit
 			best = candidate
+			# Starting from the best action so far lets the deeper search skip more.
 		elif completed_depth == 0 and evaluated > 0:
 			best = candidate
 		if _exhausted:
@@ -117,16 +121,36 @@ func choose_action(observation: MatchState, legal_actions: Array) -> Dictionary:
 	return best
 
 func _search(state: MatchState, remaining: int, alpha: float, beta: float, gains: Dictionary) -> float:
-	if remaining == 0 or state.winner != -1:
-		return _evaluate(state, _player, gains)
-	var rules: RulesEngine = _create_rules.call()
-	rules.state = state
-	var actions := rules.get_legal_actions()
-	if actions.is_empty():
+	if state.winner != -1:
 		return _evaluate(state, _player, gains)
 	var maximizing := state.active_player == _player
 	var best := -INF if maximizing else INF
-	for action in actions:
+	var key: Array = []
+	var lowest := alpha
+	var highest := beta
+	if remaining == 0:
+		# Fighting on is optional.
+		best = _evaluate(state, _player, gains)
+		if maximizing:
+			alpha = maxf(alpha, best)
+		else:
+			beta = minf(beta, best)
+		if alpha >= beta or not _can_fight(state):
+			return best
+	else:
+		key = _position_key(state, remaining, gains)
+		var known: Array = _known.get(key, [])
+		if not known.is_empty():
+			if known[1] == Bound.EXACT or (known[1] == Bound.LOWER and known[0] >= beta) or (known[1] == Bound.UPPER and known[0] <= alpha):
+				return known[0]
+	var rules: RulesEngine = _create_rules.call()
+	rules.state = state
+	var actions := rules.get_legal_actions()
+	if remaining == 0:
+		actions = actions.filter(func(action: Dictionary) -> bool: return action.type == "attack" or (action.type == "advance" and state.phase == "main"))
+	elif actions.is_empty():
+		return _evaluate(state, _player, gains)
+	for action in _distinct(state, actions):
 		if visited >= node_budget:
 			_exhausted = true
 			return best
@@ -135,7 +159,7 @@ func _search(state: MatchState, remaining: int, alpha: float, beta: float, gains
 		simulation.apply_action(state.active_player, action)
 		visited += 1
 		var next_gains := _style_gains(state, simulation.state, action, gains)
-		var score := _search(simulation.state, remaining - 1, alpha, beta, next_gains)
+		var score := _search(simulation.state, maxi(0, remaining - 1), alpha, beta, next_gains)
 		if _exhausted:
 			return best
 		if maximizing:
@@ -146,26 +170,85 @@ func _search(state: MatchState, remaining: int, alpha: float, beta: float, gains
 			beta = minf(beta, best)
 		if alpha >= beta:
 			break
+	if remaining > 0:
+		_known[key] = [best, Bound.UPPER if best <= lowest else (Bound.LOWER if best >= highest else Bound.EXACT)]
 	return best
+
+# At full depth only fights continue, so that no position is judged halfway through one.
+func _can_fight(state: MatchState) -> bool:
+	for id in state.players[state.active_player].board:
+		if state.cards[id].ready:
+			return true
+	return false
+
+## Keeps one of the actions that differ only in which identical copy of a card they use.
+func _distinct(state: MatchState, actions: Array) -> Array:
+	var copies := {}
+	var originals := {}
+	var seen := {}
+	var result: Array = []
+	for action in actions:
+		if action.type in ["play", "attack"]:
+			for id in [action.card, action.target]:
+				if not originals.has(id):
+					originals[id] = copies.get_or_add(_traits(id, state), id)
+			var key := Vector2i(originals[action.card], originals[action.target])
+			if seen.has(key):
+				continue
+			seen[key] = true
+		result.append(action)
+	return result
+
+# What a card is and its current condition, whichever copy it is. Unknown cards and
+# players have only their ID.
+func _traits(id: int, state: MatchState) -> Variant:
+	var card: Dictionary = state.cards.get(id, {})
+	if card.is_empty():
+		return id
+	var traits := card.duplicate()
+	for field in PRESENTATION:
+		traits.erase(field)
+	return traits
+
+## Identical for positions reached by playing the same actions in another order.
+func _position_key(state: MatchState, remaining: int, gains: Dictionary) -> Array:
+	var key := [remaining, state.active_player, state.phase, state.turn, state.resource_played, gains]
+	for data in state.players:
+		key.append_array([data.life, data.energy, data.max_energy, data.deck.size()])
+		for zone in ["hand", "board"]:
+			var cards: Array = data[zone].map(_traits.bind(state))
+			if cards.size() > 1:
+				cards.sort_custom(func(a: Variant, b: Variant) -> bool: return hash(a) < hash(b))
+			key.append(cards)
+		for zone in ["resources", "discard"]:
+			var ids: Array = data[zone].duplicate()
+			ids.sort()
+			key.append(ids)
+	return key
 
 # Track only useful results of our own actions, separately for each search branch.
 func _style_gains(before: MatchState, after: MatchState, action: Dictionary, gains: Dictionary) -> Dictionary:
 	if before.active_player != _player:
 		return gains
 	var category := ""
+	var bonus := 0.0
 	if action.type == "attack":
 		category = "direct_damage" if action.target == -1 else "unit_combat"
 	elif action.type == "play":
 		var card: Dictionary = before.cards[action.card]
+		bonus = _settings.cards.get(card.name, 0.0)
 		if card.type == "unit":
 			category = "board_development"
 		elif card.type == "spell":
 			category = _spell_category(before, after, action.target)
-	if category == "":
+	if category == "" and bonus == 0.0:
 		return gains
 	var result := gains.duplicate()
-	var useful := maxf(0.0, _material(after, _player) - _material(before, _player))
-	result[category] = minf(10.0, float(gains.get(category, 0.0)) + useful)
+	if category != "":
+		var useful := maxf(0.0, _material(after, _player) - _material(before, _player))
+		result[category] = minf(MAX_GAIN, float(gains.get(category, 0.0)) + useful)
+	if bonus != 0.0:
+		result.cards = float(gains.get("cards", 0.0)) + bonus
 	return result
 
 # Judges a spell by its result, so that new kinds of spells need no change here.
@@ -174,32 +257,42 @@ func _spell_category(before: MatchState, after: MatchState, target: int) -> Stri
 		return "board_development" if before.cards[target].owner == _player else "spell_removal"
 	if after.players[1 - _player].life < before.players[1 - _player].life:
 		return "direct_damage"
-	if _board_value(after, 1 - _player) < _board_value(before, 1 - _player):
+	if _board_value(after, 1 - _player, false) < _board_value(before, 1 - _player, false):
 		return "spell_removal"
-	return "board_development" if _board_value(after, _player) > _board_value(before, _player) else ""
+	return "board_development" if _board_value(after, _player, true) > _board_value(before, _player, true) else ""
 
 func _evaluate(state: MatchState, player: int, gains: Dictionary = {}) -> float:
 	if state.winner != -1:
 		return INF if state.winner == player else -INF
 	var score := _material(state, player)
 	for category in gains:
-		score += 0.5 * (style[category] / 100.0) * gains[category]
+		if category == "cards":
+			score += gains.cards
+		else:
+			score += 0.5 * _settings.impact * (_settings.style[category] / 100.0) * gains[category]
 	return score
 
 func _material(state: MatchState, player: int) -> float:
+	var weights: Dictionary = _settings.weights
 	var score := 0.0
 	for i in range(2):
+		var own := i == player
 		var data: Dictionary = state.players[i]
-		var value: float = data.life * 5.0 + data.hand.size()
-		value += data.max_energy * 3.0 + data.energy * 0.5
-		value += _board_value(state, i)
-		score += value if i == player else -value
+		var value: float = data.life * (weights.own_life if own else weights.enemy_life) + data.hand.size() * weights.hand
+		value += data.max_energy * weights.max_energy + data.energy * weights.energy
+		value += _board_value(state, i, own)
+		score += value if own else -value
 	return score
 
-# Each remaining keyword adds a little, so the AI prefers keeping or removing such units.
-func _board_value(state: MatchState, player: int) -> float:
+func _board_value(state: MatchState, seat: int, own: bool) -> float:
+	var weight: float = _settings.weights.own_units if own else _settings.weights.enemy_units
 	var value := 0.0
-	for id in state.players[player].board:
+	for id in state.players[seat].board:
 		var card: Dictionary = state.cards[id]
-		value += (card.attack + card.health) * 2.0 + card.get("keywords", []).size()
+		value += (card.attack + card.health) * weight
+		# Remaining keywords make a unit worth keeping or removing.
+		for keyword in card.get("keywords", []):
+			value += _settings.keywords.get(keyword, 1.0)
+		if not own:
+			value += _settings.targets.get(card.name, 0.0)
 	return value

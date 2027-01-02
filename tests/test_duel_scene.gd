@@ -11,7 +11,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var main = load("res://game/board/main.tscn").instantiate()
+	var main = load("res://client/board/main.tscn").instantiate()
 	main.match_seed = 3
 	main.deck_save_path = "user://test-duel-scene-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)

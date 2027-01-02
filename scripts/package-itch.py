@@ -12,16 +12,19 @@ release.mkdir(exist_ok=True)
 archive = release / "OpenTCG.zip"
 files = [ROOT / name for name in (
     "project.godot", "export_presets.cfg", "LICENSE.md", "docs/.gdignore",
+    # Needed to build the server image.
+    ".dockerignore", "scripts/setup-godot.py",
 )]
-for directory in ("core", "game", "modules", "data", "assets", "docs/guide"):
+for directory in ("core", "client", "server", "shared", "modules", "data", "assets", "docs/guide",
+                  "addons/com.heroiclabs.nakama"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
-# The profile module has its own repository and may be checked out here.
-files = [path for path in files if ROOT / "modules/profile" not in path.parents]
+# Left by compiling the Nakama code without Docker.
+files = [path for path in files if not {"node_modules", "build"} & set(path.relative_to(ROOT).parts)]
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
     output.write(ROOT / "RELEASE.md", "OpenTCG/README.md")
     for path in sorted(files):
-        if path.suffix == ".tmp" or path.relative_to(ROOT).as_posix().casefold() == "addons/gd-sync/keys.cfg":
+        if path.suffix == ".tmp" or path.name == ".env":
             continue
         output.write(path, Path("OpenTCG") / path.relative_to(ROOT))
 

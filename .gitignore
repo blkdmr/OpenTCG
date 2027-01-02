@@ -3,9 +3,14 @@
 /android/
 /release/
 /build/
-/addons/
-# Separate repository: https://github.com/blkdmr/opentcg-profile
-/modules/profile/
+/addons/*
+# The only SDK shipped with the project, for modules/profile/
+!/addons/com.heroiclabs.nakama/
+# Compiled Nakama code
+modules/*/server/nakama/node_modules/
+modules/*/server/nakama/build/
+# Secrets read by docker compose
+.env
 
 
 # Generated itch.io package and website assets (python3 scripts/package-itch.py)

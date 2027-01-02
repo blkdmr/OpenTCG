@@ -108,7 +108,7 @@
   <li><a href="deck-builder.html">Deck builder</a>: search the catalog, save a playable deck and understand the local storage format.</li>
 </ol>
 <h2>Features and architecture</h2>
-<p>The <a href="./#features">framework features</a> include reusable hands and piles, card animation and movement history, a playable card battle system, configurable offline minimax enemies and a deck editor. OpenTCG keeps shared interactions in <code>core/</code> and game-specific behavior in <code>game/</code>.</p>
+<p>The <a href="./#features">framework features</a> include reusable hands and piles, card animation and movement history, a playable card battle system, configurable offline minimax enemies and a deck editor. OpenTCG keeps shared interactions in <code>core/</code> and the example game in <code>client/</code>, <code>server/</code> and <code>shared/</code>.</p>
 <p>The board reads filtered <code>MatchSession</code> views and submits actions. The match rules resolve legal actions; the board does not maintain a second rules implementation. Offline AI and online play use the same board and rule engine.</p>
 <ul>
   <li><a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md">Component API reference</a>: CardManager, Card, CardContainer, Hand, Pile and factories.</li>
@@ -116,7 +116,7 @@
   <li><a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md">Testing guide</a>: headless regression runners and real SDK local-transport checks.</li>
 </ul>
 <h2>Online play and project requirements</h2>
-<p>Friendly one-on-one multiplayer includes a room lobby and a GD-Sync adapter. Cloud play requires your own project keys; cloud relay and matches between different networks remain acceptance work. Offline AI requires no account or network.</p>
+<p>One-on-one online play uses a match server that is part of the project, with a queue and private rooms. You run the server yourself; see the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/server.md">server guide</a>. Offline AI requires no account or network.</p>
 <p>Read the <a href="faq.html">requirements and licensing FAQ</a>, <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md">multiplayer status</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md">dependency configuration</a> before distributing an online build.</p>
 <h2>Development history</h2>
 <p>The <a href="changelog.html">changelog overview</a> distinguishes current OpenTCG work from the original Card Framework history. The repository documentation remains the detailed reference.</p>

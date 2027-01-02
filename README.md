@@ -23,7 +23,7 @@ AI opponents, friendly one-on-one multiplayer, customizable game rules, and reus
 
 1. [Download OpenTCG from itch.io](https://blkdmr.itch.io/opentcg) and extract the source project, or clone this repository.
 2. Import `project.godot` in **Godot 4.7+**, standard GDScript edition.
-3. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
+3. Wait for asset import, then press **F5** to run `client/board/main.tscn`.
 4. Choose an enemy in the opening menu and press **Start match**. Play resources and creatures, then advance to combat or end your turn. Press **Escape** to pause and choose **Resume** or **Surrender**; the result screen lets you play again or return to the menu.
 5. Edit a definition in `data/cards/` and run again to see the change.
 
@@ -51,13 +51,15 @@ The user guide is a set of Markdown files in `docs/guide/`. Start from the
 ```text
 res://
 |-- core/                 # Shared card components, independent of the duel rules
-|-- game/                 # Your game: edit these scenes and scripts directly
+|-- client/               # The game on the player's computer: edit these scenes directly
 |   |-- board/            # Main scene, UI controller and game-specific zones
 |   |-- cards/            # Card view and configured JSON factory
-|   |-- decks/            # Card catalog, deck editor and local deck storage
-|   |-- match/            # State, rules, turn flow and match configuration type
-|   |-- ai/               # Configurable minimax opponent
+|   |-- match/            # Session that connects the board to the rules or the server
+|   |-- modules/          # Contracts of the client part of each module
 |   `-- ui/               # Shared menu and HUD theme
+|-- server/               # Match server: logins, pairing and online matches
+|-- shared/               # State, protocol, turn flow and contracts used by both
+|-- modules/              # Replaceable rules, AI, decks, online play and accounts
 |-- data/
 |   |-- cards/            # JSON card definitions and starter deck copies
 |   |-- match_config.tres # Life, hand size, board capacity and energy limit
@@ -73,13 +75,13 @@ res://
 `-- site/                 # Static website source
 ```
 
-`core/` contains the Card Framework components used by OpenTCG: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. The shared components need no addon installation; online play has separate SDK requirements below.
+`core/` contains the Card Framework components used by OpenTCG: `CardManager`, `Card`, `CardContainer`, `Hand`, `Pile`, and factories. They handle dragging, layout, animation, JSON loading and movement history. The shared components need no addon installation.
 
-`game/` contains the example game that you are expected to change. It also defines the contracts of the parts in `modules/`. Rules and state have no scene references. `TurnManager` accepts actions from both the UI and the AI, and the board displays the resulting state. The core components have no dependency on `game/`, `modules/`, `data/` or the supplied artwork.
+`client/` contains the example game that you are expected to change, and `server/` the process that runs online matches. Both use `shared/` and the parts in `modules/`. Rules and state have no scene references, so the same engine runs on both sides. `TurnManager` accepts actions from players and from the AI, and the board displays the resulting state. The core components have no dependency on the other folders or the supplied artwork.
 
 ## Modules
 
-The rules, the AI, the decks and online play are separate folders in `modules/`. To install another version of one, replace the contents of its folder, or keep both and change one line in `modules/modules.cfg`. See [the module guide](docs/guide/modules.md). An optional module, [OpenTCG Profile](https://github.com/blkdmr/opentcg-profile), adds accounts and cloud decks on a Nakama server.
+The rules, the AI, the decks, online play and accounts are separate folders in `modules/`. To install another version of one, replace the contents of its folder, or keep both and change one line in `modules/modules.cfg`. See [the module guide](docs/guide/modules.md).
 
 ## Make it your own
 
@@ -88,12 +90,12 @@ The rules, the AI, the decks and online play are separate folders in `modules/`.
 | Card names, costs, stats, damage, effect and flavour text, and starter deck copies | `data/cards/*.json` |
 | Life, opening hand, hand limit, creature capacity and energy cap | `data/match_config.tres` |
 | Enemy decks, names, descriptions, styles and search limits | `data/enemies/*/deck.csv` and `behavior.ini` |
-| Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
-| Table layout and controls | `game/board/main.tscn` and `main.gd` alongside it |
-| Menu and HUD colors, panels and buttons | `game/ui/duel_theme.tres` |
+| Card appearance and back texture | `client/cards/battle_card.tscn` and `client/cards/card_factory.tscn` |
+| Table layout and controls | `client/board/main.tscn` and `main.gd` alongside it |
+| Menu and HUD colors, panels and buttons | `client/ui/duel_theme.tres` |
 | Deck catalog, editor and saved decks | `modules/decks/` |
 | Rules, legal actions and resolution | `modules/rules/match_rules.gd` |
-| Game state and turn flow | `game/match/match_state.gd` and `turn_manager.gd` |
+| Game state and turn flow | `shared/match/match_state.gd` and `turn_manager.gd` |
 | Opponent decisions | `modules/enemy_ai/` |
 | Shared interactions and layout | `core/` |
 
@@ -111,33 +113,18 @@ Four independent style intensities from 0 to 100 favor useful unit combat, spell
 
 ## Play online
 
-The multiplayer implementation is included, but cloud play requires your own GD-Sync project configuration. Simulations and separate processes using the real SDK's local transport have been verified; cloud relay and Windows/Linux matches across different networks still require validation. See the [implementation status](docs/MULTIPLAYER.md) and [remaining acceptance work](docs/MULTIPLAYER_ROADMAP.md).
+Online play runs on a match server that is part of this project, with accounts stored by Nakama in PostgreSQL. With Docker, one command starts all three:
 
-### Configure GD-Sync
+```bash
+docker compose -f modules/profile/server/docker-compose.yml up --build
+```
 
-1. Create or sign in to a [GD-Sync account](https://www.gd-sync.com/) and generate a public/private client key pair in **API Keys**, as described in the [official configuration guide](https://www.gd-sync.com/docs/getting-started). Use the same GD-Sync project and key pair for both participants.
-2. The integration expects GD-Sync 1.0.2 in `addons/GD-Sync/`. This directory is currently ignored by Git, so a fresh clone does not include the vendor SDK. Use the owner-supplied SDK or a release that explicitly includes it. Keep its Godot editor plugin **disabled**: OpenTCG initializes it only when connecting online.
-3. Copy [modules/online/gdsync_keys.example.cfg](modules/online/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and replace the empty values with your project's client keys:
-
-   ```ini
-   [keys]
-   publicKey="YOUR_PROJECT_PUBLIC_KEY"
-   privateKey="YOUR_PROJECT_PRIVATE_KEY"
-   ```
-
-   Alternatively, set `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` in the environment of the running Godot editor or game.
-4. Run both instances with matching game versions, card definitions and match settings. Native exports include `keys.cfg` when it is present at export time; source archives exclude it, so each source checkout needs its own configuration.
-
-The real key file is ignored by Git. Keep keys out of `project.godot`, logs, commits and source archives. Without configuration, the lobby reports **Online play is not configured in this build**. Playing against AI requires no account, keys or network connection.
-
-### Create or join a match
-
-Choose **Play online**, create a room and share its eight-character code. Your friend joins with that code, both players select their decks and confirm Ready, then the creator starts. Online menus block local input without stopping the opponent. A lost connection interrupts the match; there is no reconnection or host migration.
+Register under **Account**, then choose **Play online**. Players enter a queue with **Find match**, or meet with an eight-character code through **Create room** and **Join room**. The server runs the rules and sends each player only their own view. Leaving a match that has started loses it; there is no reconnection. See [online play](docs/guide/online.md) for playing as guests without Docker, and for the server address. Playing against AI needs no server, account or network connection.
 
 ## License and credits
 
 - **Framework code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
-- **Online dependency:** GD-Sync 1.0.2 retains its [own license](addons/GD-Sync/LICENSE). See [configuration and dependency details](docs/DEPENDENCIES.md); the project owner is responsible for reviewing distribution terms before release.
 - **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved.
+- **Nakama Godot SDK** 3.4.0, used by the accounts module: [Apache-2.0](addons/com.heroiclabs.nakama/LICENSE).
 - **Font:** [BoldPixels Font by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The font retains its own license.
 - **Earlier inspiration:** [Simple Card Pile UI](https://github.com/insideout-andrew/simple-card-pile-ui) and [Rosetta Code FreeCell deals](https://rosettacode.org/wiki/Deal_cards_for_FreeCell).

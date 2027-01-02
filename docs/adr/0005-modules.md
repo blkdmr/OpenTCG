@@ -1,6 +1,7 @@
 # ADR 0005: Replaceable parts in module folders
 
 **Status:** Accepted by the project owner on 2027-01-01. Replaces the unreleased addon system of the same day.
+[ADR 0007](0007-match-server.md) adds server parts and the accounts slot, where the Nakama profile now belongs, and removes GD-Sync.
 
 ## Decision
 

@@ -1,52 +1,63 @@
 # Online play
 
-One-on-one friendly matches with a room code, using the
-[GD-Sync](https://www.gd-sync.com/) service. You need your own GD-Sync project keys.
+One-on-one matches against anyone or with a friend. A [match server](server.md) runs the
+rules, so no player can see the other's hand or change the result.
 
-> [!WARNING]
-> Tested with a simulated connection and GD-Sync's local transport. The cloud relay and
-> matches across different networks have not been validated yet. Test them before you
-> publish a game.
+## Try it on one computer
 
-## Setup
+With Docker, start the database, the account service and the match server:
 
-1. Create a [GD-Sync account](https://www.gd-sync.com/) and generate a public/private key
-   pair under **API Keys**.
-2. Install GD-Sync **1.0.2** in `addons/GD-Sync/`. It is not part of the repository or the
-   source download. Keep its editor plugin **disabled**: the game starts it only when you
-   go online.
-3. Copy `modules/online/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill it:
+```bash
+docker compose -f modules/profile/server/docker-compose.yml up --build
+```
 
-    ```ini
-    [keys]
-    publicKey="YOUR_PUBLIC_KEY"
-    privateKey="YOUR_PRIVATE_KEY"
-    ```
+Then run the game twice. In the editor, **Debug > Customize Run Instances** starts two copies.
+Open **Account** in both, register a different player in each, and choose **Play online**.
+Open both account screens before you register: copies on one computer share the saved login,
+and a copy opened later would log in as the first player.
 
-    You can use the `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` environment variables
-    instead.
+Without Docker, [play as guests](modules.md#accounts) and start only the match server:
 
-> [!CAUTION]
-> Do not commit your keys or paste them into logs. Note that native builds include
-> `keys.cfg` when it exists at export time.
+```bash
+godot --headless --path . server/main.tscn
+```
 
 ## Play
 
-1. One player chooses **Play online**, creates a room and shares the eight-character code.
-2. The other joins with that code.
-3. Both pick a deck and press **Ready**. The creator starts the match.
+1. Choose a deck.
+2. Press **Find match** to play against the next person who does the same. To play with a
+   friend, press **Create room** and share the eight-character code; your friend enters it
+   under **Join room**.
+3. The match starts as soon as both players are there.
 
-Both players need the same game version, rules module, cards and match settings.
+Everyone needs the same rules module, cards and match settings as the server. Online decks
+can have at most 200 cards.
 
 ## How it behaves
 
-- The creator is the **host** and runs the rules. The other player only receives their own
-  view and sends the actions they want.
-- A dishonest host could inspect both hands, so this is meant for play between friends.
-- A lost connection ends the match. There is no reconnection or host migration.
+- Leaving or losing the connection after the match has started loses it. There is no
+  reconnection.
+- A turn that takes longer than two minutes is ended by the server.
+- Players log in first, and an account can be connected once at a time. Without the
+  [accounts module](modules.md#accounts) everyone is a guest.
 
-Online play is a [module](modules.md): without `modules/online/` the game is offline only. To
-use another network service, return your own `MultiplayerProvider`
-(`game/modules/multiplayer_provider.gd`) from `create_provider()` in
-`modules/online/online_module.gd`. Protocol details are in
+## Point the game to your server
+
+Edit `modules/online/server.cfg` before you export the game, and `modules/profile/server.cfg`
+for the account service:
+
+```ini
+[server]
+
+url="wss://play.example.com"
+```
+
+Use `wss://` for every server that is not on your own machine. With `ws://`, login tokens
+travel unencrypted.
+
+## Use another network service
+
+Online play is a [module](modules.md): without `modules/online/` the game is offline only.
+To change the transport, replace both ends: `MultiplayerProvider` on the client and
+`ServerTransport` on the server. Protocol details are in
 [MULTIPLAYER.md](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md).

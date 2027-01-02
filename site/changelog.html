@@ -111,12 +111,12 @@
 <ul>
   <li>Shared offline MatchSession, filtered board views and regression coverage for both player perspectives.</li>
   <li>Independent decks for both logical players, preserving the starter-deck defaults.</li>
-  <li>Provider-independent lobby, host/client sessions and a shared online board.</li>
-  <li>GD-Sync 1.0.2 integration with lazy initialization, client-key configuration and separate-process local-transport tests.</li>
+  <li>A match server in GDScript with a queue and private rooms, and a shared online board.</li>
+  <li>Separate client, server and shared folders, and modules with a part for each side.</li>
   <li>Godot 4.7.2 desktop setup, Linux and Windows export presets and regression CI.</li>
   <li>OpenTCG branding, English interface, source packaging and a GitHub Pages website.</li>
 </ul>
-<p>Cloud relay, service quota checks and cross-network Windows/Linux acceptance remain open. See the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER_ROADMAP.md">multiplayer acceptance roadmap</a>. An implemented adapter is not evidence that every external network scenario has been verified.</p>
+<p>Docker images, TLS and matches between different networks remain to be verified. See the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER_ROADMAP.md">online roadmap</a>.</p>
 <h2>Foundation: Card Framework 1.4.0</h2>
 <p>OpenTCG builds on Card Framework 1.4.0. Its upstream history includes shared card interactions, hands and piles, JSON factories, editor previews and layout fixes. These are foundation release numbers, not new OpenTCG release dates or compatibility promises.</p>
 <p>Use the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/CHANGELOG.md">full changelog</a> for upstream migration details and the <a href="https://github.com/blkdmr/OpenTCG/commits/main/">commit history</a> for subsequent source changes. The <a href="getting-started.html">current setup guide</a> documents OpenTCG's Godot requirement.</p>

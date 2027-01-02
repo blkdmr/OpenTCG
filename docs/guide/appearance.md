@@ -2,16 +2,16 @@
 
 | To change | Edit |
 | --- | --- |
-| Card layout | `game/cards/battle_card.tscn` |
-| Card back and data folders | `game/cards/card_factory.tscn` |
+| Card layout | `client/cards/battle_card.tscn` |
+| Card back and data folders | `client/cards/card_factory.tscn` |
 | Card frames | `assets/src/card-frame-front.svg`, `card-frame-back.svg` |
-| Table and HUD | `game/board/main.tscn` |
-| Colors, panels, buttons | `game/ui/duel_theme.tres` |
+| Table and HUD | `client/board/main.tscn` |
+| Colors, panels, buttons | `client/ui/duel_theme.tres` |
 | Font | **Project Settings > GUI > Theme > Custom Font** |
 
 ## Cards
 
-`_render()` in `game/board/main.gd` fills each card: title, cost, attack and health. It finds
+`_render()` in `client/board/main.gd` fills each card: title, cost, attack and health. It finds
 those nodes by name (`%CardTitle`, `%Cost`, `%Attack`, `%Health`, `%Art`,
 `%UnavailableOverlay`), so keep the names when you rearrange the card.
 

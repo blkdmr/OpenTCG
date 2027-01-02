@@ -7,27 +7,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] — OpenTCG distribution
 
 ### Added
+- Dedicated match server in GDScript (`server/`): logins, queue, private rooms, a turn limit and matches that no player hosts, with a `Server` export preset, a Dockerfile and a compose file.
+- Modules can have a server part (`server_entry`) next to the client one, and an optional `accounts` slot identifies players and stores their data with atomic updates.
 - Optional enemy behavior: style `impact`, `[weights]`, `[keywords]`, `[cards]`, `[targets]` and conditional `[phase.*]` sections, with errors for unknown fields, cards and keywords. `tests/ai_arena.gd` plays opponents against each other to check their balance.
 - Card abilities as data: 13 unit keywords, and damage, heal, buff, draw and summon effects with automatic or chosen targets, on play or on death. Invalid cards are reported and left out through the optional `RulesModule.card_errors()`. Fourteen example cards, outside the starter deck, and the opponent Normal - Warden.
 - Spells can target your own units by click or drag, and the inspector shows active keywords and the current maximum life.
 - Replaceable modules in `modules/`: rules, enemy AI, decks and online play are read from the folders named in `modules/modules.cfg` and checked against the contracts in `game/modules/`. Extra modules add menu entries and screens. `scripts/package-module.py` builds a distributable archive.
 - The lobby refuses players whose rules modules differ, and an illegal AI choice no longer stalls a match.
-- Optional [OpenTCG Profile](https://github.com/blkdmr/opentcg-profile) module, in its own repository: accounts and cloud decks on a Nakama server with server-only writes.
+- Accounts module in `modules/profile/`: logins, cloud decks and online results in Nakama and PostgreSQL, written only by server code. It was first developed in the separate `opentcg-profile` repository. The Nakama Godot SDK 3.4.0 ships in `addons/`.
 - Folder-based enemy CSV decks and INI behavior settings, automatic menu discovery, validation and raw-data desktop export support.
 - Deterministic minimax with alpha-beta pruning, iterative deepening, shared action budgets and public-information simulation, with tactical and configuration regressions.
-- Supplied GD-Sync 1.0.2 adapter, lazy runtime activation, protected targeted protocol endpoint, configuration example and key-safe source packaging.
-- Real SDK process tests for complete matches, surrender, disconnection, late admission and rapid session cancellation; documented SDK compatibility patches.
 - Matching Godot 4.7.2 setup and desktop CI, native Linux/Windows builds, corrected Windows icon reference and Linux headless smoke verification.
 - Linux export preset alongside the existing Windows preset, with explicit JSON/license/credit inclusion and data-pack smoke verification.
-- Provider-independent lobby UI and host/client sessions, bounded application messages, Ready/deck compatibility, initial acknowledgement, request deduplication/rejection/resynchronization, interruption handling and simulated two-peer/shared-board tests. Online menus block local input without globally pausing reception; the online button uses the supplied GD-Sync adapter with project client-key configuration.
+- Provider-independent lobby UI and host/client sessions, bounded application messages, Ready/deck compatibility, initial acknowledgement, request deduplication/rejection/resynchronization, interruption handling and simulated two-peer/shared-board tests. Online menus block local input without globally pausing reception.
 - Shared offline `MatchSession` with turn-driven AI scheduling, cancellable pause-aware delay and a filtered board contract.
 - Observer-specific plain snapshots, opaque visible-card tokens, anonymous backs, snapshot validation/encoding and regression coverage for both seats.
 - Independent optional decks for both logical players, preserving the existing starter-deck defaults.
-- Architecture, multiplayer status/roadmap, dependencies, testing documentation and architecture decisions. GD-Sync implementation is authorized by the owner, with release/license review retained by the owner.
+- Architecture, multiplayer status/roadmap, dependencies, testing documentation and architecture decisions.
 - English landing page and GitHub Pages deployment workflow.
 - itch.io source packaging script, store copy, release instructions, and refreshed runtime screenshots of all three examples.
 
 ### Changed
+- `game/` is split into `client/` and `shared/`. Module API version 2: manifests need `api_version=2`, `MultiplayerProvider` only talks to the server, and `OnlineLobby.setup()` receives the accounts module.
+- Protocol version 4, with lobby messages for the server. Online matches start when two players are paired, without a Ready step.
 - Enemy AI 1.2.0 skips equivalent actions and positions, and follows a fight to its end before judging it. Hard searches 10 actions with a budget of 2,560 simulations instead of 8 and 4,096.
 - Ember, Rook, Alder, Mira, Bastion and Vex have their own decks, and all seven characters use the new behavior options.
 - Protocol version 3: visible cards include `max_health` and `keywords`, and spells no longer require `damage`.

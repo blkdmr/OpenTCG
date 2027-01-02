@@ -2,7 +2,7 @@ extends OnlineModule
 
 
 func create_provider() -> MultiplayerProvider:
-	return preload("gdsync_provider.tscn").instantiate()
+	return preload("websocket_provider.gd").new()
 
 
 func create_lobby() -> OnlineLobby:

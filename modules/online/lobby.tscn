@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="lobby.gd" id="1"]
-[ext_resource type="Theme" path="res://game/ui/duel_theme.tres" id="2"]
+[ext_resource type="Theme" path="res://client/ui/duel_theme.tres" id="2"]
 
 [node name="Lobby" type="Control"]
 layout_mode = 3
@@ -39,20 +39,40 @@ layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="DeckSection" type="VBoxContainer" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DeckLabel" type="Label" parent="Center/Panel/Column/DeckSection"]
+layout_mode = 2
+text = "Your deck"
+
+[node name="DeckChoice" type="OptionButton" parent="Center/Panel/Column/DeckSection"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+clip_text = true
+
 [node name="Choice" type="VBoxContainer" parent="Center/Panel/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="FindMatch" type="Button" parent="Center/Panel/Column/Choice"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Find match"
+
 [node name="CreateRoom" type="Button" parent="Center/Panel/Column/Choice"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Host a match"
+text = "Create room"
 
 [node name="ChooseJoin" type="Button" parent="Center/Panel/Column/Choice"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Join a match"
+text = "Join room"
 
 [node name="JoinForm" type="VBoxContainer" parent="Center/Panel/Column"]
 unique_name_in_owner = true
@@ -100,46 +120,8 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
+text = "Share this code with your friend."
 horizontal_alignment = 1
-
-[node name="DeckSection" type="VBoxContainer" parent="Center/Panel/Column"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="DeckLabel" type="Label" parent="Center/Panel/Column/DeckSection"]
-layout_mode = 2
-text = "Your deck"
-
-[node name="DeckChoice" type="OptionButton" parent="Center/Panel/Column/DeckSection"]
-unique_name_in_owner = true
-layout_mode = 2
-disabled = true
-clip_text = true
-
-[node name="MatchActions" type="VBoxContainer" parent="Center/Panel/Column"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Readiness" type="Label" parent="Center/Panel/Column/MatchActions"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="Ready" type="Button" parent="Center/Panel/Column/MatchActions"]
-unique_name_in_owner = true
-layout_mode = 2
-disabled = true
-text = "Ready"
-
-[node name="StartMatch" type="Button" parent="Center/Panel/Column/MatchActions"]
-unique_name_in_owner = true
-layout_mode = 2
-disabled = true
-text = "Start match"
 
 [node name="Back" type="Button" parent="Center/Panel/Column"]
 unique_name_in_owner = true

@@ -9,7 +9,7 @@ This directory contains the Card Framework 1.4.0 components used by OpenTCG. The
 - `DropZone`: drop detection.
 - `CardFrameworkSettings` / `HistoryElement`: shared defaults and movement records.
 
-These components have no dependency on the example's rules, data or artwork. The configured factory and game-specific subclasses live in `game/`; start there when customizing your game. Edit this directory for changes to shared card behavior.
+These components have no dependency on the example's rules, data or artwork. The configured factory and game-specific subclasses live in `client/`; start there when customizing your game. Edit this directory for changes to shared card behavior.
 
 See [Getting Started](../docs/guide/index.md) and [the API](../docs/guide/api.md). The [upstream changelog](../docs/CHANGELOG.md) documents the original framework; references to its addon and examples describe that project's historical layout.
 

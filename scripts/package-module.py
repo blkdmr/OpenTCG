@@ -11,7 +11,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIPPED = {".git", ".gitignore", "node_modules", "build", "tests"}
+SKIPPED = {".git", ".gitignore", ".env", "node_modules", "build", "tests"}
 
 if len(sys.argv) != 2:
     sys.exit("Usage: python3 scripts/package-module.py <module folder, e.g. enemy_ai>")

@@ -1,6 +1,6 @@
 # OpenTCG API Reference
 
-API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example rules live in `game/`. See [How it works](how-it-works.md) for the overall flow.
+API reference for the shared card components in `core/`, derived from Card Framework 1.4.0. These components handle card interactions and presentation; the editable example lives in `client/` and `modules/`. See [How it works](how-it-works.md) for the overall flow.
 
 ## Table of Contents
 
@@ -1014,18 +1014,17 @@ func preload_card_data():
     pass
 ```
 
-For a working implementation, see the editable game in `game/` and its [rules and controls](duel-rules.md).
+For a working implementation, see the editable game in `client/` and its [rules and controls](duel-rules.md).
 
 ## Match session and views
 
-`MatchSession` in `game/match/match_session.gd` owns offline and provider-based host/client coordination. The board does not read complete `MatchState`, call rules or select AI moves.
+`MatchSession` in `client/match/match_session.gd` owns offline matches and the client side of online ones. The board does not read complete `MatchState`, call rules or select AI moves.
 
 | API | Contract |
 | --- | --- |
 | `start_offline(definitions, match_seed, config, deck, enemy: Opponent, player_id = 0) -> bool` | Close the previous session, validate the enemy against the catalog and opening hand size, create authoritative rules with `session.create_rules`, which must be set first, publish the local view and schedule AI. The human deck follows `player_id`; `enemy.deck` goes to the other seat. Returns false and emits `action_rejected` for invalid configuration, leaving the session inactive. |
-| `start_host(provider, definitions, match_seed, config, decks, match_id)` | Initialize authoritative host rules with both lobby-validated decks and require the initial acknowledgement. |
-| `start_client(provider, definitions, config, match_id)` | Bind the expected host and match without creating rules or AI. |
-| `role: Role` | `OFFLINE_AI`, `ONLINE_HOST` or `ONLINE_CLIENT`. |
+| `start_client(provider, definitions, config, match_id)` | Follow a match run by the server, without creating rules or AI. The first view assigns `local_player`. |
+| `role: Role` | `OFFLINE_AI` or `ONLINE_CLIENT`. |
 | `input_enabled`, `available_actions` | Gate input during startup, the opening dice reveal, a pending client request, completion or interruption. Use these for controls rather than exposing snapshot actions directly. |
 | `view: Dictionary` | Observer-specific plain snapshot: version/revision, logical local seat, settings, active player, phase, turn, winner, `opening`, `opening_rolls`, players, visible cards and local `actions`. |
 | `submit_action(action: Dictionary) -> bool` | Submit an action from `available_actions` using opaque tokens. Resolve through the authority's `TurnManager`; clients return successful queuing and wait for confirmation. |
@@ -1036,13 +1035,15 @@ For a working implementation, see the editable game in `game/` and its [rules an
 
 Player dictionaries expose `life`, `energy`, `max_energy`, `deck_count`, `hand_count`, `hand`, `board`, `resources` and `discard`. Only the local hand has tokens. There is no deck array. `cards` maps opaque integer tokens to visible card data; `id` is the token, never the rule ID. Hidden backs in the board have no card identity.
 
-`MatchProtocol.build_view(rules, player_id, revision)` constructs a perspective. Keep one instance per observer per match to preserve its token mapping. `internal_action(action)` is authority-only and requires prior validation against the current view's actions. `encode_view()` and `decode_view()` round-trip structurally validated plain snapshots with a 64 KiB limit; empty bytes/dictionaries indicate rejection. Object deserialization is disabled. The message codec adds bounded version/type/match/request/revision/payload envelopes. Sessions check provider-supplied identity and membership, deduplicate requests, reject stale revisions and resynchronize after 15 seconds, interrupting after another 15 seconds. Separate SDK processes verify local transport; cloud relay delivery remains unverified.
+`MatchProtocol.build_view(rules, player_id, revision)` constructs a perspective. Keep one instance per observer per match to preserve its token mapping. `internal_action(action)` is authority-only and requires prior validation against the current view's actions. `encode_view()` and `decode_view()` round-trip structurally validated plain snapshots with a 256 KiB limit, and requests to the server are limited to 64 KiB; empty bytes/dictionaries indicate rejection. Object deserialization is disabled. The message codec adds bounded version/type/match/request/revision/payload envelopes. `ServerMatch` identifies players by their connection, deduplicates requests and rejects stale revisions. A client asks to resynchronize after 15 seconds without an answer and interrupts the match after another 15.
 
 `MatchRules.start(definitions, match_seed, config = null, player_deck = {}, opponent_deck = {})` accepts independently validated deck dictionaries for logical seats `0` and `1`. Each empty dictionary retains the JSON starter deck. The supplied class lives in the rules [module](modules.md) and implements `RulesEngine`; get it from `RulesModule.create_rules()`. `RulesModule.card_errors(definitions)` maps the cards the rules cannot play to the reason; the board reports them and leaves them out. `MatchState.catalog` holds the public definitions for effects that create cards.
 
-Rules roll a six-sided die for each logical seat, reroll ties and begin with the higher result. `opening_rolls` contains the final two values in seat order. Sessions set `opening` while revealing those values and block actions and AI until the reveal completes; online, the host waits for initial acknowledgement before timing the reveal. Protocol version 3 includes these public fields, and the `max_health` and `keywords` of visible units, without exposing the match seed or hidden cards.
+Rules roll a six-sided die for each logical seat, reroll ties and begin with the higher result. `opening_rolls` contains the final two values in seat order. Sessions set `opening` while revealing those values and block actions and AI until the reveal completes; online, the server waits until both players have acknowledged the first view. Protocol version 4 includes these public fields, and the `max_health` and `keywords` of visible units, without exposing the match seed or hidden cards.
 
-`MultiplayerProvider` defines `connect_service()`, `create_room(code)`, `join_room(code)`, `close_admission()`, `send_message(recipient_id, data)` and `close()`, with connection, room, membership, verified-sender message and interruption signals. A production adapter must implement the contract; the base class is not a usable transport. `MatchLobby` shares `DeckLibrary`, validates compatibility and readiness, then hands the provider to the existing session. The online module creates the provider from `modules/online/gdsync_provider.tscn` and the lobby. The adapter loads SDK 1.0.2 only on connection and restores an inert `GDSync` autoload on shutdown. Configure client keys through the supplied example or runtime environment; never put service dependencies into rules or `core/`. `open_online(provider)` supports explicit integration and tests.
+`MultiplayerProvider` is the client's connection: `connect_service()`, `send_message(data)` and `close()`, with the signals `connected`, `message_received(data)` and `interrupted(reason)`. `ServerTransport` is its counterpart on the server, and `Matchmaker` decides who plays whom. The online module supplies all three, over WebSocket. `open_online(provider)` on the board accepts another provider for integration and tests.
+
+`GameServer` in `server/game_server.gd` admits players, validates their decks and starts a `ServerMatch` for each pair. `ServerContext` is what modules see of it. See [Match server](server.md) and [Modules](modules.md#the-server-part).
 
 See [architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md), [verification](https://github.com/blkdmr/OpenTCG/blob/main/docs/TESTING.md) and [online implementation status](https://github.com/blkdmr/OpenTCG/blob/main/docs/MULTIPLAYER.md).
 

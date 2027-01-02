@@ -4,12 +4,26 @@
 
 The framework code is MIT licensed, including commercial use. Keep the copyright and license
 notices (`LICENSE.md` and `core/LICENSE`). Other parts have their own licenses: the
-BoldPixels font is CC BY-SA 4.0, the Kenney playing cards are CC0, and GD-Sync has its own
-terms.
+BoldPixels font is CC BY-SA 4.0 the Kenney playing cards are CC0, and
+the Nakama SDK in `addons/` is Apache-2.0.
 
 ## Do I need an internet connection?
 
 Only for [online play](online.md).
+
+## Playing online says it could not reach the match server
+
+Start the [server](server.md), and check the address in `modules/online/server.cfg`.
+
+## Playing online asks me to log in
+
+Open **Account** in the main menu. It needs a running Nakama: start it as described in
+[Online play](online.md), or [play as guests](modules.md#accounts).
+
+## The server refuses my game version or cards
+
+Both sides need the same rules module, cards and match settings. Export or restart the
+server after you change any of them.
 
 ## Errors about missing types or fonts on first import
 
@@ -27,7 +41,7 @@ the Output panel names the file.
 ## My new JSON field does nothing
 
 Fields need [rule code](game-rules.md). To show one on screen, also add it to
-`build_view()` in `game/match/match_protocol.gd`.
+`build_view()` in `shared/match/match_protocol.gd`.
 
 ## My opponent is missing from the menu
 

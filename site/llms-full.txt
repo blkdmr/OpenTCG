@@ -15,7 +15,7 @@ This document describes the checked-in project. It is maintained as a static UTF
 - [Concise project reference](https://blkdmr.github.io/OpenTCG/llms.txt)
 - [Repository and README](https://github.com/blkdmr/OpenTCG)
 - [Customization walkthrough](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/getting-started.md)
-- [Playable example guide](https://github.com/blkdmr/OpenTCG/blob/main/game/README.md)
+- [Playable example guide](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/duel-rules.md)
 - [Shared component overview](https://github.com/blkdmr/OpenTCG/blob/main/core/README.md)
 - [Component API reference](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md)
 - [Architecture](https://github.com/blkdmr/OpenTCG/blob/main/docs/ARCHITECTURE.md)
@@ -34,19 +34,19 @@ Use Godot 4.7+ standard GDScript edition. The documented development baseline is
 
 1. Download the source project from [itch.io](https://blkdmr.itch.io/opentcg), or clone the repository.
 2. Import `project.godot` in Godot and wait for asset import.
-3. Press F5 to run `res://game/board/main.tscn`.
+3. Press F5 to run `res://client/board/main.tscn`.
 4. Choose Easy, Normal or Hard and select Start match.
 5. Edit a definition in `data/cards/` and run again.
 
-Cloud play additionally needs the separately supplied GD-Sync 1.0.2 SDK in `addons/GD-Sync/` and project client keys. This directory is ignored by Git and is not included in a fresh clone. Obtain the owner-supplied SDK or a release explicitly including it. Keep the vendor editor plugin disabled; OpenTCG starts the SDK only when connecting online.
+Online play needs the match server, Nakama and PostgreSQL: `docker compose -f modules/profile/server/docker-compose.yml up --build`. Disable the `accounts` line in `modules/modules.cfg` to play as guests with only `godot --headless --path . server/main.tscn`.
 
-The project uses the GL Compatibility renderer. `project.godot` sets a 1920 by 1024 viewport, `canvas_items` stretching, `expand` aspect handling and `assets/font/BoldPixels.ttf` as the default UI font. The configured `GDSync` autoload initially loads an empty runtime scene.
+The project uses the GL Compatibility renderer. `project.godot` sets a 1920 by 1024 viewport, `canvas_items` stretching, `expand` aspect handling and `assets/font/BoldPixels.ttf` as the default UI font.
 
 ## Included features and limits
 
 Shared components support dragging, drop detection, fanned hands, stacked piles, shuffling, front/back faces, animated movement and movement undo. The example supplies resources, energy, units, direct-damage spells, combat, three configurable example enemies, deck management, card details, graveyard browsing, pause, surrender and replay. Menus support keyboard navigation.
 
-One board and rule engine serve offline AI and online host/client sessions. Online support includes a private two-player room lobby, compatibility checks, validated decks, Ready confirmation, host authority, filtered snapshots and a GD-Sync provider.
+One board and rule engine serve offline AI and online matches. A dedicated match server provides logins, a queue, private rooms, compatibility checks, validated decks, authority over the rules and filtered snapshots.
 
 The project is an editable starting implementation. Campaign progression, generic triggered effects, responses during the opposing turn, reconnection, host migration and trusted dedicated servers are not implemented. New JSON fields alone do not add effects. The documented network verification covers simulations and separate real SDK processes with local transport; cloud relay, service quotas and Windows/Linux cross-network play still need acceptance testing. Friendly host authority allows the host to inspect both hands.
 
@@ -55,18 +55,18 @@ The project is an editable starting implementation. Campaign progression, generi
 | Path | Responsibility |
 | --- | --- |
 | `core/` | Shared cards, containers, factories, dragging, drop zones, layout, animation and movement history |
-| `game/board/main.tscn`, `main.gd` | Entry scene, menus, table layout, selection and rendering |
-| `game/board/duel_zone.gd`, `turn_hand.gd` | Game-specific container and drop behavior |
-| `game/cards/` | Card views, anonymous hidden cards and configured JSON factory |
+| `client/board/main.tscn`, `main.gd` | Entry scene, menus, table layout, selection and rendering |
+| `client/board/duel_zone.gd`, `turn_hand.gd` | Game-specific container and drop behavior |
+| `client/cards/` | Card views, anonymous hidden cards and configured JSON factory |
 | `modules/decks/` | Catalog/deck editor and persistent deck library |
 | `modules/rules/` | Supplied rules |
-| `game/modules/` | Module contracts and loader |
-| `game/match/` | Logical state, turn manager, match session, protocol and configuration type |
+| `client/modules/` | Module contracts and loader |
+| `shared/match/` | Logical state, turn manager, match session, protocol and configuration type |
 | `modules/enemy_ai/` | Configurable minimax opponent |
 | `modules/online/` | Lobby and service-specific adapters |
-| `game/multiplayer/` | Inert runtime scene for the GD-Sync autoload |
+| `server/` | Match server: admission, pairing, online matches and contracts of server module parts |
 | `modules/modules.cfg` | Folder of each replaceable part: rules, enemy AI, decks and online play |
-| `game/ui/duel_theme.tres` | Menu and HUD theme |
+| `client/ui/duel_theme.tres` | Menu and HUD theme |
 | `data/cards/*.json` | Definitions and starter-deck quantities |
 | `data/match_config.tres` | Match configuration resource |
 | `data/enemies/` | Per-enemy CSV decks and INI behavior settings |
@@ -80,7 +80,7 @@ The project is an editable starting implementation. Campaign progression, generi
 | `site/` | Directly published static website and these text documents |
 | `.github/workflows/pages.yml` | GitHub Pages artifact upload and deployment |
 
-Put game-specific changes in `game/` and shared interaction changes in `core/`. Preserve JSON compatibility and the central `CardManager` registration model. Keep rules and AI independent of scene nodes and providers. The board consumes session views and submits session actions; it does not calculate costs, damage or AI choices independently.
+Put game-specific changes in `client/` and `modules/` and shared interaction changes in `core/`. Preserve JSON compatibility and the central `CardManager` registration model. Keep rules and AI independent of scene nodes and providers. The board consumes session views and submits session actions; it does not calculate costs, damage or AI choices independently.
 
 ## Playable duel
 
@@ -103,7 +103,7 @@ The local player is always rendered on the bottom side, regardless of logical se
 
 ## Card data and artwork configuration
 
-Sources: [JSON factory](https://github.com/blkdmr/OpenTCG/blob/main/core/json_card_factory.gd), [card definitions](https://github.com/blkdmr/OpenTCG/tree/main/data/cards), [configured factory scene](https://github.com/blkdmr/OpenTCG/blob/main/game/cards/card_factory.tscn).
+Sources: [JSON factory](https://github.com/blkdmr/OpenTCG/blob/main/core/json_card_factory.gd), [card definitions](https://github.com/blkdmr/OpenTCG/tree/main/data/cards), [configured factory scene](https://github.com/blkdmr/OpenTCG/blob/main/client/cards/card_factory.tscn).
 
 Each JSON filename identifies a card. Keep its unique `name` equal to the filename without `.json`. Supply both `name` and `front_image`: the current factory reads `card_info.name` when creating a card. Additional fields pass through as game data.
 
@@ -144,15 +144,15 @@ The supplied `soldier.json` is:
 | Guardian | unit | 3 | 4 | 2 attack, 5 health |
 | Bolt | spell | 2 | 4 | 3 damage to an enemy unit or player |
 
-In `game/cards/card_factory.tscn`, `default_card_scene` points to `battle_card.tscn`, `card_asset_dir` is `res://assets/cards`, and `card_info_dir` is `res://data/cards`. `back_image` is an `AtlasTexture` cropping `assets/src/card-frame-back.svg`. Card fronts also use artwork from `assets/src/`; relative paths such as `../src/guardian.svg` resolve from `assets/cards/`.
+In `client/cards/card_factory.tscn`, `default_card_scene` points to `battle_card.tscn`, `card_asset_dir` is `res://assets/cards`, and `card_info_dir` is `res://data/cards`. `back_image` is an `AtlasTexture` cropping `assets/src/card-frame-back.svg`. Card fronts also use artwork from `assets/src/`; relative paths such as `../src/guardian.svg` resolve from `assets/cards/`.
 
-Edit `game/cards/battle_card.tscn` to change presentation and `game/board/main.gd` to change how visible definitions and stats fill the view. SVG artwork is used at runtime; `.aseprite` files are editable sources, requiring export before use. No Aseprite addon is required. Move resources inside Godot when possible so references update, and preserve `.uid` and `.import` sidecars.
+Edit `client/cards/battle_card.tscn` to change presentation and `client/board/main.gd` to change how visible definitions and stats fill the view. SVG artwork is used at runtime; `.aseprite` files are editable sources, requiring export before use. No Aseprite addon is required. Move resources inside Godot when possible so references update, and preserve `.uid` and `.import` sidecars.
 
 To implement a new effect, extend both legal-action generation and resolution in `MatchRules`, then update projection/validation, presentation, AI evaluation and regression tests where affected. Inspector effect text is descriptive; it is not an executable effect language.
 
 ## Match and AI settings
 
-Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_config.gd), [EnemyAI](https://github.com/blkdmr/OpenTCG/blob/main/modules/enemy_ai/enemy_ai.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/game/board/main.gd).
+Sources: [MatchConfig](https://github.com/blkdmr/OpenTCG/blob/main/shared/match/match_config.gd), [EnemyAI](https://github.com/blkdmr/OpenTCG/blob/main/modules/enemy_ai/enemy_ai.gd), [board controller](https://github.com/blkdmr/OpenTCG/blob/main/client/board/main.gd).
 
 Edit `data/match_config.tres` in the Inspector. It uses `MatchConfig extends Resource`:
 
@@ -234,7 +234,7 @@ The save format is:
 
 ## Match architecture and logical API
 
-Sources: [MatchState](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_state.gd), [MatchRules](https://github.com/blkdmr/OpenTCG/blob/main/modules/rules/match_rules.gd), [TurnManager](https://github.com/blkdmr/OpenTCG/blob/main/game/match/turn_manager.gd).
+Sources: [MatchState](https://github.com/blkdmr/OpenTCG/blob/main/shared/match/match_state.gd), [MatchRules](https://github.com/blkdmr/OpenTCG/blob/main/modules/rules/match_rules.gd), [TurnManager](https://github.com/blkdmr/OpenTCG/blob/main/shared/match/turn_manager.gd).
 
 The board submits opaque visible actions to `MatchSession`. An authoritative session translates validated actions to internal IDs and routes them through `TurnManager` to `MatchRules`, which mutates `MatchState`. The session publishes observer-specific `MatchProtocol` views. AI uses rule observations and legal internal actions through the same authoritative validator.
 
@@ -301,15 +301,14 @@ Save as a project script and run `godot --headless --path . --script res://your_
 
 ## MatchSession API
 
-Source: [MatchSession](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_session.gd), extending `Node`.
+Source: [MatchSession](https://github.com/blkdmr/OpenTCG/blob/main/client/match/match_session.gd), extending `Node`.
 
-Roles are `Role.OFFLINE_AI`, `Role.ONLINE_HOST` and `Role.ONLINE_CLIENT`. Only authoritative roles own a `TurnManager`. Only offline mode constructs an opponent and pausable AI timer. A client has no complete state, internal rule IDs, match seed, rule engine or AI instance.
+Roles are `Role.OFFLINE_AI` and `Role.ONLINE_CLIENT`. Only offline mode owns a `TurnManager`, an opponent and a pausable AI timer. A client has no complete state, internal rule IDs, match seed, rule engine or AI instance.
 
 | Method | Contract |
 | --- | --- |
 | `start_offline(definitions: Dictionary, match_seed: int, config: MatchConfig, deck: Dictionary, enemy: Opponent, player_id: int = 0) -> bool` | Closes the previous session, validates the enemy, builds rules/AI, publishes a local view and coordinates opening/AI timing; the human deck belongs to the local seat and enemy deck to the other. Invalid configuration emits action_rejected and returns false with no active match |
-| `start_host(provider: MultiplayerProvider, definitions: Dictionary, match_seed: int, config: MatchConfig, decks: Array, match_id: String) -> void` | Starts authoritative host rules with two lobby-validated decks and waits for initial client acknowledgement |
-| `start_client(provider: MultiplayerProvider, definitions: Dictionary, config: MatchConfig, match_id: String) -> void` | Binds provider, expected authority, catalog, configuration and match; waits for the initial snapshot |
+| `start_client(provider: MultiplayerProvider, definitions: Dictionary, config: MatchConfig, match_id: String) -> void` | Binds provider, catalog, configuration and match; the first snapshot from the server assigns the seat |
 | `submit_action(action: Dictionary) -> bool` | Requires an action from `available_actions`; validates/translates locally or queues one client request; client success means queued, with confirmation arriving later |
 | `surrender() -> void` | Submits concession for the local seat when session input is enabled |
 | `close() -> void` | Stops pending AI, disconnects authority/provider signals, closes the provider and clears views and pending requests |
@@ -374,7 +373,7 @@ Observations contain public cards and the enemy's current hand, with placeholder
 
 ## Views, protocol and privacy
 
-Source: [MatchProtocol](https://github.com/blkdmr/OpenTCG/blob/main/game/match/match_protocol.gd), extending `RefCounted`.
+Source: [MatchProtocol](https://github.com/blkdmr/OpenTCG/blob/main/shared/match/match_protocol.gd), extending `RefCounted`.
 
 Constants are `VERSION = 2`, `MAX_MESSAGE_BYTES = 64 * 1024` and `FIRST_TOKEN = 0x40000000`. Opaque integer tokens are randomly assigned in `0x40000000..0x7fffffff` when cards become visible. Keep one projection instance per observer per match so mappings remain stable and independent across perspectives.
 
@@ -400,51 +399,19 @@ Each of the two player dictionaries exposes `life`, `energy`, `max_energy`, `dec
 
 `cards` maps tokens to visible dictionaries with token-valued `id`. The projection permits `name`, `title`, `type`, `cost`, `owner`, `ready`, `attack`, `health`, `damage`, `effect_text` and `flavour_text` as applicable. It does not include artwork paths, starter quantities, internal IDs or hidden definitions. `actions` uses tokens for card/target IDs, preserving `-1` for the opposing player. The board creates anonymous back nodes with no hidden name, definition, illustration or internal identity.
 
-Envelopes contain `version`, `type`, `match_id`, `request_id`, `revision` and `payload`. Lobby types are `hello`, `deck`, `ready` and `lobby_state`. Session types are `start`, `action`, `surrender`, `update`, `reject`, `resync_request` and `finished`.
+Envelopes contain `version`, `type`, `match_id`, `request_id`, `revision` and `payload`. Lobby types are `hello`, `queue`, `create_room`, `join_room`, `welcome`, `waiting` and `error`. Match types are `start`, `action`, `surrender`, `update`, `reject`, `resync_request`, `finished` and `cancelled`.
 
-The authority validates provider-supplied sender identity, room membership, match ID, request/revision and action legality. Requests are deduplicated. Stale revisions receive rejection with the complete current filtered view. Only one client request may be pending. After 15 seconds without response, resynchronization is requested; another 15 seconds without response interrupts the match. Resynchronization invalidates unprocessed pending intent. Snapshots replace previous views; presentation must not apply a transition again as a separate event. There is no turn timer.
+The server validates the sender established by the connection, match ID, request/revision and action legality. Requests are deduplicated. Stale revisions receive rejection with the complete current filtered view. Only one client request may be pending. After 15 seconds without response, resynchronization is requested; another 15 seconds without response interrupts the match. Resynchronization invalidates unprocessed pending intent. Snapshots replace previous views; presentation must not apply a transition again as a separate event. The server ends turns longer than two minutes by default.
 
-## Multiplayer provider, lobby and GD-Sync
+## Online play and match server
 
-Sources: [provider contract](https://github.com/blkdmr/OpenTCG/blob/main/game/modules/multiplayer_provider.gd), [lobby](https://github.com/blkdmr/OpenTCG/blob/main/modules/online/lobby.gd), [GD-Sync adapter](https://github.com/blkdmr/OpenTCG/blob/main/modules/online/gdsync_provider.gd).
+Sources: [provider contract](https://github.com/blkdmr/OpenTCG/blob/main/client/modules/multiplayer_provider.gd), [lobby](https://github.com/blkdmr/OpenTCG/blob/main/modules/online/lobby.gd), [server](https://github.com/blkdmr/OpenTCG/blob/main/server/game_server.gd), [server match](https://github.com/blkdmr/OpenTCG/blob/main/server/server_match.gd).
 
-### MultiplayerProvider extends Node
+`MultiplayerProvider extends Node` is the client's connection: `connect_service() -> void`, `send_message(data: PackedByteArray) -> bool` and `close() -> void`, with the signals `connected()`, `message_received(data: PackedByteArray)` and `interrupted(reason: String)`. The online module supplies a WebSocket implementation that reads its address from `modules/online/server.cfg`.
 
-State fields are `local_id: int = -1`, `host_id: int = -1`, `members: Array[int] = []` and `room_code: String = ""`. Provider identities are separate from logical seats.
+`GameServer` checks a fingerprint of rules, cards and settings, verifies the player through the accounts module (`modules/profile/`, backed by Nakama), validates the deck, pairs players with a `Matchmaker` and runs a `ServerMatch` for each pair. Room codes contain eight characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`. Leaving a started match loses it. There is no reconnection.
 
-Implement `connect_service() -> void`, `create_room(code: String) -> void`, `join_room(code: String) -> void`, `close_admission() -> void`, `send_message(recipient_id: int, data: PackedByteArray) -> bool` and `close() -> void`. Delivery must be reliable and targeted, and received sender identities must come from the service. The base class is a contract, not a working transport.
-
-Signals are `connected()`, `room_created(code: String)`, `room_creation_failed(collision: bool, reason: String)`, `room_joined(code: String)`, `members_changed()`, `message_received(sender_id: int, data: PackedByteArray)` and `interrupted(reason: String)`.
-
-### MatchLobby
-
-The lobby controller shares `DeckLibrary` and `MatchSession`. Its public operations are `setup(provider, session, library, config)`, `create_room()`, `join_room(code)`, `select_deck(index)`, `toggle_ready()`, `start_match()`, `leave()` and `close()`. Signals are `match_started()` and `closed()`. `ready_players` stores the two Ready flags and `can_start` indicates whether the host may start.
-
-Room codes contain eight characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, with at most three collision attempts. The lobby compares protocol/catalog/configuration compatibility, validates deck quantities and playability, and requires both participants Ready. Changing a deck cancels that participant's Ready. Invalid drafts block readiness without closing the room.
-
-Only the guest sends its private deck to the host authority. The host does not send its deck composition to the guest. The host closes admission before starting; the session takes over the provider and requires the first snapshot acknowledgement before enabling play.
-
-Choose Play online, create a room and share the code, or join with a friend's code. Choose decks, confirm Ready on both sides, then let the creator start. Disconnection, service loss or unexpected host change interrupts an unfinished match without persistent results or AI fallback.
-
-### GD-Sync configuration and lifecycle
-
-The online module creates its provider from `modules/online/gdsync_provider.tscn`. `open_online(provider: MultiplayerProvider)` also accepts explicit integration/test providers. `tests/simulated_provider.gd` is test-only.
-
-1. Obtain the owner-supplied GD-Sync 1.0.2 SDK in `addons/GD-Sync/`.
-2. Create/sign in to a GD-Sync project and obtain a public/private client key pair. Both participants use the same project and client pair.
-3. Copy `modules/online/gdsync_keys.example.cfg` to `addons/GD-Sync/keys.cfg` and fill the values:
-
-```ini
-[keys]
-publicKey="YOUR_PROJECT_PUBLIC_KEY"
-privateKey="YOUR_PROJECT_PRIVATE_KEY"
-```
-
-Alternatively set `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` in the running editor/game process environment. Keep real keys out of logs, commits, `project.godot` and source archives. Missing configuration reports `Online play is not configured in this build` without SDK initialization. Run matching game versions, card definitions and settings on both participants.
-
-`/root/GDSync` remains an empty Node offline. Connecting attaches the SDK script/controllers, sets protected mode and exposes `/root/GDSync/OpenTCGProtocol` for application messages. The adapter uses reliable targeted `call_func_on()` delivery and SDK sender identity, normalized membership and a three-second room-creation cooldown. Closing stops service/retries, disables/frees controllers and restores the inert autoload. Do not enable the vendor editor plugin: it would replace this lazy runtime.
-
-The dependency guide pins supplied SDK files in `docs/dependencies/gdsync-1.0.2.sha256` and records compatibility patches for logger lifecycle, local disconnection and local client IDs under `docs/patches/`. Review these before SDK upgrades. GD-Sync has its own license; distribution review remains the project owner's responsibility.
+Run it with `godot --headless --path . server/main.tscn`, from the `Server` export preset or with `server/docker-compose.yml`. Settings are the environment variables `OPENTCG_PORT` (7777), `OPENTCG_MAX_PLAYERS` (200), `OPENTCG_TURN_SECONDS` (120) and `OPENTCG_REQUIRE_ACCOUNTS`. Use `wss://` through a TLS proxy on a public server. See the [server guide](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/server.md) and [modules guide](https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/modules.md) for server parts of modules.
 
 ## Shared component API
 
@@ -647,27 +614,22 @@ Import fresh checkouts before running scripts so global types and artwork are re
 
 ```sh
 godot --headless --path . --editor --quit
-godot --headless --path . --quit-after 120 game/board/main.tscn
+godot --headless --path . --quit-after 120 client/board/main.tscn
 godot --headless --path . --script tests/test_duel.gd
 godot --headless --path . --script tests/test_duel_scene.gd
 godot --headless --path . --script tests/test_decks.gd
 godot --headless --path . --script tests/test_ui_layout.gd
 godot --headless --path . --script tests/test_match_session.gd
 godot --headless --path . --script tests/test_multiplayer.gd
-python3 scripts/test-gdsync.py --godot godot
+godot --headless --path . --script tests/test_modules.gd
+godot --headless --path . --script tests/test_server.gd
 ```
 
 Runners print completion/failure markers and exit nonzero on failed checks. Check logs for `SCRIPT ERROR`, `Parse Error` and `ERROR:` as well, because script errors may accompany a zero process exit. The rules runner supports `-- --verify-failure` to deliberately test its failure exit contract.
 
-Coverage includes rule legality/costs/combat/deck-out/overdraw, deterministic automated games, AI, card conservation, scene input/drop/restart behavior, deck persistence, UI layout, session lifecycle, both player perspectives, hidden information, snapshot validation and provider-independent lobby/protocol behavior. The real SDK helper launches separate processes for full play, surrender, disconnection and refused late admission using local transport; it also checks restoration of inert offline runtime.
+Coverage includes rule legality/costs/combat/deck-out/overdraw, deterministic automated games, AI, card conservation, scene input/drop/restart behavior, deck persistence, UI layout, session lifecycle, both player perspectives, hidden information, snapshot validation and provider-independent lobby/protocol behavior. The server runner launches a server and two client processes, which play complete matches over local WebSockets.
 
-To test cloud relay after configuring client keys:
-
-```sh
-python3 scripts/test-gdsync.py --godot godot --cloud
-```
-
-Local transport tests do not establish cloud connectivity or quotas. Before distributing online builds, test exported Windows/Linux peers across different networks, interruption behavior and actual dashboard traffic/quota. The repository guides record these as pending acceptance work.
+Before publishing online builds, test exported Windows/Linux players across different networks.
 
 Open the graphical editor to inspect previews, resizing, artwork, actual mouse dragging, hover/graveyard details and menus. Headless editor opening checks `@tool` script initialization but does not replace visual inspection.
 
@@ -676,7 +638,7 @@ Open the graphical editor to inspect previews, resizing, artwork, actual mouse d
 - Drops not working: check `enable_drop_zone`, acceptance rules, sensor dimensions and global positioning under UI Containers.
 - Hand return/layout problems: query current target poses and keep interaction state out of position-only hooks.
 - Large decks: preload factory data and cap `Pile.max_stack_display`.
-- Missing online configuration: use the ignored key file or environment variables and keep the SDK plugin disabled.
+- The match server cannot be reached: start it and check `modules/online/server.cfg`.
 
 ## Packaging, exports and GitHub Pages
 
@@ -686,7 +648,7 @@ From the repository root:
 python3 scripts/package-itch.py
 ```
 
-This creates `release/OpenTCG.zip`, `release/SHA256SUMS.txt` and release screenshots. It packages the editable project, core/game/data/assets, available addon files, docs, tests, export presets and SDK setup/test helpers. It excludes the real GD-Sync key file, website sources and GitHub configuration. Test the ZIP from a fresh extraction by importing and repeating the scene, regressions and SDK checks. Preserve root/core notices and artwork/font/dependency credits. Packaging does not publish.
+This creates `release/OpenTCG.zip`, `release/SHA256SUMS.txt` and release screenshots. It packages the editable project, the server and the user guide, and excludes the other docs, tests, other addons and website sources. Test the ZIP from a fresh extraction by importing it and running the main scene. Preserve root/core notices and artwork/font/dependency credits. Packaging does not publish.
 
 Versioned source archives use `./scripts/create-release.sh X.Y.Z` or `.\scripts\create-release.ps1 X.Y.Z`, producing `releases/OpenTCG-vX.Y.Z-full.zip` without tagging/pushing/publishing.
 
@@ -698,7 +660,7 @@ godot --headless --path . --export-release Linux build/linux/OpenTCG.x86_64
 godot --headless --path . --export-release OpenTCG build/windows/OpenTCG.exe
 ```
 
-Native export presets include JSON, notices and a locally provided GD-Sync `keys.cfg`; source archives always exclude that real key file. Configure native distribution intentionally. The SDK helper runs source scripts with the editor executable; it is not a native-release test.
+The `Server` preset builds the match server for Linux.
 
 The website has no HTML generator or Node dependencies. Edit static files in `site/` directly. `.github/workflows/pages.yml` runs on pushes to `main` or manual dispatch, validates that both LLM documents are nonempty, uploads all of `site/` with `actions/upload-pages-artifact`, then deploys in a separate GitHub Pages job. Pages must use GitHub Actions as its source.
 
@@ -715,5 +677,5 @@ For local preview, run `python3 -m http.server 8000 --directory site` and open `
 - Foundation: Card Framework 1.4.0 by Hyunjoon Park and contributors, with its [original MIT notice](https://github.com/blkdmr/OpenTCG/blob/main/core/LICENSE) preserved.
 - Original playing-card artwork: [Kenney Boardgame Pack](https://kenney.nl/assets/boardgame-pack), CC0.
 - UI font: [BoldPixels by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); retain its [font attribution](https://github.com/blkdmr/OpenTCG/blob/main/assets/font/README.md). The font keeps its own license.
-- GD-Sync 1.0.2 retains its supplied separate license in `addons/GD-Sync/LICENSE`. Review distribution terms before release; it is not covered by the framework's MIT license.
+- Nakama Godot SDK 3.4.0 in `addons/com.heroiclabs.nakama/`: Apache-2.0.
 - The README credits earlier inspiration from Simple Card Pile UI and Rosetta Code FreeCell deals. `docs/CHANGELOG.md` records upstream Card Framework history; historical addon/example paths there do not describe the current project layout.

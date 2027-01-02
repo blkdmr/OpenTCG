@@ -1,6 +1,6 @@
 # ADR 0002: Friendly host authority
 
-**Status:** Accepted; authority/client paths implemented and tested with a simulated provider and separate real SDK processes using local transport. Cloud relay delivery remains unverified.
+**Status:** Superseded by [ADR 0007](0007-match-server.md). Previously: Accepted; authority/client paths implemented and tested with a simulated provider and separate real SDK processes using local transport. Cloud relay delivery remains unverified.
 
 For friendly two-player matches, the creator will own the complete state, randomness and the same `TurnManager` used offline. Clients submit intent, not state changes. Verified provider identity maps to a logical seat before validation.
 

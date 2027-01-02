@@ -18,7 +18,7 @@ godot --headless --path . --editor --quit
 godot --headless --path . --script tests/test_duel.gd
 
 # all of them
-for t in enemy_ai duel effects duel_scene decks ui_layout match_session multiplayer modules; do
+for t in enemy_ai duel effects duel_scene decks ui_layout match_session multiplayer modules server; do
   godot --headless --path . --script "tests/test_$t.gd"
 done
 ```
@@ -38,9 +38,11 @@ Install the Godot export templates, then:
 mkdir -p build/linux build/windows
 godot --headless --path . --export-release Linux build/linux/OpenTCG.x86_64
 godot --headless --path . --export-release OpenTCG build/windows/OpenTCG.exe
+godot --headless --path . --export-release Server build/server/opentcg-server.x86_64
 ```
 
-`OpenTCG` is the name of the Windows preset. The presets already include card JSON and
+`OpenTCG` is the name of the Windows preset, and `Server` builds the [match server](server.md)
+for Linux. The presets already include card JSON and
 opponent files. You can also use **Project > Export** in the editor.
 
 Before sharing your game, read the [license notes](faq.md#can-i-sell-my-game).

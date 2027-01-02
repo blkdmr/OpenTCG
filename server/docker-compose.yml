@@ -1,0 +1,17 @@
+# The match server alone. Players are guests, unless an accounts module is installed: that
+# module then has its own compose file, which also starts what it needs.
+# For a public server, put a proxy that handles TLS in front and use "wss://" in the game.
+services:
+  game:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    # Forwards the stop signal, which the first process of a container ignores.
+    init: true
+    restart: unless-stopped
+    environment:
+      OPENTCG_PORT: "7777"
+      OPENTCG_MAX_PLAYERS: "${OPENTCG_MAX_PLAYERS:-200}"
+      OPENTCG_TURN_SECONDS: "${OPENTCG_TURN_SECONDS:-120}"
+    ports:
+      - "127.0.0.1:7777:7777"

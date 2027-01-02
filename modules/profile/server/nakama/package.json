@@ -1,0 +1,14 @@
+{
+  "name": "opentcg-profile-server",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "nakama-runtime": "https://github.com/heroiclabs/nakama-common/archive/refs/tags/v1.50.0.tar.gz",
+    "typescript": "5.9.3"
+  }
+}

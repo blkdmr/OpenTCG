@@ -1,0 +1,19 @@
+# The server image needs the project, not its history, builds, SDKs or website.
+.git
+.github
+.godot
+.claude
+addons
+build
+release
+releases
+docs
+site
+tests
+thumbnail.*
+**/.git
+**/node_modules
+**/tests
+# Secrets belong in the environment, never in an image.
+**/.env
+**/keys.cfg

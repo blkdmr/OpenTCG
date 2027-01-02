@@ -38,7 +38,7 @@ func _check_broken_cards_are_skipped() -> void:
 
 func _run() -> void:
 	_check_broken_cards_are_skipped()
-	var main = load("res://game/board/main.tscn").instantiate()
+	var main = load("res://client/board/main.tscn").instantiate()
 	main.deck_save_path = "user://test-decks-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
 	root.add_child(main)

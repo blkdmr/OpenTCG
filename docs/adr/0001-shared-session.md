@@ -1,6 +1,6 @@
 # ADR 0001: One session and rule engine
 
-**Status:** Accepted; offline and provider-based host/client paths implemented, tested in simulation and with separate real SDK processes using local transport.
+**Status:** Accepted; since [ADR 0007](0007-match-server.md) the server runs online matches with the same engine, and the session is their client. Originally: offline and provider-based host/client paths implemented, tested in simulation and with separate real SDK processes using local transport.
 
 The board previously owned complete state access and AI waits. That coupling would duplicate coordination for online matches.
 

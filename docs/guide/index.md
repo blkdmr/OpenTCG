@@ -22,7 +22,8 @@ behavior, it points you to the source files.
 | Create an opponent | [AI opponents](opponents.md) |
 | Install another AI, rule set or other part | [Modules](modules.md) |
 | Restyle cards and the table | [Look and layout](appearance.md) |
-| Play with a friend | [Online play](online.md) |
+| Play against other people | [Online play](online.md) |
+| Run or extend the server | [Match server](server.md) |
 | Build an executable | [Test and export](testing-and-export.md) |
 | Look up a class or method | [Core API](api.md) |
 | Fix a problem | [FAQ and troubleshooting](faq.md) |
@@ -30,6 +31,6 @@ behavior, it points you to the source files.
 
 ## What is not included
 
-There is no campaign or cloud card collection. Cards combine the supplied
+There is no campaign, in-game currency or card collection. Cards combine the supplied
 [keywords and effects](cards.md#keywords); any other mechanic is GDScript you write in the
 [rule engine](game-rules.md).

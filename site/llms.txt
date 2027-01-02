@@ -2,7 +2,7 @@
 
 > OpenTCG is a free, MIT-licensed, open-source framework for 2D trading card games (TCGs) and collectible card games (CCGs) in Godot 4. It includes reusable card components and an editable, playable duel.
 
-OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes, JSON card definitions and Godot resources directly. Shared interactions live in `core/`; game-specific rules, presentation, AI, decks and multiplayer integration live in `game/`.
+OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes, JSON card definitions and Godot resources directly. Shared interactions live in `core/`; the board and menus live in `client/`, the match server in `server/`, code used by both in `shared/`, and rules, AI, decks and online play in `modules/`.
 
 ## Features
 
@@ -11,14 +11,14 @@ OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes,
 - Permanently available offline Easy, Normal and Hard AI opponents.
 - A searchable deck builder with type filters, editable quantities and local saves.
 - Card inspection, graveyard browsing, pause, surrender, replay and keyboard menu navigation.
-- A shared offline/online board, filtered player views and a friendly one-on-one multiplayer lobby with a GD-Sync adapter.
+- A shared offline/online board, filtered player views and one-on-one online matches on the included GDScript match server, with a queue and private rooms.
 
 ## Requirements and scope
 
 - Godot 4.7+ standard GDScript edition; the documented development baseline is Godot 4.7.2 stable.
-- Import `project.godot` and press F5 to run `res://game/board/main.tscn`.
+- Import `project.godot` and press F5 to run `res://client/board/main.tscn`.
 - Offline AI requires no account, client keys or network connection.
-- Cloud multiplayer requires the separately supplied GD-Sync 1.0.2 SDK and project client keys. The SDK directory is ignored by Git and is absent from a fresh clone. Keep the vendor editor plugin disabled.
+- Online play needs the match server, Nakama and PostgreSQL: `docker compose -f modules/profile/server/docker-compose.yml up --build`. Disable the `accounts` line in `modules/modules.cfg` to play as guests with only `godot --headless --path . server/main.tscn`.
 - Simulations and separate real SDK processes using local transport are documented as verified. Cloud relay and Windows/Linux cross-network matches still require validation. There is no reconnection or host migration; the host is trusted with complete match state.
 - Campaign progression and a generic card-effect system are not included. New JSON fields require matching rule, action and presentation changes to implement new effects.
 
@@ -47,4 +47,3 @@ OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes,
 - [Card Framework 1.4.0: MIT](https://github.com/blkdmr/OpenTCG/blob/main/core/LICENSE), by Hyunjoon Park and contributors.
 - Original playing-card artwork: Kenney Boardgame Pack, CC0.
 - [BoldPixels font attribution](https://github.com/blkdmr/OpenTCG/blob/main/assets/font/README.md): BoldPixels by Yuki, CC BY-SA 4.0.
-- GD-Sync retains its own dependency license; review its supplied license before distribution.

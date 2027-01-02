@@ -4,6 +4,8 @@ var failed: int = 0
 var checks: int = 0
 var base: String = "user://test-modules-%d" % OS.get_process_id()
 
+## Parts the board needs; "accounts" is optional.
+const PARTS: Array[String] = ["rules", "enemy_ai", "online", "decks"]
 const ENTRY: String = "extends GameModule\n\nvar context: ModuleContext\n\nfunc setup(value: ModuleContext) -> void:\n\tcontext = value\n\tcontext.add_menu_button(\"Extra\", func() -> void: pass)\n"
 ## Ends its turn at once, and is deliberately illegal when told to.
 const PASSIVE_AI: String = """extends EnemyAIModule
@@ -60,12 +62,14 @@ func module(folder: String, id: String, script: String = ENTRY, slot: String = M
 ## Maps every slot to the supplied modules, except for the given ones.
 func map(changes: Dictionary = {}) -> void:
 	var text := "[modules]\n"
-	for slot in ModuleRegistry.SLOTS:
+	for slot in PARTS:
 		text += "%s=\"%s\"\n" % [slot, changes.get(slot, "res://modules/" + slot)]
 	write(base.path_join(ModuleRegistry.MAP), text)
 
 func copy_folder(source: String, target: String) -> void:
 	DirAccess.make_dir_recursive_absolute(target)
+	for folder in DirAccess.get_directories_at(source):
+		copy_folder(source.path_join(folder), target.path_join(folder))
 	for file in DirAccess.get_files_at(source):
 		if file.get_extension() != "uid":
 			DirAccess.copy_absolute(source.path_join(file), target.path_join(file))
@@ -77,10 +81,10 @@ func remove(path: String) -> void:
 		DirAccess.remove_absolute(path.path_join(file))
 	DirAccess.remove_absolute(path)
 
-func discover(directory: String = base) -> Dictionary:
+func discover(directory: String = base, side: String = "") -> Dictionary:
 	# Load errors are expected here, so keep them out of the error log check.
 	Engine.print_error_messages = false
-	var result := ModuleRegistry.discover(directory)
+	var result := ClientModules.discover(directory) if side == "" else ServerModules.discover(directory)
 	Engine.print_error_messages = true
 	return result
 
@@ -89,7 +93,7 @@ func release(result: Dictionary) -> void:
 		item.free()
 
 func board() -> Node:
-	var main = load("res://game/board/main.tscn").instantiate()
+	var main = load("res://client/board/main.tscn").instantiate()
 	main.module_directory = base
 	main.deck_save_path = "user://test-modules-decks-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
@@ -103,10 +107,53 @@ func close(main: Node) -> void:
 
 func _check_supplied() -> void:
 	var result := discover("res://modules")
-	for slot in ModuleRegistry.SLOTS:
+	for slot in PARTS:
 		check(result.modules.has(slot), "the supplied %s module loads: %s" % [slot, result.errors.get(slot, "")])
+	check(result.modules.has("accounts") and result.errors.is_empty(), "accounts load with the supplied SDK: %s" % [result.errors])
+	release(result)
+	result = discover("res://modules", ModuleRegistry.SERVER)
+	for slot in ["rules", "online", "decks", "accounts"]:
+		check(result.modules.has(slot), "the server part of %s loads: %s" % [slot, result.errors.get(slot, "")])
+	check(not result.modules.has("enemy_ai") and result.errors.is_empty(), "the server loads no AI and every installed module: %s" % [result.errors])
 	release(result)
 	_check_files("res://modules")
+	_check_layers()
+	# Disabling the line in modules.cfg gives guests, although the folder is still there.
+	copy_folder("res://modules/profile", base.path_join("profile"))
+	map()
+	result = discover()
+	check(not result.modules.has("accounts") and result.extras.is_empty() and result.errors.is_empty(), "accounts can be disabled: %s" % [result.errors])
+	release(result)
+	remove(base)
+
+## Each layer names only the classes and files of the layers it may use.
+func _check_layers() -> void:
+	var classes := {}
+	for item in ProjectSettings.get_global_class_list():
+		classes[item.class] = str(item.path).trim_prefix("res://").get_slice("/", 0)
+	var ignored := RegEx.create_from_string("\"[^\"\n]*\"|#[^\n]*")
+	var word := RegEx.create_from_string("[A-Za-z_]+")
+	var limits := {"core": ["client", "shared", "server"], "shared": ["core", "client", "server"], "client": ["server"], "server": ["core", "client"]}
+	for layer in limits:
+		var forbidden: Array = limits[layer]
+		for path in _sources("res://" + layer):
+			var text := FileAccess.get_file_as_string(path)
+			for line in text.split("\n"):
+				check(line.begins_with("#") or not line.contains("res://modules/"), "%s names no module file" % path)
+			for other in forbidden:
+				check(not text.contains("res://%s/" % other), "%s does not use files of %s/" % [path, other])
+			if path.get_extension() == "gd":
+				for found in word.search_all(ignored.sub(text, "", true)):
+					check(not forbidden.has(classes.get(found.get_string(), "")), "%s does not use the class %s" % [path, found.get_string()])
+
+func _sources(path: String) -> Array:
+	var result := []
+	for folder in DirAccess.get_directories_at(path):
+		result.append_array(_sources(path.path_join(folder)))
+	for file in DirAccess.get_files_at(path):
+		if file.get_extension() in ["gd", "tscn", "tres"]:
+			result.append(path.path_join(file))
+	return result
 
 ## Side-by-side copies must not clash with, or point back to, the original folder.
 func _check_files(path: String) -> void:
@@ -167,9 +214,28 @@ func _check_registry() -> void:
 	release(result)
 	remove(base)
 
+func _check_server_parts() -> void:
+	map()
+	module("client_only", "client_only")
+	module("server_only", "server_only", "extends ServerModule\n")
+	var manifest := base.path_join("server_only").path_join(ModuleRegistry.MANIFEST)
+	write(manifest, FileAccess.get_file_as_string(manifest).replace("entry=", "server_entry=").replace("requires=[]", "requires=[\"res://addons/missing/sdk.gd\"]"))
+	var result := discover()
+	check(result.extras.size() == 1 and result.extras[0].id == "client_only" and result.errors.is_empty(), "the client skips a module for the server: %s" % [result.errors])
+	release(result)
+	result = discover(base, ModuleRegistry.SERVER)
+	check(result.extras.size() == 1 and result.extras[0].id == "server_only" and result.errors.is_empty(), "the server skips a module for the client and its requirements: %s" % [result.errors])
+	check(not result.modules.has("accounts"), "accounts are optional")
+	release(result)
+	module("accounts", "no_server", "extends GameModule\n", "accounts")
+	result = discover(base, ModuleRegistry.SERVER)
+	check(result.errors.has("accounts"), "an accounts module without a server part is an error, never a silent guest mode")
+	release(result)
+	remove(base)
+
 func _check_copies() -> void:
 	var changes := {}
-	for slot in ModuleRegistry.SLOTS:
+	for slot in PARTS:
 		changes[slot] = base.path_join(slot + "_copy")
 		copy_folder("res://modules/" + slot, changes[slot])
 	map(changes)
@@ -231,7 +297,7 @@ func _check_board() -> void:
 	await close(main)
 
 func _check_missing() -> void:
-	for slot in ModuleRegistry.SLOTS:
+	for slot in PARTS:
 		map({slot: base.path_join("missing")})
 		var main := board()
 		var can_play: bool = slot == "online"
@@ -318,6 +384,7 @@ func _check_replaced_rules() -> void:
 func _run() -> void:
 	_check_supplied()
 	_check_registry()
+	_check_server_parts()
 	_check_copies()
 	await _check_board()
 	await _check_missing()

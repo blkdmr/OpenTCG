@@ -10,14 +10,16 @@ rules="res://modules/rules"
 enemy_ai="res://modules/enemy_ai"
 online="res://modules/online"
 decks="res://modules/decks"
+accounts="res://modules/profile"
 ```
 
 | Part | Contains | Without it |
 | --- | --- | --- |
 | `rules` | Legal actions and their effects | No matches |
 | `enemy_ai` | How opponents choose their moves | No matches against the AI |
-| `online` | Lobby and network service | The game is offline only |
+| `online` | Lobby, connection and pairing of players | The game is offline only |
 | `decks` | Saved decks and the deck editor | No matches |
+| `accounts` | Logins, cloud decks and stored player data | Online players are guests |
 
 ## Install another version
 
@@ -46,6 +48,8 @@ enemy_ai="res://modules/enemy_ai_improved"
 Change the line back to return to the previous version. A line you leave out means
 `res://modules/` followed by the name of the part.
 
+Modules with a [server part](#the-server-part) must be installed on the match server too.
+
 If a module cannot load, the menu and the log say why. The game does not switch to another
 version by itself.
 
@@ -54,11 +58,18 @@ version by itself.
 A module can also add something new instead of replacing a part. Extract it into its own
 folder in `modules/`; it needs no line in `modules.cfg`.
 
-| Module | What it adds | Needs |
-| --- | --- | --- |
-| `profile` | Accounts and cloud decks on a server you control | [Nakama Godot SDK](https://github.com/heroiclabs/nakama-godot) 3.4.0 and a Nakama server |
+## Accounts
 
-Setup is described in its own repository, [opentcg-profile](https://github.com/blkdmr/opentcg-profile).
+`modules/profile/` adds logins, cloud decks and a record of online results, kept in
+PostgreSQL through [Nakama](https://heroiclabs.com/nakama/). The **Account** button in the main
+menu opens it. Its [README](../../modules/profile/README.md) explains the setup.
+
+While it is enabled, online play needs a login and a running Nakama. To play as guests, put a
+`;` before its line in `modules.cfg`, for the game and for the match server:
+
+```ini
+;accounts="res://modules/profile"
+```
 
 ## Write a module
 
@@ -74,7 +85,7 @@ id="my_random_ai"
 name="Random AI"
 version="1.0.0"
 slot="enemy_ai"
-api_version=1
+api_version=2
 entry="random_ai_module.gd"
 requires=[]
 ```
@@ -106,8 +117,8 @@ func discover(_definitions: Dictionary, _starting_hand: int, _directory: String,
 
 ### What each slot provides
 
-The entry script extends the class of its slot. These classes are in `game/modules/`, and
-their comments describe every method.
+The entry script extends the class of its slot. These classes are in `client/modules/` and
+`shared/modules/`, and their comments describe every method.
 
 | Slot | Extend | Provide |
 | --- | --- | --- |
@@ -115,7 +126,57 @@ their comments describe every method.
 | `enemy_ai` | `EnemyAIModule` | `discover()`, returning `Opponent` objects |
 | `online` | `OnlineModule` | `create_provider()` and `create_lobby()` |
 | `decks` | `DecksModule` | `create_library()` and `create_editor()` |
+| `accounts` | `AccountsModule` | `session_token()`, and usually a login screen |
 | `extra` | `GameModule` | `setup()`, see below |
+
+### The server part
+
+A module can also run on the [match server](server.md). Put those scripts in a `server/`
+folder inside the module, which game builds leave out, and name the entry script in the
+manifest:
+
+```ini
+server_entry="server/my_server.gd"
+server_requires=[]
+```
+
+Only `server_entry` is loaded on the server, and only `entry` in the game. An extra module may
+have just one of them. The classes are in `server/modules/`:
+
+| Slot | Extend | Provide |
+| --- | --- | --- |
+| `rules` | `RulesModule` | The same script as in the game |
+| `decks` | `DecksServerModule` | `create_library()`, used to check decks |
+| `online` | `OnlineServerModule` | `create_transport()` and `create_matchmaker()` |
+| `accounts` | `AccountsServerModule` | `verify()`, `read()` and `update()` |
+| `extra` | `ServerModule` | `setup()` |
+
+`enemy_ai` has no server part. `setup(context)` receives a `ServerContext`. This module gives
+ten coins to the winner of each match:
+
+```gdscript
+extends ServerModule
+
+var _accounts: AccountsServerModule
+
+
+func setup(context: ServerContext) -> void:
+	_accounts = context.accounts
+	if _accounts != null: # Guests have nowhere to keep coins.
+		context.match_finished.connect(_reward)
+
+
+func _reward(match_id: String, user_ids: Array, winner: int) -> void:
+	var result := await _accounts.update("coins:" + match_id, [{"user_id": user_ids[winner], "wallet": {"coins": 10}}])
+	if not result.ok:
+		push_error(result.error)
+```
+
+- `update()` applies all its changes or none, so paying coins and receiving a card cannot
+  come apart.
+- The first argument identifies the update. Repeating it after an error never pays twice.
+- To change a stored object, `read()` it first and pass back its `version`. If something else
+  changed it in the meantime the result has `conflict`, and you read it again.
 
 ### Three conventions
 
@@ -131,7 +192,7 @@ their comments describe every method.
 It can change costs, effects, turns and how a match is won. It must keep two players, the
 existing zones and card types, the shape of the actions and the `main` and `combat` phases,
 because the board and the online checks rely on them. Raise `version` whenever the rules
-change: the lobby refuses players whose rules module has another id or version.
+change: the server refuses players whose rules module has another id or version.
 
 Your `RulesModule` can also override `card_errors()` to report cards it cannot play. The game
 leaves them out. Effects that create cards read their definitions from `state.catalog`,
@@ -184,7 +245,8 @@ Use the context instead of reaching into board nodes, which may change between v
 
 ### Export and share
 
-Export presets include every `module.cfg`. Add other data files your module reads, such as
+Export presets include every `module.cfg`, and the `server/` folders only in the `Server`
+preset. Add other data files your module reads, such as
 `.json`, to the preset's include filter. Installed versions that are not selected are
 exported too; delete them first to leave them out.
 

@@ -6,12 +6,15 @@
 - Configurable minimax opponents, with their own decks, priorities and
   [phases](opponents.md#phases) set in `behavior.ini`.
 - Deck builder with independent decks for both players.
-- Online lobby and host/client matches through GD-Sync 1.0.2.
+- Online matches run on a [match server](server.md) written in GDScript, with a queue and
+  private rooms. It replaces GD-Sync, where one player was the host.
+- The project is split into `client/`, `server/` and `shared/`, and modules can have a part
+  for each side.
 - Linux and Windows export presets and source packaging.
 - Rules, AI, decks and online play are replaceable [modules](modules.md).
 - Thirteen [keywords](cards.md#keywords) and five [effects](cards.md#effects) defined in card
   files, with 14 example cards and an opponent, Warden, who uses them.
-- Optional module with accounts and cloud decks.
+- Accounts, cloud decks and a record of online results, stored by Nakama in PostgreSQL.
 
 ## History
 

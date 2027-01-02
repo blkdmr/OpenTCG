@@ -1,35 +1,35 @@
-# Multiplayer implementation status
+# Online protocol and status
 
-**Implemented:** shared offline/host/client session, lobby UI, protocol, one board and the GD-Sync adapter. **Verified:** simulations and separate real SDK processes using its local transport. Cloud play requires the project client keys and external validation. Implementation is authorized by [ADR 0004](adr/0004-gdsync-adoption.md).
+A dedicated server runs every online match. See [ADR 0007](adr/0007-match-server.md) for the reasons and the [guide](guide/server.md) for running it.
 
-## Session and privacy
+## Messages
 
-`MatchSession` has `OFFLINE_AI`, `ONLINE_HOST` and `ONLINE_CLIENT` roles. Offline mode retains configurable minimax enemies, seed, delay and pause without constructing a provider. The host owns the same rules and randomness. Clients have no `TurnManager`, AI, internal card IDs, seed or complete state.
+Plain envelopes contain protocol version, match ID, request ID, revision, type and payload. `MatchProtocol` rejects malformed structures before any other code sees them, with object deserialization disabled. Requests are limited to 64 KiB and messages to clients to 256 KiB.
 
-The shared view contains public cards, the observer's hand, public stats, deck/hand counts, turn, phase, result and local legal actions. Opaque tokens remain stable within one observer's match, independently of definitions and shuffle order. Anonymous backs have no real card name, definition or artwork. Both logical seats use the same inspector, selection, dragging, graveyards and results.
+| Phase | To the server | To the client |
+| --- | --- | --- |
+| Lobby (match ID `lobby`) | `hello`, `queue`, `create_room`, `join_room` | `welcome`, `waiting`, `error` |
+| Match | `start` (acknowledgement), `action`, `surrender`, `resync_request` | `start`, `update`, `reject`, `finished`, `cancelled` |
 
-## Provider and lobby
+1. `hello` carries a fingerprint of protocol-relevant content (rules module and version, cards, match settings) and the account token. A different fingerprint or a refused token closes the connection.
+2. The player sends a deck with `queue`, `create_room` or `join_room`. The server validates it. The other player never receives it.
+3. `start` carries the first view, and gives the match ID and seat. Gameplay begins when both players have acknowledged it.
 
-`MultiplayerProvider` defines explicit connection, private two-player room creation/joining, admission closure, reliable targeted bytes, verified sender IDs, membership, interruption and resource release. Provider IDs remain separate from seats. No provider is initialized by AI mode. `GDSyncProvider` implements it with the supplied SDK. `tests/simulated_provider.gd` implements it only for deterministic tests.
+## Authority
 
-The lobby uses eight-character unambiguous codes, at most three collision attempts and immediate creator admission after confirmation. It compares protocol/catalog/configuration fingerprints, validates positive integer deck quantities before the existing deck rules, and requires both participants to confirm Ready. A deck change cancels that participant's Ready. Invalid drafts block readiness; the room stays available for choosing a valid deck. Valid choices share deck preferences with offline mode.
+- The transport establishes who sent a message. Nothing in the message does.
+- Actions are accepted only if they appear in the sender's current view. Stale revisions receive a rejection with the current view. Request IDs are applied once.
+- A client has one pending request. After 15 seconds without an answer it asks to resynchronize, which also invalidates the lost request; after another 15 the match is interrupted locally.
+- A view that is never acknowledged is sent again after 15 seconds, and the match is cancelled after another 15, without a result.
+- Disconnecting from a started match loses it. A turn longer than the limit is ended by the server.
+- A new connection replaces an earlier one of the same account, so nobody plays against themselves.
+- Connections that do not log in within 15 seconds or send more than 40 messages in a second are closed.
+- The match seed comes from a cryptographic generator, because it determines both decks.
 
-Only the guest sends its private deck to the authority; the host never sends its own composition to the guest. The host closes admission before initializing both validated decks. The session takes over the provider, and both participants acknowledge the first view before input is enabled.
+## Status
 
-## Application messages
+**Verified:** complete matches, both seats, privacy of every view sent, duplicates, stale and malformed messages, timeouts, disconnection, turn limit, admission, queue and rooms in simulation (`tests/test_multiplayer.gd`); complete matches between separate processes over local WebSockets (`tests/test_server.gd`); login, queue, match and stored result with the exported Linux server, Nakama 3.43.1 and PostgreSQL 16 on one machine.
 
-Lobby messages are `hello`, `deck`, `ready` and `lobby_state`. Match messages are `start`, `action`, `surrender`, `update`, `reject`, `resync_request` and `finished`. Plain envelopes contain protocol version, match ID, request ID, revision, type and payload. The codec rejects malformed structures and messages exceeding 64 KiB, with object deserialization disabled.
+**Not verified:** the Docker images and compose files, TLS through a proxy, matches between different networks, and behavior under load.
 
-The session checks the provider-supplied sender, bound membership and match before invoking rules. The authority deduplicates requests; stale revisions receive a rejection and complete current view. All accepted local and remote intents use the same application point and validator. Only one client request may be pending. After 15 seconds without a response, the client requests resynchronization; another 15 seconds interrupts the match. Resynchronization invalidates an unprocessed pending intent so a late copy cannot apply afterward. There is no turn timer.
-
-Snapshots replace views. No public event applies the same transition again. Victory and surrender produce a shared result once. Service loss, disconnection or unexpected host change interrupts an unfinished match without persistent results or an AI fallback. Online menus block local interaction while reception continues; only offline pause freezes gameplay and AI delay.
-
-## Integration and remaining checks
-
-The main menu offers AI and Online, with the GD-Sync provider supplied by `modules/online/`. Both players need the same rules module id and version. Configure the project client keys as described in [DEPENDENCIES.md](DEPENDENCIES.md). Missing configuration produces an explicit lobby error without initializing the SDK. The board's `open_online(provider)` remains transport-independent.
-
-The SDK is loaded only on connection. The editor plugin is intentionally disabled so it cannot replace the inert autoload or initialize services during offline entry. Creation joins immediately on confirmation; participant signals are normalized before admission is published. Only the protocol receiver is exposed, and every received packet uses the SDK's sender identity and current membership.
-
-The simulated-provider runner verifies complete matches, equivalent rule transitions, privacy, duplicates, stale/malformed messages, acknowledgement, resynchronization, timeouts, codes, Ready, custom decks, lobby handoff, second-seat controls and AI → online → AI. It does not establish real internet connectivity, service-verified identity or Windows/Linux interoperability.
-
-Separate real SDK processes additionally pass complete play, surrender, disconnection and refused late admission; both sides agree on final revisions and results and return to offline AI. The Windows `OpenTCG` and `Linux` presets generate native builds with matching 4.7.2 templates; the Linux build is smoke-tested headlessly. CI is configured for both operating systems. Windows execution, CI execution on GitHub, cloud relay, cross-network play and dashboard quotas remain unverified locally. Friendly host authority means the host can inspect both hands; trusted servers, reconnection and host migration are future work. See [testing](TESTING.md), [dependencies](DEPENDENCIES.md) and the [roadmap](MULTIPLAYER_ROADMAP.md).
+**Not implemented:** reconnection, ranked pairing, spectators, a visible turn countdown, and more than one server process.

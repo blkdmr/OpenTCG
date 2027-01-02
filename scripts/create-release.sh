@@ -58,22 +58,24 @@ zip -r "$OUTPUT_FILE" . \
     -x ".godot/*" \
     -x ".taskmaster/*" \
     -x ".vscode/*" \
-    -x ".env" \
+    -x "*.env" \
     -x "README.md" \
     -x "RELEASE.md" \
     -x "docs/*" \
     -x "scripts/*" \
     -x "tests/*" \
     -x "addons/*" \
-    -x "modules/profile/*" \
+    -x "modules/*/node_modules/*" \
+    -x "modules/*/nakama/build/*" \
     -x "releases/*" \
     -x "release/*" \
     -x "site/downloads/*" \
     -x "site/assets/screenshots/*" \
     -x ".claude/*"
 
-# The user guide ships with the project; the rest of docs/ does not
-zip -r "$OUTPUT_FILE" docs/.gdignore docs/guide
+# The user guide ships with the project, the server image needs
+# setup-godot.py, and the accounts module needs the Nakama SDK
+zip -r "$OUTPUT_FILE" docs/.gdignore docs/guide scripts/setup-godot.py addons/com.heroiclabs.nakama
 
 README_DIR=$(mktemp -d)
 trap 'rm -rf "$README_DIR"' EXIT
@@ -98,12 +100,14 @@ else
     exit 1
 fi
 
-if unzip -l "$OUTPUT_FILE" | grep -q "game/"; then
-    echo "  ✓ game/ found"
-else
-    echo "  ✗ game/ missing!"
-    exit 1
-fi
+for folder in client server shared; do
+    if unzip -l "$OUTPUT_FILE" | grep -q " $folder/"; then
+        echo "  ✓ $folder/ found"
+    else
+        echo "  ✗ $folder/ missing!"
+        exit 1
+    fi
+done
 
 if unzip -l "$OUTPUT_FILE" | grep -q "data/"; then
     echo "  ✓ data/ found"

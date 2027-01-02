@@ -134,7 +134,7 @@
 <p><code>effect_text</code> and <code>flavour_text</code> are display text. Writing a new effect description or adding a JSON property does not implement its behavior.</p>
 <h2>4. Extend mechanics in the rule engine</h2>
 <p>For a new effect, update legal actions and resolution in <code>modules/rules/match_rules.gd</code>. Adapt the state, card presentation and AI evaluation as the mechanic requires, and extend the regression tests. Keep rules independent of the scene so offline and online play continue to share one implementation.</p>
-<p>To change card layout, open <code>game/cards/battle_card.tscn</code>. To move the data or artwork directory, update <code>card_info_dir</code> or <code>card_asset_dir</code> in <code>game/cards/card_factory.tscn</code>. See the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md">factory API reference</a> and <a href="getting-started.html">setup guide</a>.</p>
+<p>To change card layout, open <code>client/cards/battle_card.tscn</code>. To move the data or artwork directory, update <code>card_info_dir</code> or <code>card_asset_dir</code> in <code>client/cards/card_factory.tscn</code>. See the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/api.md">factory API reference</a> and <a href="getting-started.html">setup guide</a>.</p>
       </div>
     </section>
   </main>

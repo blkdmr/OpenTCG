@@ -7,7 +7,7 @@ OpenTCG is a free, MIT-licensed framework for building 2D trading card games in 
 ## Get started
 
 1. Extract the archive and import `project.godot` in **Godot 4.7+**, standard GDScript edition.
-2. Wait for asset import, then press **F5** to run `game/board/main.tscn`.
+2. Wait for asset import, then press **F5** to run `client/board/main.tscn`.
 3. Choose an enemy in the opening menu and press **Start match**.
 4. Play resources to develop your energy, summon creatures and cast spells. Advance to combat to attack, or end your turn.
 5. Press **Escape** to pause, resume or surrender. The result screen lets you play again or return to the menu.
@@ -30,12 +30,12 @@ The user guide is a set of Markdown files in `docs/guide/`. Start from the
 | Card names, costs, stats, effects, artwork references and starter deck copies | `data/cards/*.json` |
 | Life, opening hand, hand limit, creature capacity and energy cap | `data/match_config.tres` |
 | Enemy decks and behavior | `data/enemies/*/deck.csv` and `behavior.ini` |
-| Card appearance and back texture | `game/cards/battle_card.tscn` and `game/cards/card_factory.tscn` |
-| Table layout and controls | `game/board/main.tscn` and `game/board/main.gd` |
-| Menu and HUD theme | `game/ui/duel_theme.tres` |
+| Card appearance and back texture | `client/cards/battle_card.tscn` and `client/cards/card_factory.tscn` |
+| Table layout and controls | `client/board/main.tscn` and `client/board/main.gd` |
+| Menu and HUD theme | `client/ui/duel_theme.tres` |
 | Deck catalog, editor and saved decks | `modules/decks/` |
 | Rules, legal actions and resolution | `modules/rules/match_rules.gd` |
-| Game state and turn flow | `game/match/match_state.gd` and `game/match/turn_manager.gd` |
+| Game state and turn flow | `shared/match/match_state.gd` and `shared/match/turn_manager.gd` |
 | Opponent decisions | `modules/enemy_ai/enemy_ai.gd` |
 | Shared dragging, hands, piles, animation and movement history | `core/` |
 
@@ -59,22 +59,26 @@ The INI's four independent style intensities range from 0 to 100: `unit_combat`,
 
 ## Online play
 
-The multiplayer integration is included, but this package does not contain the GD-Sync SDK. To use online play, install GD-Sync **1.0.2** in `addons/GD-Sync/` and keep its Godot editor plugin **disabled**. Copy [the configuration example](modules/online/gdsync_keys.example.cfg) to `addons/GD-Sync/keys.cfg` and enter your project's public/private client keys. Both participants need the same GD-Sync project configuration, game version, card definitions and match settings.
+Online play runs on a match server that is part of this project, with accounts stored by Nakama in PostgreSQL. With Docker, one command starts all three:
 
-Choose **Play online**, create a room and share its eight-character code. Both players choose their decks and confirm Ready, then the creator starts. A lost connection interrupts the match; reconnection and host migration are not supported. Cloud relay and Windows/Linux matches across different networks still require validation. See [online play](docs/guide/online.md) for configuration and implementation details.
+```bash
+docker compose -f modules/profile/server/docker-compose.yml up --build
+```
+
+Register under **Account**, then choose **Play online**. Players enter a queue with **Find match**, or meet with an eight-character code through **Create room** and **Join room**. The server runs the rules and sends each player only their own view. Leaving a match that has started loses it; there is no reconnection. See [online play](docs/guide/online.md) for playing as guests without Docker, and for the server address. Playing against AI needs no server, account or network connection.
 
 ## Modules
 
-The rules, the AI, the decks and online play are separate folders in `modules/`. To install another version of one, replace the contents of its folder, or keep both and change one line in `modules/modules.cfg`. See [the module guide](docs/guide/modules.md).
+The rules, the AI, the decks, online play and accounts are separate folders in `modules/`. To install another version of one, replace the contents of its folder, or keep both and change one line in `modules/modules.cfg`. See [the module guide](docs/guide/modules.md).
 
 ## Package contents
 
-The source package contains `project.godot`, `export_presets.cfg`, `core/`, `game/`, `modules/`, `data/`, `assets/`, the user guide (`docs/guide/`), this README and license notices. Contributor documentation, packaging scripts and tests are available in the [source repository](https://github.com/blkdmr/OpenTCG). Install optional modules and SDKs separately.
+The source package contains `project.godot`, `export_presets.cfg`, `core/`, `client/`, `server/`, `shared/`, `modules/`, `data/`, `assets/`, the Nakama SDK in `addons/`, the user guide (`docs/guide/`), this README and license notices. Contributor documentation, packaging scripts and tests are available in the [source repository](https://github.com/blkdmr/OpenTCG).
 
 ## License and credits
 
 - **Framework code:** [MIT](LICENSE.md), including commercial use. Retain the copyright and license notices.
 - **Foundation:** [Card Framework](https://github.com/chun92/card-framework) 1.4.0, by Hyunjoon Park and contributors. Its original [license](core/LICENSE) is preserved.
+- **Nakama Godot SDK** 3.4.0, used by the accounts module: [Apache-2.0](addons/com.heroiclabs.nakama/LICENSE).
 - **Font:** [BoldPixels Font by Yuki](https://yukipixels.itch.io/boldpixels), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [the included font attribution](assets/font/README.md).
-- **Optional online dependency:** GD-Sync 1.0.2 retains its own license; review and preserve the SDK's distribution terms when installing or redistributing it.
 - **Earlier inspiration:** [Simple Card Pile UI](https://github.com/insideout-andrew/simple-card-pile-ui) and [Rosetta Code FreeCell deals](https://rosettacode.org/wiki/Deal_cards_for_FreeCell).

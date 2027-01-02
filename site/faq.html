@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="MJuLi1cqDaoFFMUGBB7pBGkxQXiZum21VPdzL2Wy28s" />
   <meta name="theme-color" content="#140d18">
-  <meta name="description" content="Answers about Godot 4.7+, offline AI, GD-Sync multiplayer setup, commercial use, asset licenses and the scope of the OpenTCG card game framework.">
+  <meta name="description" content="Answers about Godot 4.7+, offline AI, online play, commercial use, asset licenses and the scope of the OpenTCG card game framework.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://blkdmr.github.io/OpenTCG/faq.html">
   <meta property="og:title" content="OpenTCG FAQ - Godot Requirements, Licensing and Multiplayer">
-  <meta property="og:description" content="Answers about Godot 4.7+, offline AI, GD-Sync multiplayer setup, commercial use, asset licenses and the scope of the OpenTCG card game framework.">
+  <meta property="og:description" content="Answers about Godot 4.7+, offline AI, online play, commercial use, asset licenses and the scope of the OpenTCG card game framework.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://blkdmr.github.io/OpenTCG/faq.html">
   <meta property="og:site_name" content="OpenTCG">
@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="OpenTCG FAQ - Godot Requirements, Licensing and Multiplayer">
-  <meta name="twitter:description" content="Answers about Godot 4.7+, offline AI, GD-Sync multiplayer setup, commercial use, asset licenses and the scope of the OpenTCG card game framework.">
+  <meta name="twitter:description" content="Answers about Godot 4.7+, offline AI, online play, commercial use, asset licenses and the scope of the OpenTCG card game framework.">
   <meta name="twitter:image" content="https://blkdmr.github.io/OpenTCG/social-preview.png">
   <meta name="twitter:image:alt" content="OpenTCG logo with a pixel art card and crossed swords on a purple background">
   <title>OpenTCG FAQ - Godot Requirements, Licensing and Multiplayer</title>
@@ -45,7 +45,7 @@
       "@id": "https://blkdmr.github.io/OpenTCG/faq.html#webpage",
       "url": "https://blkdmr.github.io/OpenTCG/faq.html",
       "name": "OpenTCG FAQ - Godot Requirements, Licensing and Multiplayer",
-      "description": "Answers about Godot 4.7+, offline AI, GD-Sync multiplayer setup, commercial use, asset licenses and the scope of the OpenTCG card game framework.",
+      "description": "Answers about Godot 4.7+, offline AI, online play, commercial use, asset licenses and the scope of the OpenTCG card game framework.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://blkdmr.github.io/OpenTCG/#website"
@@ -109,12 +109,12 @@
 <h2>Which Godot version do I need?</h2>
 <p>Use Godot 4.7 or newer, standard GDScript edition. The verified development baseline is Godot 4.7.2 stable. The original Card Framework's older requirements do not describe the complete OpenTCG project. Start with the <a href="getting-started.html">setup guide</a>.</p>
 <h2>Can I use the framework commercially?</h2>
-<p>The framework code is MIT licensed, including commercial use. Retain the root and core copyright and license notices. The supplied GD-Sync SDK, BoldPixels font and artwork retain their own licenses; the font is CC BY-SA 4.0 and the Kenney playing-card artwork is CC0. Review the <a href="https://github.com/blkdmr/OpenTCG#license-and-credits">license and credits</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md">dependency notes</a> before distribution.</p>
+<p>The framework code is MIT licensed, including commercial use. Retain the root and core copyright and license notices. The BoldPixels font and artwork retain their own licenses; the Nakama SDK is Apache-2.0, the font is CC BY-SA 4.0 and the Kenney playing-card artwork is CC0. Review the <a href="https://github.com/blkdmr/OpenTCG#license-and-credits">license and credits</a> and <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/DEPENDENCIES.md">dependency notes</a> before distribution.</p>
 <h2>Does offline play need an account or connection?</h2>
 <p>No. Easy, Normal and Hard AI matches remain available without network access, service initialization or client keys. Import the source project and run it in Godot to play the supplied duel.</p>
 <h2 id="multiplayer">Is multiplayer included?</h2>
-<p>The repository includes friendly one-on-one multiplayer, a room lobby, shared online board and a supplied GD-Sync adapter. Cloud play requires your own GD-Sync project client keys. Simulated peers and separate processes through the SDK's local transport have been tested; cloud relay and Windows/Linux matches across different networks still require validation.</p>
-<p>The Git repository tracks the adapter, but the locally supplied vendor SDK is currently ignored by Git. Confirm that your download contains <code>addons/GD-Sync/</code> before configuring online play. Follow the repository's <a href="https://github.com/blkdmr/OpenTCG#configure-gd-sync">GD-Sync configuration steps</a>. Keep the vendor editor plugin disabled: OpenTCG activates the SDK when connecting online. A lost connection interrupts the match; reconnection and host migration are not implemented. Review current service quotas separately before distributing an online build.</p>
+<p>Yes. The project includes a match server written in GDScript, with a queue for anyone and private rooms with a code. The server runs the rules, so no player can see the other's hand. You host the server yourself, directly or with Docker. Follow the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/server.md">server guide</a>.</p>
+<p>Players log in with the included accounts module, which needs Nakama and PostgreSQL, or play as guests if you disable it. Leaving a match that has started loses it, and reconnection is not implemented. Complete matches have been tested between separate processes on one machine; matches across different networks still require validation.</p>
 <h2>Does adding a JSON field create a new effect?</h2>
 <p>No. The factory loads data, while the example rules implement resources, units and direct-damage spells. New mechanics need legal actions and resolution in the rule engine, plus presentation, AI and test changes where applicable. The <a href="card-creation.html">card creation guide</a> explains the boundary.</p>
 <h2>Is this a complete collectible-card platform?</h2>

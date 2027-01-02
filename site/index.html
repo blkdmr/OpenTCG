@@ -136,7 +136,7 @@
           <div class="stage-head">
             <span class="tl"></span><span class="tl"></span><span class="tl"></span>
             <span class="title">OpenTCG / the included card duel</span>
-            <span class="path">game/board/main.tscn</span>
+            <span class="path">client/board/main.tscn</span>
           </div>
             <img src="assets/optimized/duel.webp" srcset="assets/optimized/duel-640.webp 640w, assets/optimized/duel.webp 1920w" sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1200px) calc(100vw - 48px), 1152px" alt="The current OpenTCG table with pixel art cards, player and CPU avatars, separate deck and graveyard piles, and turn controls." width="1920" height="1024" fetchpriority="high">
         </div>
@@ -156,7 +156,7 @@
           <div class="task">
             <h3>A playable Godot TCG framework</h3>
             <p>Turns, energy, creatures, spells, combat and configurable minimax enemies. The match rules are kept apart from the scene that displays them.</p>
-            <div class="ex">game/match/turn_manager.gd</div>
+            <div class="ex">shared/match/turn_manager.gd</div>
           </div>
           <div class="task">
             <h3>Your cards, your data</h3>
@@ -257,14 +257,14 @@
         <h2 class="section-title" id="req-title">What you get, and what you need</h2>
         <div class="spec">
           <div class="row"><div class="k">Engine</div><div class="v"><strong>Godot 4.7 or newer</strong>, standard GDScript edition</div></div>
-          <div class="row"><div class="k">Dependencies</div><div class="v">Offline AI needs no account or network. Online play requires the GD-Sync SDK and your own project keys. Confirm SDK availability in your download</div></div>
+          <div class="row"><div class="k">Dependencies</div><div class="v">Offline AI needs no account or network. Online play uses the included match server and accounts, which you run yourself, for example with Docker</div></div>
           <div class="row"><div class="k">Included</div><div class="v">The full source project, playable duel, deck editor, pixel art, scenes, setup guide and API reference</div></div>
-          <div class="row"><div class="k">License</div><div class="v"><strong>MIT</strong> for the code, usable in commercial games; retain notices and the separate artwork, font and SDK licenses</div></div>
+          <div class="row"><div class="k">License</div><div class="v"><strong>MIT</strong> for the code, usable in commercial games; retain notices and the separate artwork and font licenses</div></div>
        </div>
         <div class="callout">
           The duel supports resources, creatures and direct-damage spells.
-          Friendly multiplayer is implemented with GD-Sync; cloud relay and cross-network
-          validation remain open. Campaign progression and a generic card-effect system
+          Online matches run on the included match server; play between different networks
+          has not been validated yet. Campaign progression and a generic card-effect system
           are not included. <a href="faq.html">Read the requirements and limitations</a>.
         </div>
       </div>

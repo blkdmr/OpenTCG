@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	root.mode = Window.MODE_WINDOWED
-	var main = load("res://game/board/main.tscn").instantiate()
+	var main = load("res://client/board/main.tscn").instantiate()
 	main.match_seed = 3
 	main.deck_save_path = "user://test-ui-layout-%d.json" % OS.get_process_id()
 	main.tree_entered.connect(func() -> void: current_scene = main)
@@ -26,7 +26,7 @@ func _run() -> void:
 			await create_timer(0.15).timeout
 		await process_frame
 		await process_frame
-		for screen in ["menu", "dice", "match", "confirmation", "details", "pause", "graveyard", "result", "decks", "online_choice", "online_join", "online_connecting", "online_room", "online_ready"]:
+		for screen in ["menu", "dice", "match", "confirmation", "details", "pause", "graveyard", "result", "decks", "online_choice", "online_join", "online_connecting", "online_room"]:
 			match screen:
 				"menu":
 					main._show_menu()
@@ -100,20 +100,10 @@ func _run() -> void:
 					var code_input: LineEdit = main._lobby.get_node("%CodeInput")
 					code_input.text = "ABCDEFGH"
 					code_input.text_changed.emit(code_input.text)
+					main._lobby._accounts = null
 					main._lobby.get_node("%JoinRoom").pressed.emit()
 				"online_room":
-					main.open_online(MultiplayerProvider.new())
-					main._lobby.get_node("%CreateRoom").pressed.emit()
-					main._online_provider.local_id = 41
-					main._online_provider.host_id = 41
-					main._online_provider.members.append(41)
-					main._online_provider.room_joined.emit("ABCDEFGH")
-				"online_ready":
-					main._lobby._remote_id = 907
-					main._lobby._compatible = true
-					main._lobby._remote_deck = main._lobby._local_deck.duplicate()
-					main._lobby.ready_players = [true, true]
-					main._lobby._refresh()
+					main._online_provider.message_received.emit(MatchProtocol.encode_message("waiting", MatchProtocol.LOBBY, 0, 0, {"code": "ABCDEFGH"}))
 			await process_frame
 			await process_frame
 			var bounds: Rect2 = main.get_viewport_rect()
@@ -179,13 +169,10 @@ func _run() -> void:
 				check(root.gui_get_focus_owner() == main.get_node("%RestartButton"), "result keeps focus above HUD")
 			elif screen == "online_choice":
 				await tab_key()
-				check(root.gui_get_focus_owner() == main._lobby.get_node("%ChooseJoin"), "keyboard reaches the join path")
+				check(root.gui_get_focus_owner() == main._lobby.get_node("%CreateRoom"), "keyboard reaches private rooms")
 			elif screen == "online_join":
 				await tab_key()
 				check(root.gui_get_focus_owner() == main._lobby.get_node("%Back"), "code entry skips the disabled join action")
-			elif screen == "online_ready":
-				await tab_key()
-				check(root.gui_get_focus_owner() == main._lobby.get_node("%StartMatch"), "ready host can reach the start action with the keyboard")
 			if DisplayServer.get_name() != "headless":
 				var settle := 0.8
 				if not paused:

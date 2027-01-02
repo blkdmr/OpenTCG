@@ -5,18 +5,13 @@ rules, so no player can see the other's hand or change the result.
 
 ## Try it on one computer
 
-With Docker or [Podman](server.md#podman), start the database, the account service and the match server:
+Follow [Play online](../../README.md#play-online) in the README: with Podman installed, **F5**
+starts two games, the database, the account service and the match server.
 
-```bash
-docker compose -f modules/profile/server/docker-compose.yml up --build
-```
+Open **Account** in both games before you register a different player in each: copies on one
+computer share the saved login, and a copy opened later would log in as the first player.
 
-Then run the game twice. In the editor, **Debug > Customize Run Instances** starts two copies.
-Open **Account** in both, register a different player in each, and choose **Play online**.
-Open both account screens before you register: copies on one computer share the saved login,
-and a copy opened later would log in as the first player.
-
-Without Docker, [play as guests](modules.md#accounts) and start only the match server:
+Without Podman, [play as guests](modules.md#accounts) and start only the match server:
 
 ```bash
 godot --headless --path . server/main.tscn

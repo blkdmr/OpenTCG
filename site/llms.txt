@@ -18,7 +18,7 @@ OpenTCG builds on Card Framework 1.4.0. Customize the supplied GDScript, scenes,
 - Godot 4.7+ standard GDScript edition; the documented development baseline is Godot 4.7.2 stable.
 - Import `project.godot` and press F5 to run `res://client/board/main.tscn`.
 - Offline AI requires no account, client keys or network connection.
-- Online play needs the match server, Nakama and PostgreSQL: `docker compose -f modules/profile/server/docker-compose.yml up --build`. Disable the `accounts` line in `modules/modules.cfg` to play as guests with only `godot --headless --path . server/main.tscn`.
+- Online play needs the match server, Nakama and PostgreSQL: `podman-compose -f modules/profile/server/docker-compose.yml up --build`. Disable the `accounts` line in `modules/modules.cfg` to play as guests with only `godot --headless --path . server/main.tscn`.
 - Simulations and separate real SDK processes using local transport are documented as verified. Cloud relay and Windows/Linux cross-network matches still require validation. There is no reconnection or host migration; the host is trusted with complete match state.
 - Campaign progression and a generic card-effect system are not included. New JSON fields require matching rule, action and presentation changes to implement new effects.
 

@@ -1,6 +1,6 @@
 # Everything needed to play online with accounts: PostgreSQL, Nakama and the match server.
 # Run from the root of the OpenTCG project:
-#   docker compose -f modules/profile/server/docker-compose.yml up --build
+#   podman-compose -f modules/profile/server/docker-compose.yml up --build
 #
 # Local development only: the defaults are public and reachable from this machine. Before
 # hosting a server, set every variable below in an .env file next to this one, and put

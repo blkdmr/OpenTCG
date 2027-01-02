@@ -13,13 +13,14 @@ The module is included in OpenTCG, with the
 creates the SDK node itself. Keep the SDK log level at none, because higher levels print
 requests with passwords and tokens.
 
-1. Start PostgreSQL, Nakama and the match server with Docker, from the root of the project:
+1. Install Podman and podman-compose, then start PostgreSQL, Nakama and the match server from
+   the root of the project:
 
    ```bash
-   docker compose -f modules/profile/server/docker-compose.yml up --build
+   godot --headless --path . server/dev.tscn
    ```
 
-   With Podman, use `podman-compose` instead of `docker compose`.
+   The README of OpenTCG explains how to start it with F5 in the editor.
 
 2. Run the game and open **Account** in the top-right corner of the main menu.
 
@@ -80,7 +81,7 @@ update changes wallets and objects together or not at all, and leaves a receipt 
 `opentcg_receipts`, so repeating it has no effect.
 
 Objects live in the `opentcg` collection, readable by their owner and writable only by the
-server. `npm install && npm run build` in `server/nakama/` compiles the module without Docker.
+server. `npm install && npm run build` in `server/nakama/` compiles the module without Podman.
 
 The server runs Nakama 3.43.1. The module builds with `nakama-common` 1.50.0 types and
 TypeScript 5.9.3.

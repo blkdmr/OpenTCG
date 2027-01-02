@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] — OpenTCG distribution
 
 ### Added
-- Dedicated match server in GDScript (`server/`): logins, queue, private rooms, a turn limit and matches that no player hosts, with a `Server` export preset, and a Dockerfile and a compose file that run on Docker and Podman.
+- Dedicated match server in GDScript (`server/`): logins, queue, private rooms, a turn limit and matches that no player hosts, with a `Server` export preset, and container files for Podman. `server/dev.tscn` starts the services and the server together, also with F5.
 - Modules can have a server part (`server_entry`) next to the client one, and an optional `accounts` slot identifies players and stores their data with atomic updates.
 - Optional enemy behavior: style `impact`, `[weights]`, `[keywords]`, `[cards]`, `[targets]` and conditional `[phase.*]` sections, with errors for unknown fields, cards and keywords. `tests/ai_arena.gd` plays opponents against each other to check their balance.
 - Card abilities as data: 13 unit keywords, and damage, heal, buff, draw and summon effects with automatic or chosen targets, on play or on death. Invalid cards are reported and left out through the optional `RulesModule.card_errors()`. Fourteen example cards, outside the starter deck, and the opponent Normal - Warden.

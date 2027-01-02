@@ -113,7 +113,7 @@
 <h2>Does offline play need an account or connection?</h2>
 <p>No. Easy, Normal and Hard AI matches remain available without network access, service initialization or client keys. Import the source project and run it in Godot to play the supplied duel.</p>
 <h2 id="multiplayer">Is multiplayer included?</h2>
-<p>Yes. The project includes a match server written in GDScript, with a queue for anyone and private rooms with a code. The server runs the rules, so no player can see the other's hand. You host the server yourself, directly or with Docker. Follow the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/server.md">server guide</a>.</p>
+<p>Yes. The project includes a match server written in GDScript, with a queue for anyone and private rooms with a code. The server runs the rules, so no player can see the other's hand. You host the server yourself, directly or with Podman. Follow the <a href="https://github.com/blkdmr/OpenTCG/blob/main/docs/guide/server.md">server guide</a>.</p>
 <p>Players log in with the included accounts module, which needs Nakama and PostgreSQL, or play as guests if you disable it. Leaving a match that has started loses it, and reconnection is not implemented. Complete matches have been tested between separate processes on one machine; matches across different networks still require validation.</p>
 <h2>Does adding a JSON field create a new effect?</h2>
 <p>No. The factory loads data, while the example rules implement resources, units and direct-damage spells. New mechanics need legal actions and resolution in the rule engine, plus presentation, AI and test changes where applicable. The <a href="card-creation.html">card creation guide</a> explains the boundary.</p>

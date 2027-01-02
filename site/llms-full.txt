@@ -38,7 +38,7 @@ Use Godot 4.7+ standard GDScript edition. The documented development baseline is
 4. Choose Easy, Normal or Hard and select Start match.
 5. Edit a definition in `data/cards/` and run again.
 
-Online play needs the match server, Nakama and PostgreSQL: `docker compose -f modules/profile/server/docker-compose.yml up --build`. Disable the `accounts` line in `modules/modules.cfg` to play as guests with only `godot --headless --path . server/main.tscn`.
+Online play needs the match server, Nakama and PostgreSQL: `podman-compose -f modules/profile/server/docker-compose.yml up --build`. Disable the `accounts` line in `modules/modules.cfg` to play as guests with only `godot --headless --path . server/main.tscn`.
 
 The project uses the GL Compatibility renderer. `project.godot` sets a 1920 by 1024 viewport, `canvas_items` stretching, `expand` aspect handling and `assets/font/BoldPixels.ttf` as the default UI font.
 

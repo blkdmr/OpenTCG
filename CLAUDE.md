@@ -24,6 +24,8 @@ godot --headless --path . --quit-after 120 client/board/main.tscn
 
 # Run the match server (port 7777, or OPENTCG_PORT)
 godot --headless --path . server/main.tscn
+# The same, after starting Nakama and PostgreSQL with podman-compose
+godot --headless --path . server/dev.tscn
 
 # Run one test
 godot --headless --path . --script tests/test_duel.gd
@@ -87,7 +89,7 @@ When asked for a new AI, rule set, online service, deck system or optional featu
 
 1. **Choose the slot.** Another version of an existing part uses `rules`, `enemy_ai`, `online`, `decks` or `accounts`. Something additional uses `extra`.
 2. **Create the folder** `modules/<slot>_<variant>/` (for example `modules/enemy_ai_improved/`), or `modules/<name>/` for an extra. Starting from a copy of the supplied folder is fine: leave out its `.uid` files.
-3. **Write `module.cfg`** with a unique `id`, `name`, `version`, `slot`, `api_version=2`, `entry` and `requires` (files that must exist, such as an SDK in `addons/`). A module that also runs on the server adds `server_entry`, and `server_requires` if needed, with the scripts in its `server/` folder.
+3. **Write `module.cfg`** with a unique `id`, `name`, `version`, `slot`, `api_version=2`, `entry` and `requires` (files that must exist, such as an SDK in `addons/`). A module that also runs on the server adds `server_entry`, and `server_requires` or `server_services` (containers for `server/dev.tscn`) if needed, with the scripts in its `server/` folder.
 4. **Write the entry script**, extending the class of the slot:
 
    | Slot | Client entry extends | Provides | Server entry extends | Provides |

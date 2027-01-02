@@ -138,7 +138,11 @@ manifest:
 ```ini
 server_entry="server/my_server.gd"
 server_requires=[]
+server_services=[]
 ```
+
+`server_services` is optional: it lists the services in `server/docker-compose.yml`, such as a
+database, that [`server/dev.tscn`](server.md#services-for-development) starts with Podman.
 
 Only `server_entry` is loaded on the server, and only `entry` in the game. An extra module may
 have just one of them. The classes are in `server/modules/`:

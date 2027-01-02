@@ -18,7 +18,7 @@ files = [ROOT / name for name in (
 for directory in ("core", "client", "server", "shared", "modules", "data", "assets", "docs/guide",
                   "addons/com.heroiclabs.nakama"):
     files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file())
-# Left by compiling the Nakama code without Docker.
+# Left by compiling the Nakama code without Podman.
 files = [path for path in files if not {"node_modules", "build"} & set(path.relative_to(ROOT).parts)]
 
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:

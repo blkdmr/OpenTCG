@@ -9,18 +9,27 @@ pairs them, and runs their matches with the same rules module as the game.
 | --- | --- |
 | From the project | `godot --headless --path . server/main.tscn` |
 | As a program | `build/server/opentcg-server.x86_64 --headless`, after [exporting](testing-and-export.md) the `Server` preset |
-| With Docker, including Nakama and PostgreSQL | `docker compose -f modules/profile/server/docker-compose.yml up --build` |
-| With Docker, for [guests](modules.md#accounts) | `docker compose -f server/docker-compose.yml up --build` |
+| From the project, with Nakama and PostgreSQL in Podman | `godot --headless --path . server/dev.tscn` |
+| All in Podman | `podman-compose -f modules/profile/server/docker-compose.yml up --build` |
+| All in Podman, for [guests](modules.md#accounts) | `podman-compose -f server/docker-compose.yml up --build` |
 
 With the accounts module enabled, which is the default, nobody can log in until Nakama runs
-too. The first Docker command starts everything.
+too. The [README](../../README.md#play-online) explains how to install Podman and how to start
+everything with F5.
 
 The server does not start if an installed module fails to load, and the log says why.
 
-### Podman
+### Services for development
 
-Podman runs the same files. Replace `docker compose` with `podman-compose`, from the package
-of the same name. No root access or background service is needed.
+`server/dev.tscn` reads `server_services` from the manifest of each installed module, starts
+those services from the `docker-compose.yml` next to the module's server script, then starts
+the match server. Podman reads files with that name as they are. The services stay up when the
+server stops. After a change to `modules/profile/server/nakama/`, rebuild Nakama:
+
+```bash
+podman-compose -f modules/profile/server/docker-compose.yml down
+podman-compose -f modules/profile/server/docker-compose.yml build nakama
+```
 
 ## Settings
 

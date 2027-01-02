@@ -28,8 +28,8 @@ Plain envelopes contain protocol version, match ID, request ID, revision, type a
 
 ## Status
 
-**Verified:** complete matches, both seats, privacy of every view sent, duplicates, stale and malformed messages, timeouts, disconnection, turn limit, admission, queue and rooms in simulation (`tests/test_multiplayer.gd`); complete matches between separate processes over local WebSockets (`tests/test_server.gd`); login, queue, match and stored result with the exported Linux server, Nakama 3.43.1 and PostgreSQL 16 on one machine.
+**Verified:** complete matches, both seats, privacy of every view sent, duplicates, stale and malformed messages, timeouts, disconnection, turn limit, admission, queue and rooms in simulation (`tests/test_multiplayer.gd`); complete matches between separate processes over local WebSockets (`tests/test_server.gd`); login, queue, match and stored result with the exported Linux server, Nakama 3.43.1 and PostgreSQL 16 on one machine; the same with every server in Podman containers.
 
-**Not verified:** the Docker images and compose files, TLS through a proxy, matches between different networks, and behavior under load.
+**Not verified:** the compose file for guests, TLS through a proxy, matches between different networks, and behavior under load.
 
 **Not implemented:** reconnection, ranked pairing, spectators, a visible turn countdown, and more than one server process.

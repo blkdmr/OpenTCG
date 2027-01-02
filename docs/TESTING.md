@@ -36,7 +36,7 @@ godot --headless --path . --script tests/ai_arena.gd -- a=hard b=normal games=10
 
 ## Server with accounts
 
-`tests/test_nakama.gd` checks the account provider and both server parts of `modules/profile/` against a running Nakama. It is not part of the regressions: start the module's compose file first. `tests/test_profile.gd` covers the account screen with an in-memory provider. For a manual check of the whole chain, register two accounts in two copies of the game and finish a match: **Account** shows the result.
+`tests/test_nakama.gd` checks the account provider and both server parts of `modules/profile/` against a running Nakama. It is not part of the regressions: start the services first with `server/dev.tscn`. `tests/test_profile.gd` covers the account screen with an in-memory provider. For a manual check of the whole chain, register two accounts in two copies of the game and finish a match: **Account** shows the result.
 
 ## Modules
 
@@ -65,7 +65,7 @@ Both native builds are generated locally; the Linux executable starts successful
 
 ## Source packaging
 
-Run the regressions in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices, the server with its Docker files, plus the user guide (`docs/guide/`). Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that the rest of `docs/`, `scripts/` (except `setup-godot.py`), `tests/`, every addon except the Nakama SDK, `.env` files, Godot caches and generated native builds are absent. Offline play and the server must both start there.
+Run the regressions in the repository before packaging. Run `python3 scripts/package-itch.py`, extract `release/OpenTCG.zip` to a new directory, import and run the main scene there. The archive includes the editable game, presets, notices, the server with its container files, plus the user guide (`docs/guide/`). Its project-root `README.md` must match the repository's `RELEASE.md`. Verify that the rest of `docs/`, `scripts/` (except `setup-godot.py`), `tests/`, every addon except the Nakama SDK, `.env` files, Godot caches and generated native builds are absent. Offline play and the server must both start there.
 
 ## Troubleshooting
 

@@ -112,6 +112,8 @@ func _check_supplied() -> void:
 	check(result.modules.has("accounts") and result.errors.is_empty(), "accounts load with the supplied SDK: %s" % [result.errors])
 	release(result)
 	result = discover("res://modules", ModuleRegistry.SERVER)
+	var services: Array = load("res://server/dev.gd").service_commands(result)
+	check(services.size() == 1 and FileAccess.file_exists(services[0][1]) and services[0].slice(2) == ["up", "-d", "postgres", "nakama"], "the development server starts what the accounts need: %s" % [services])
 	for slot in ["rules", "online", "decks", "accounts"]:
 		check(result.modules.has(slot), "the server part of %s loads: %s" % [slot, result.errors.get(slot, "")])
 	check(not result.modules.has("enemy_ai") and result.errors.is_empty(), "the server loads no AI and every installed module: %s" % [result.errors])

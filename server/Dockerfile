@@ -1,5 +1,5 @@
 # Builds the match server from this project. Run it from the root of the repository:
-#   docker build -f server/Dockerfile -t opentcg-server .
+#   podman build -f server/Dockerfile -t opentcg-server .
 FROM docker.io/library/debian:bookworm-slim AS build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates python3 libfontconfig1 \

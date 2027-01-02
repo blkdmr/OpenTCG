@@ -113,13 +113,53 @@ Four independent style intensities from 0 to 100 favor useful unit combat, spell
 
 ## Play online
 
-Online play runs on a match server that is part of this project, with accounts stored by Nakama in PostgreSQL. With Docker, one command starts all three:
+Online play runs on a match server that is part of this project, with accounts stored by Nakama in PostgreSQL. Playing against AI needs none of this.
 
-```bash
-docker compose -f modules/profile/server/docker-compose.yml up --build
+### Set up the servers
+
+1. Install Docker with the Compose plugin, or Podman. On Ubuntu and Debian, Podman needs one more package for Compose files:
+
+   ```bash
+   sudo apt install podman podman-compose
+   ```
+
+2. From the root of the project, start PostgreSQL, Nakama and the match server:
+
+   ```bash
+   # Docker
+   docker compose -f modules/profile/server/docker-compose.yml up --build
+   # Podman
+   podman-compose -f modules/profile/server/docker-compose.yml up --build
+   ```
+
+   The first start downloads Godot and its export templates, more than 1 GB, so it can take several minutes. The servers are ready when the log shows `OpenTCG server listening on port 7777. Players: accounts.`
+
+3. Run the game twice. In the editor, choose **Debug > Customize Run Instances...**, enable multiple instances and set the count to 2, then press **F5**.
+4. Open **Account** in both windows before you register, because copies on one computer share the saved login. Register a different player in each, then choose **Play online** and **Find match** in both.
+
+Press **Ctrl+C** to stop the servers. The same command with `down` instead of `up --build` removes the containers and keeps the accounts; `down -v` also deletes the accounts.
+
+| Port on this computer | Service |
+| --- | --- |
+| 7777 | Match server |
+| 7350 | Nakama, for logins and stored data |
+| 7351 | Nakama console, user `admin`, password `password` |
+
+These defaults are for local development only. Read [before other people connect](docs/guide/server.md#before-other-people-connect) before you host a server.
+
+### Run the match server from the editor
+
+This is handy while you change server code. Start only the database and Nakama, by adding `postgres nakama` at the end of the command above. In **Customize Run Instances...** set the count to 3, and in the third row enable **Override Main Run Args** with these launch arguments:
+
+```text
+--headless --scene res://server/main.tscn
 ```
 
-Register under **Account**, then choose **Play online**. Players enter a queue with **Find match**, or meet with an eight-character code through **Create room** and **Join room**. The server runs the rules and sends each player only their own view. Leaving a match that has started loses it; there is no reconnection. See [online play](docs/guide/online.md) for playing as guests without Docker, and for the server address. Playing against AI needs no server, account or network connection.
+**F5** then starts two games and the match server. Godot keeps this setting in `.godot/`, so it is not shared through Git. Do not run the match server of the containers at the same time: both use port 7777.
+
+### How it works
+
+Players enter a queue with **Find match**, or meet with an eight-character code through **Create room** and **Join room**. The server runs the rules and sends each player only their own view. Leaving a match that has started loses it; there is no reconnection. See [online play](docs/guide/online.md) for playing as guests without Docker, and for the server address.
 
 ## License and credits
 

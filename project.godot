@@ -13,10 +13,10 @@ config_version=5
 config/name="OpenTCG"
 config/description="OpenTCG is an open-source framework for building 2D card games with Godot. MIT licensed, with reusable card components and a playable duel example."
 run/main_scene="res://client/board/main.tscn"
-run/main_scene.dedicated_server="res://server/main.tscn"
-run/flush_stdout_on_print.dedicated_server=true
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/logo.svg"
+run/main_scene.dedicated_server="res://server/main.tscn"
+run/flush_stdout_on_print.dedicated_server=true
 
 [display]
 

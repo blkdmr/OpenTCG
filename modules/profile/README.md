@@ -19,6 +19,8 @@ requests with passwords and tokens.
    docker compose -f modules/profile/server/docker-compose.yml up --build
    ```
 
+   With Podman, use `podman-compose` instead of `docker compose`.
+
 2. Run the game and open **Account** in the top-right corner of the main menu.
 
 To play online without accounts, disable the `accounts` line in `modules/modules.cfg`.

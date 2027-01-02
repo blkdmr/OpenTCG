@@ -17,6 +17,11 @@ too. The first Docker command starts everything.
 
 The server does not start if an installed module fails to load, and the log says why.
 
+### Podman
+
+Podman runs the same files. Replace `docker compose` with `podman-compose`, from the package
+of the same name. No root access or background service is needed.
+
 ## Settings
 
 Environment variables:

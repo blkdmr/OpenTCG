@@ -1,6 +1,6 @@
 # Builds the match server from this project. Run it from the root of the repository:
 #   docker build -f server/Dockerfile -t opentcg-server .
-FROM debian:bookworm-slim AS build
+FROM docker.io/library/debian:bookworm-slim AS build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates python3 libfontconfig1 \
     && rm -rf /var/lib/apt/lists/*
@@ -15,7 +15,7 @@ RUN godot=/godot/4.7.2/bin/godot \
     && "$godot" --headless --path . --export-release Server build/server/opentcg-server.x86_64 \
     && test -s build/server/opentcg-server.x86_64
 
-FROM debian:bookworm-slim
+FROM docker.io/library/debian:bookworm-slim
 RUN useradd --create-home --uid 10001 opentcg
 COPY --from=build /opentcg/build/server/opentcg-server.x86_64 /usr/local/bin/opentcg-server
 USER opentcg

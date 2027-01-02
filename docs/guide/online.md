@@ -5,7 +5,7 @@ rules, so no player can see the other's hand or change the result.
 
 ## Try it on one computer
 
-With Docker, start the database, the account service and the match server:
+With Docker or [Podman](server.md#podman), start the database, the account service and the match server:
 
 ```bash
 docker compose -f modules/profile/server/docker-compose.yml up --build
